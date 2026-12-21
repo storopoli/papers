@@ -1,0 +1,7 @@
+n = 9, s = 1: D = 20 = 34 − 14
+n = 13, s = 1: D = 276 = 499 − 223
+n = 19, s = 1: D = 14961 = 28823 − 13862
+n = 20, s = 2: D = 18424 = 25582 − 7158
+n = 20, s = 4: D = 2159 = 2187 − 28
+n ≤ 20: identities (I0), (I1), (G) for all s ≥ 1, and c ≤ 2, D_n(s) = formula (D) ≥ 0, D_n(s) > 0 ⟺ 3s ≤ n, for n < 5s: true
+pairs (n, s) with n ≥ 5s where the formula (D) differs from D_n(s): 17, the first being (5, 1)

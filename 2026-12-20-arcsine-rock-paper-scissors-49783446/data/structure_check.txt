@@ -1,0 +1,19 @@
+3 ≤ n ≤ 16
+(a) net ≤ 0 for one upcrossing and ≥ 0 for every larger number of upcrossings, all s ≥ 1: true
+    net ≥ 0 for the paths with at most two upcrossings, all s ≥ 1: true
+    n = 15, S_n = 1: net for 1, 2, … upcrossings: -141, 276, 402, 302, 146, 45, 8, 1
+    n = 16, S_n = 2: net for 1, 2, … upcrossings: -743, 1509, 385, 14
+(b) for 4 ≤ n ≤ 16 the only negative class by M − S_n is M − S_n = 0: true
+    for 4 ≤ n ≤ 16 the only negative class by the number of visits to the maximum is a unique maximum: true
+(c) S_n = 1: P − T = α(k) − β(k) for the Dyck valley and its point k: true
+(d) bridges: T = t* + length before e*, P = Σ(length − 1) over positive excursions: true
+    signed multisets with a unique tallest positive excursion: (2c − L)·net ≥ 0: true
+    dominant positive excursion: net ≥ 0: true
+(e) first length with a class of negative net (φ-cycles, valley multisets and Dyck paths searched up to n = 16):
+      S_n = 1: Dyck path and its mirror image   15
+      S_n = 1: single Dyck paths                11
+      dihedral classes                          7
+      rotation classes                          6
+      unsigned excursions of bridges            8
+      valley multisets                          7
+      φ-cycles                                  10

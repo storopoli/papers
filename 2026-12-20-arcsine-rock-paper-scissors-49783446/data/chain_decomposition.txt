@@ -1,0 +1,14 @@
+n = 3   fractional tiling: OPTIMAL   integer tiling: OPTIMAL
+n = 4   fractional tiling: OPTIMAL   integer tiling: OPTIMAL
+n = 5   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 6   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 7   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 8   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 9   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 10   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 11   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 12   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 13   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 14   fractional tiling: INFEASIBLE   integer tiling: INFEASIBLE
+n = 15   fractional tiling: INFEASIBLE   integer tiling: not run
+n = 16   fractional tiling: INFEASIBLE   integer tiling: not run

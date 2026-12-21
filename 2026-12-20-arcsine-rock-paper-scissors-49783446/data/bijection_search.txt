@@ -1,0 +1,4 @@
+generators: F0010 F0010i F0101 F0101i F1010 F1010i F1101 F1101i c r v
+compositions of at most 4 generators, distinct on paths of length 5: 5216
+game A: the best composition (F0101 F0010 F0010) maps losses to wins for 5 ≤ n ≤ 5 and fails at n = 6
+game B: the best composition (v) maps losses to wins for 5 ≤ n ≤ 8 and fails at n = 9

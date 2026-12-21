@@ -359,10 +359,14 @@ programme with $O(n^4)$ operations.
 ] <prop:exact>
 
 #proof[
-  For $n <= 24$ we enumerated all $2^n$ paths in exact integer arithmetic. For $n <= 300$ we
-  ran the dynamic programme in double precision. All quantities in it are sums of
-  products of non-negative numbers, so the relative rounding error is many orders of magnitude
-  below the margins, the smallest of which is $1/16$. The two computations agree for $n <= 24$.
+  For $n <= 24$ we enumerated all $2^n$ paths in exact integer arithmetic. For $n <= 120$ we
+  ran the dynamic programme in exact integer arithmetic, counting paths instead of adding
+  probabilities, so for these $n$ there is no rounding. For $121 <= n <= 300$ we ran it in
+  double precision. All quantities in it are sums of products of non-negative numbers, so the
+  relative rounding error is many orders of magnitude below the margins, the smallest of which
+  is $1/16$. The double-precision computation, run for all $n <= 300$, agrees with the exact
+  one for $n <= 120$ to eleven decimal places, and the exact dynamic programme agrees with
+  the enumeration for $n <= 24$.
 ]
 
 #let dp = csv("data/exact_dp.csv", row-type: dictionary)
@@ -715,7 +719,28 @@ $3 <= n <= 300$, but without an effective rate of convergence the two do not mee
 combinatorial proof would be more satisfying. Sparre Andersen's theorem has bijective proofs,
 in which a rearrangement of the steps turns $Pp$ into $Tp$, and @lem:peak reduces each game to
 a comparison of one count on each side of the peak. We do not know how to turn either
-observation into an injection from the losing paths into the winning ones.
+observation into an injection from the losing paths into the winning ones. The classical
+rearrangement, which takes the steps $X_k$ with $S_k > 0$ in decreasing order of $k$ and then
+the other steps in increasing order of $k$, turns $Pp$ into $Tp$ but is not such an injection.
+For $n = 5$ Alice loses on the path with the steps $-+++-$, where $P_5^+ = 3 < T_5^+ = 4$, and
+its image $-++-+$ has $P_5^+ = 2 < T_5^+ = 3$, so she loses there too.
+
+Since $Pp$ and $Tp$ have the same law, they have the same mean. So wherever Alice beats Bob,
+her average margin when she wins is smaller than her average margin when she loses: she wins
+often and by little, and loses rarely and by a lot. The computations suggest that this is
+true at every level. Counting paths of length $n$, we found
+$ \#{Tp = v < Pp} & >= \#{Pp = v < Tp}, \
+  \#{Pm = v < Tp} & >= \#{Tp = v < Pm} $ <eq:refined>
+for every $v$ and every $n <= 120$, in exact integer arithmetic: among the games in which the
+smaller score is $v$, the first-named player wins at least as often as they lose. Summing
+over $v$ gives @conj:all with weak inequalities. The first inequality in @eq:refined holds
+for every $v$ if and only if there is a bijection $f$ of the set of paths with
+$T_n^+ compose f = Pp$ that maps every path on which Alice loses to a path on which she wins:
+such an $f$ maps ${Pp = v < Tp}$ into ${Tp = v < Pp}$, and conversely a bijection from
+${Pp = v}$ onto ${Tp = v}$ with this property can be chosen for each $v$ separately. The same
+holds for the second inequality and the pair $(Tp, Pm)$. So @eq:refined is a precise form of
+the injection asked for above: a rearrangement of Sparre Andersen type after which a loss is
+always followed by a win.
 
 *Closed forms.* The constants of @thm:zero are elementary, while $p_1$ and $p_2$ are given by
 the double integrals @eq:I. Is there a closed form for either of them? The Laplace transform of
@@ -730,7 +755,24 @@ walk, while Alice and Bob are evenly matched. For $n >= 3$ the probabilities dep
 distribution, and @tab:universal reports a simulation for four step distributions, two of them
 with infinite variance. In every case the first-named player wins more often than they lose,
 so the cycle is present. Is @eq:cycle true for every $n >= 3$
-and every symmetric step distribution? For steps in the domain of attraction of a symmetric
+and every symmetric step distribution?
+
+The two games react differently when the hypotheses are weakened. For Alice against Bob
+neither the symmetry nor the independence of the steps seems to matter. We drew $3000$
+vectors $x$ of $3 <= n <= 8$ real numbers at random, and for each of them counted the $n!$
+walks whose steps are the entries of $x$ in some order. In every case Alice won at least as
+often as she lost. If this is true for every $x$, then $PP(Pp > Tp) >= PP(Pp < Tp)$ for every
+walk with exchangeable steps, symmetric or not. The corresponding statement for Bob against
+Carol is false. Let $x = (-16, -9, -31, -6, 61, -7, -40)$, and let the steps of the walk be
+the entries of $x$ in uniformly random order with probability $1\/2$, and the entries of
+$-x$ in uniformly random order otherwise. This walk has exchangeable steps and the same law
+as its negative. Bob loses on all $5040$ orderings of $x$, and on the orderings of $-x$ he
+wins $5016$ times and ties $24$ times, so
+$PP(T_7^+ > P_7^-) = 5016\/10080 < 5040\/10080 = PP(T_7^+ < P_7^-)$ and Carol beats Bob.
+A proof that Bob beats Carol must therefore use the independence of the steps, and not only
+their symmetry.
+
+For steps in the domain of attraction of a symmetric
 stable law of index $alpha < 2$ the limits of the two winning probabilities differ from $p_1$
 and $p_2$; for Cauchy steps the simulation gives shares of approximately $0.527$ and $0.568$ at
 $n = 10^4$. It would be interesting to compute these limits as functions of $alpha$.
