@@ -73,6 +73,15 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
   Andersen's rearrangement, which is not formalised; Lean only checks `n ≤ 12`.
 - The consequences of truncation used in the notes: the Pascal rule for `D_n(s)` with
   `s ≤ 0` and the reduction of inequality (A) to walks that end above the axis.
+- The partial results of the second attempt, all proved on paper only in
+  `notes/conjecture-5-attempt.typ` and checked by enumeration (`code/upcrossing_check.jl`,
+  `code/exchangeable_check.jl`, `code/reformulation_check.jl`): the upcrossing identities,
+  the inequality `D_n(s) ≥ 0` for `n < 5s` (Alice does not lose among the walks that end at
+  height `s`), the removal lemma for exchangeable increments, and the first-passage and
+  tallest-excursion reformulations. They rest on Sparre Andersen's rearrangement, which is
+  not formalised.
+- The exchangeable strengthening of inequality (A) stated in the notes is a conjecture,
+  supported only by random tests. Its analogue for (B) is false.
 
 - Theorem 6, Corollary 7 and Theorem 12 as statements about Brownian motion. The path
   decomposition at the maximum (Lemma 8), the martingale step of Lemma 9, the Laplace

@@ -47,13 +47,17 @@
 #block(inset: (x: 1.6em))[
   #set par(first-line-indent: 0em)
   #set text(size: 10pt)
-  *Status.* Conjecture 5 is *not* proved here. Neither inequality (A) nor (B) is proved for
-  all $n$. These notes record the approaches that were tried, in the order in which they were
-  tried, the three statements that were proved along the way (@lem:trunc, @prop:drift,
-  @lem:straddle), a sharper conjecture that the computations support (@conj:refined), and the
-  ideas that were tested and failed, each with its smallest counterexample. Everything called
-  a lemma or a proposition has a complete proof below. Everything else is labelled as
-  computation or as conjecture.
+  *Status.* Conjecture 5 is *not* proved here, after two rounds of work. Neither inequality
+  (A) nor (B) is proved for all $n$. These notes record the approaches that were tried, the
+  statements that were proved along the way (@lem:trunc, @prop:drift, @lem:up, @prop:moderate,
+  @lem:straddle, @lem:exch, @lem:reform), two sharper conjectures that the computations
+  support (@conj:refined, @conj:exch), and the ideas that were tested and failed, each with
+  its smallest counterexample. The main new result of the second round is @prop:moderate:
+  within the paths that end at height $s >= 1$, Alice wins at least as often as she loses
+  whenever $n < 5 s$, by an explicit non-negative formula. The case $n >= 5 s$, which
+  contains everything that matters for large $n$, is open. Everything called a lemma or a
+  proposition has a complete proof below. Everything else is labelled as computation or as
+  conjecture.
 ]
 
 = The problem
@@ -72,10 +76,17 @@ $ D_n (s) = \#{S_n = s, thin Pp > Tp} - \#{S_n = s, thin Pp < Tp}, quad A_n = su
 
 + *An injection from losing paths to winning paths.* Not found. The search produced the
   structural results of @sec:proved and the sharper @conj:refined, which says exactly which
-  kind of injection should exist. The natural candidates fail (@sec:fail).
+  kind of injection should exist. The natural candidates fail (@sec:fail). A second round
+  replaced the single injection by a family of exact sign-reversing involutions
+  (@lem:up). They prove the inequality by final height for $n < 5 s$ (@prop:moderate) and
+  leave a signed remainder beyond.
++ *A stronger statement that might be easier.* For Alice against Bob the inequality appears
+  to hold for every multiset of real increments, summed over its orderings
+  (@conj:exch). This gives an induction on $n$ for half of the cases (@lem:exch), but no
+  proof. The same strengthening is false for Bob against Carol.
 + *Generating functions and a positivity argument.* No closed form was found, and there is
   evidence that none of the usual kind exists (@sec:gf).
-+ *Induction or monotonicity in $n$.* The two natural recursions do not close (@sec:induction).
++ *Induction or monotonicity in $n$.* The natural recursions do not close (@sec:induction).
 + *An effective rate of convergence.* Not attempted beyond extending the exact range
   (@sec:rate).
 
@@ -145,11 +156,123 @@ steps, and $T^+ compose phi = P^+$. With the convention above these were also ch
 enumeration for $n <= 14$, and the conclusion of the proposition was checked directly for
 $n <= 24$ (and in Lean for $n <= 12$).
 
-The proposition is sharp in the computed range: for $n <= 20$, $D_n (s) > 0$ exactly when
-$3 s <= n$ and the path has at least two up-steps, and $D_n (s) = 0$ otherwise. For $s >= 1$
+The proposition is sharp: $D_n (s) >= 1$ for $3 s <= n < 5 s$ by @prop:moderate below, and in
+the computed range $n <= 20$, $D_n (s) > 0$ exactly when $3 s <= n$ and the path has at least
+two up-steps, and $D_n (s) = 0$ otherwise. For $s >= 1$
 with $3 s <= n$ a path may reach height $s$ before its last visit to $0$. The paths with
 $lambda < mu$ are _not_ balanced by themselves in that range (for $n = 5$ and $s = 1$ they
 give $3$ losses and $2$ wins), because $iota$ no longer maps this set to itself.
+
+== Moderate drift: upcrossings and a formula for $n < 5 s$ <sec:moderate>
+
+Fix $s >= 1$ and a path with $S_n = s$. For $0 <= i <= n$ put
+$ Q^((i)) = \#{1 <= t <= i : S_t <= 0}, quad quad
+  R^((i)) = n - min{t >= i : S_t = max_(i <= u <= n) S_u}, $
+the number of non-positive times up to $i$, and the time left after the first maximum of the
+path from time $i$ on. Then $n - Pp = Q^((n))$ and $n - Tp = R^((0))$, so Alice wins when
+$R^((0)) > Q^((n))$ and loses when $R^((0)) < Q^((n))$. An _upcrossing_ is a pair of times
+$i < j$ with $S_i = 0$, $S_j = s$ and $0 < S_t < s$ for $i < t < j$. Distinct upcrossings are
+disjoint, and there is at least one, since the path goes from $0$ to $s$. Let
+$(i_1, j_1), dots, (i_c, j_c)$ be the upcrossings in increasing order and put
+$ Q_k = Q^((i_k)), quad R_k = R^((j_k)), quad
+  h_k (y) = "sgn"(y - Q_k) - "sgn"(y - Q_(k+1)) quad (1 <= k < c). $
+
+#lemma(name: [Upcrossing identities])[
+  Let $n >= 1$ and $s >= 1$. For every path with $S_n = s$,
+  $ Q^((n)) = Q_c, quad R^((0)) = R_1, quad Q_1 < Q_2 < dots.c < Q_c, quad R_1 >= R_2 >= dots.c >= R_c, $
+  so that $h_k >= 0$. Summing over the paths with $S_n = s$,
+  $ sum_w sum_(k=1)^c "sgn"(R_k - Q_k) = 0, quad quad sum_w sum_(k=1)^(c-1) "sgn"(R_(k+1) - Q_k) = 0, $
+  and consequently
+  $ D_n (s) = sum_w sum_(k=1)^(c-1) [h_k (R_(k+1)) - h_k (R_1)]. $
+] <lem:up>
+
+#proof[
+  _The pathwise statements._ After time $j_c$ the path does not return to $0$, because it
+  ends at $s >= 1$ and a return to $0$ would be followed by another upcrossing. Between $i_c$
+  and $j_c$ it is positive. Hence $Q^((n)) = Q_c$. Before $j_1$ the path is below
+  $s <= M_n$, so the first maximum is not before $j_1$ and $R^((0)) = R_1$. The $Q_k$ increase
+  strictly because the time $i_(k+1)$ is counted by $Q_(k+1)$ and not by $Q_k$, and the $R_k$ do not
+  increase because the first maximum on $[j_(k+1), n]$ is not before the first maximum on
+  $[j_k, n]$.
+
+  _The first identity._ Call a path of length $l$ from $0$ to $0$ a bridge. Cutting a path at
+  the two times of its $k$-th upcrossing gives a triple $(B, m, C)$, where $B$ and $C$ are
+  bridges and $m$ runs from $0$ to $s$ and stays strictly between $0$ and $s$ in between.
+  Conversely, the concatenation of any such triple is a path from $0$ to $s$ in which
+  $(|B|, |B| + |m|)$ is an upcrossing. So pairs $(w, k)$ with $1 <= k <= c(w)$ correspond
+  bijectively to triples, with no condition linking $B$, $m$ and $C$, and
+  $ Q_k = |B| - P^+(B), quad quad R_k = |C| - T^+(C), $
+  where $P^+$ and $T^+$ are computed for $B$ and $C$ as walks started at $0$. As in the proof
+  of @prop:drift, Sparre Andersen's $phi$ maps bridges to bridges of the same length and
+  $T^+ compose phi = P^+$. So $(B, m, C) |-> (phi^(-1)(C), m, phi(B))$ is an involution of the
+  set of triples, and it exchanges the values of $Q_k$ and $R_k$:
+  $|C| - P^+(phi^(-1)(C)) = |C| - T^+(C)$ and $|B| - T^+(phi(B)) = |B| - P^+(B)$. It
+  therefore changes the sign of $"sgn"(R_k - Q_k)$, and the sum vanishes.
+
+  _The second identity._ For $k < c$ cut the path at $i_k$ and at $j_(k+1)$. This gives a triple
+  $(B, m', C)$ in which $B$ and $C$ are bridges and $m'$ is a path from $0$ to $s$ that
+  begins with an upcrossing, ends with an upcrossing and has no other upcrossing. Conversely,
+  let $w$ be the concatenation of such a triple. No time strictly inside an upcrossing has
+  height $0$ or $s$, and the two junctions have heights $0$ and $s$, so every upcrossing of
+  $w$ lies inside one of the three pieces, and the two upcrossings of $m'$ are consecutive
+  upcrossings of $w$. So pairs $(w, k)$ with $k < c(w)$ correspond bijectively to such
+  triples, again with no condition linking the three pieces, and $Q_k = |B| - P^+(B)$,
+  $R_(k+1) = |C| - T^+(C)$. The same involution gives the second identity.
+
+  _The formula for $D_n (s)$._ For a single path,
+  $ sum_(k=1)^(c-1) [h_k (R_(k+1)) - h_k (R_1)]
+    = sum_(k=1)^(c-1) "sgn"(R_(k+1) - Q_k) - sum_(k=1)^(c) "sgn"(R_k - Q_k) + "sgn"(R_1 - Q_c), $
+  because the terms $"sgn"(R_1 - Q_k)$ telescope. The last term is
+  $"sgn"(R^((0)) - Q^((n)))$, the outcome of the game. Summing over $w$ and using the two
+  identities gives the claim.
+]
+
+#proposition(name: [Moderate drift])[
+  Let $s >= 1$ and $n < 5 s$. Then every path with $S_n = s$ has at most two upcrossings, and
+  $ D_n (s) = sum_(w : thin c = 2, thin Tp < j_2) [ "sgn"(R_2 - Q_1) - "sgn"(R_2 - Q_2) ] >= 0. $
+  Moreover $D_n (s) >= 1$ if $3 s <= n < 5 s$ and $n - s$ is even.
+] <prop:moderate>
+
+#proof[
+  An upcrossing takes at least $s$ steps, and between two upcrossings the path descends from
+  $s$ to $0$, which takes at least $s$ steps. So $c$ upcrossings need $(2 c - 1) s <= n$, and
+  $n < 5 s$ gives $c <= 2$. By @lem:up only paths with $c = 2$ contribute, and
+  $D_n (s) = sum_(c = 2) [h_1 (R_2) - h_1 (R_1)]$.
+
+  Let $c = 2$. If $Tp >= j_2$ then $R_1 = R_2$ and the term vanishes. Let $Tp < j_2$, and
+  let $d$ be the first time after $j_1$ at which the path is at $0$; then $Tp < d <= i_2$.
+  From the first maximum, of height at least $s$, the path needs at least $s$ steps to reach
+  $0$, so $Tp <= d - s$, and $n - i_2 >= s$. Hence
+  $ R_1 = n - Tp >= (n - i_2) + (i_2 - d) + s >= (i_2 - d) + 2 s. $
+  On the other hand $Q_2 <= Q_1 + (i_2 - d + 1)$ and $Q_1 <= i_1$. The path uses at least
+  $3 s$ steps after $i_1$, so $i_1 <= n - 3 s <= 2 s - 1$, and $i_1$ is even because
+  $S_(i_1) = 0$, so $i_1 <= 2 s - 2$. Therefore $Q_2 <= (i_2 - d) + 2 s - 1 < R_1$, and
+  $h_1 (R_1) = "sgn"(R_1 - Q_1) - "sgn"(R_1 - Q_2) = 0$. What is left is the sum in the
+  statement, and each of its terms is $h_1 (R_2) >= 0$.
+
+  For the last claim write $n = 3 s + 2 l$ and take the path that makes $s$ up-steps, $s$
+  down-steps, $l$ times a down-step followed by an up-step, and $s$ up-steps. It has $c = 2$,
+  $Tp = s < j_2 = n$, $Q_1 = 0$, $Q_2 = 2 l + 1$ and $R_2 = 0$, so its term is
+  $"sgn"(0) - "sgn"(-2 l - 1) = 1$.
+]
+
+With @prop:drift this gives the sign of $D_n (s)$ for all $n < 5 s$: it is $0$ for
+$n < 3 s$ and positive for $3 s <= n < 5 s$. The identities of @lem:up, the formula of
+@prop:moderate and the bound $c <= 2$ were also checked by enumeration for $n <= 20$
+(`code/upcrossing_check.jl`).
+
+*Why the argument stops at $5 s$.* For $n >= 5 s$ the terms $-h_k (R_1)$ of @lem:up no longer
+vanish: a path may reach its maximum early, come back to $0$ and stay near $0$ for long
+enough that $R_1 = n - Tp$ falls in the window $[Q_k, Q_(k+1)]$. The formula of
+@prop:moderate is false at $(n, s) = (5, 1)$ and at $16$ further pairs with $5 s <= n <= 20$.
+After cancelling the terms with $R_(k+1) = R_1$, the formula of @lem:up reads
+$D_19 (1) = 28823 - 13862$, $D_20 (2) = 25582 - 7158$ and $D_20 (4) = 2187 - 28$: the
+negative part is real, and for $s = 1$ it is about half of the positive part. An injection
+of the negative terms into the positive ones would prove $D_n (s) >= 0$ and hence (A); none
+was found. More identities of the same kind exist: for every word $m$ and every
+antisymmetric $K$, $sum_(w = B m C) K(Q^((|B|)), R^((|B| + |m|))) = 0$, the sum being over all
+ways of writing a path with $S_n = s$ as a prefix, the factor $m$ and a suffix. @sec:fail
+reports what a search among them gave.
 
 == The straddling identity and a sharper conjecture
 
@@ -213,6 +336,143 @@ Some values have closed forms in the computed range ($n <= 14$):
 $R_n^"AB" (0) = R_n^"AB" (1) = 0$, $R_n^"AB" (2) = binom(n-3, floor((n-3)\/2))$ for $n >= 3$,
 and $R_n^"AB" (3) = binom(n-5, floor((n-5)\/2) - 1)$ for $n >= 7$. These were not proved.
 
+== An exchangeable strengthening of (A) <sec:exch>
+
+Let $x = (x_1, dots, x_n)$ be real numbers. For a permutation $sigma$ consider the walk
+$S_k = x_(sigma(1)) + dots.c + x_(sigma(k))$, with $P^+$ and $T^+$ defined as before (strict
+positivity, first maximum), and put
+$ N_"A" (x; v) &= \#{sigma : T^+ = v < P^+} - \#{sigma : P^+ = v < T^+}, \
+  N_"A" (x) &= sum_v N_"A" (x; v) = \#{sigma : P^+ > T^+} - \#{sigma : P^+ < T^+}. $
+Write $R_(n,s)^"AB" (v)$ for the surplus $R_n^"AB" (v)$ restricted to the paths with $S_n = s$.
+
+#lemma[
+  + _Coin tossing is a special case._ Let $0 < epsilon < 1\/n$ and let $x$ consist of $k$
+    entries $1 - epsilon$ and $n - k$ entries $-1 - epsilon$. Then
+    $N_"A" (x; v) = k! thin (n-k)! thin R_(n, 2k-n)^"AB" (v)$, and so
+    $N_"A" (x) = k! thin (n-k)! thin D_n (2 k - n)$.
+  + _Removal._ If $x_1 + dots.c + x_n <= 0$, then $N_"A" (x; v) = sum_(i=1)^n N_"A" (x^((i)); v)$,
+    where $x^((i))$ is $x$ without its $i$-th entry.
+  + _A dominant increment._ If $x_i > sum_(j != i) |x_j|$ for some $i$, then the joint law of
+    $(P^+, T^+)$ over the $n!$ orderings is symmetric, and $N_"A" (x; v) = 0$ for every $v$.
+] <lem:exch>
+
+#proof[
+  (1) The partial sums of an ordering of $x$ are $S_t - t epsilon$, where $S$ is a
+  $plus.minus 1$ path with $k$ up-steps. Since $t epsilon < 1$, $S_t - t epsilon > 0$ exactly
+  when $S_t > 0$, and for $u < t$, $S_u - u epsilon > S_t - t epsilon$ exactly when
+  $S_u >= S_t$. So the shifted walk has the same $P^+$ as $S$, and its unique maximum is at
+  the first maximum of $S$. Each path arises from $k! thin (n-k)!$ orderings.
+
+  (2) This is @lem:trunc: the last partial sum is $<= 0$, so it is not counted by $P^+$ and
+  is not a new maximum. Group the orderings by their last entry.
+
+  (3) Write an ordering as $alpha$, then $x_i$, then $gamma$. Every partial sum from the
+  position of $x_i$ on is positive and larger than every earlier one, so
+  $n - P^+ = |alpha| - P^+(alpha)$ and $n - T^+ = |gamma| - T^+(gamma)$. Sparre Andersen's
+  $phi$ is defined for real increments, is a bijection of the orderings of a given sequence
+  and satisfies $T^+ compose phi = P^+$ @feller2[Section XII.8]. The involution
+  $(alpha, gamma) |-> (phi^(-1)(gamma), phi(alpha))$ exchanges $P^+$ and $T^+$, as in
+  @prop:drift.
+]
+
+#conjecture(name: [Exchangeable form of (A)])[
+  For every $n$, every $x in RR^n$ and every $v$, $N_"A" (x; v) >= 0$. In particular
+  $N_"A" (x) >= 0$: for every walk with exchangeable increments,
+  $PP(P_n^+ > T_n^+) >= PP(P_n^+ < T_n^+)$.
+] <conj:exch>
+
+By part (1) of @lem:exch, @conj:exch contains the statement of @conj:refined about Alice and
+Bob within a class $S_n = s$, hence $D_n (s) >= 0$ for all $s$, hence (A), by @eq:reduction
+and $D_3 (1) = 1$. By part (2) and induction on $n$ it is enough to prove it for vectors with
+a positive sum, and part (3) is the analogue of @prop:drift. Unlike Conjecture 5 it does not
+need the steps to be symmetric or identically distributed.
+
+*Evidence.* For $3000$ random vectors with $3 <= n <= 8$ (Gaussian entries, with and without
+drift, and with entries of very different sizes) both $N_"A" (x) >= 0$ and
+$min_v N_"A" (x; v) >= 0$ hold (`code/exchangeable_check.jl`, `data/exchangeable_check.txt`).
+About $9000$ further vectors gave the same result in runs that are not kept in the
+repository: integer entries in $[-4, 4]$, all shifted by $-1\/1000$ or with a random subset
+of the entries shifted by $1\/1000$, so that some ties remain; a random search that tries to
+decrease $N_"A"$; and a few vectors with $n = 9$ and $n = 10$. For $n = 3$ the conjecture can be checked by hand: if $a, b > 0 > -c$ and
+$a + b > c$, then $N_"A" (a, b, -c) = 2$ when $c > max(a, b)$ and $0$ otherwise, and
+$N_"A" = 0$ for the other sign patterns with a positive sum. The two extra wins are the
+orderings $(a, -c, b)$ and $(b, -c, a)$, which go above the final height, then below $0$,
+and end in between, as in @prop:moderate.
+
+*It cannot be refined much further.* Among the same $3000$ vectors, Alice's net count is
+negative for some fixed first increment in $2421$ cases, for some fixed last increment in
+$1274$ cases, and on some class of cyclic rotations of one ordering in $2035$ cases.
+
+#remark[
+  The corresponding statement for Bob against Carol is false, even after symmetrising. With
+  $N_"B" (x) = \#{sigma : T^+ > P^-} - \#{sigma : T^+ < P^-}$ and
+  $x = (-16, -9, -31, -6, 61, -7, -40)$, no sub-sum of which vanishes,
+  $N_"B" (x) = -5040$ and $N_"B" (-x) = 5016$. So for the walk whose increments are a uniformly
+  random ordering of $x$ or of $-x$, each with probability $1\/2$, Carol beats Bob. A proof of (B) must
+  therefore use more of the structure of the $plus.minus 1$ walk than (A) seems to need. For
+  the $plus.minus 1$ walk itself, Bob's net count is $>= 0$ within every class
+  $|S_n| = "const"$ for $n <= 17$ (`code/reformulation_check.jl`), and it is negative within
+  every class $S_n = s < 0$ for $3 <= n <= 16$.
+] <rem:bc>
+
+== Three reformulations of the game between Alice and Bob <sec:reform>
+
+Write $U = \#{k > Tp : S_k > 0}$ and $V = \#{1 <= k <= Tp : S_k <= 0}$, so that
+$Pp - Tp = U - V$ by the Peak lemma. For a path $y$ let $P^(>=)(y)$ be the number of
+$k >= 1$ with $y_k >= 0$.
+
+#lemma[
+  + _First passage to $1$._ If the path first reaches height $1$ at time $2 l + 1$ and $y$ is
+    the rest of the path, restarted at $0$, then $Pp - Tp = P^(>=)(y) - T^+(y) - 2 l$. With
+    $C_l$ the $l$-th Catalan number and
+    $E_L (c) = \#{y : P^(>=)(y) - T^+(y) > c} - \#{y : P^(>=)(y) - T^+(y) < c}$ for paths $y$
+    of length $L$,
+    $ A_n = sum_(l >= 0) C_l thin E_(n - 2 l - 1)(2 l). $
+  + _The tallest excursion._ Let $M_n >= 1$ and suppose that the path returns to $0$ after
+    $Tp$. Let $e$ be its excursion that contains $Tp$, so that the path is $B dot e dot kappa$
+    with a bridge $B$, and let $rho$ be the time from $Tp$ to the end of $e$. Then
+    $V = |B| - P^+(B)$ and $U = rho - 1 + P^+(kappa)$: Alice wins exactly when
+    $P^+(kappa) + rho - 1 > |B| - P^+(B)$.
+] <lem:reform>
+
+#proof[
+  (1) The $2 l$ times before the first passage are non-positive and the time $2 l + 1$ is
+  positive, and for later times $S_k > 0$ exactly when $y >= 0$, so
+  $Pp = 1 + P^(>=)(y)$. The maximum is attained after the first passage, so
+  $Tp = 2 l + 1 + T^+(y)$. There are $C_l$ paths of length $2 l + 1$ that first reach $1$ at
+  their last step, and a path that never reaches $1$ is a tie.
+
+  (2) The excursion $e$ is positive, so the non-positive times up to $Tp$ are those of $B$,
+  and the positive times after $Tp$ are the $rho - 1$ times of $e$ strictly between $Tp$ and
+  its end, and the positive times of $kappa$.
+]
+
+Both statements were also checked path by path for $n <= 17$ (`code/reformulation_check.jl`).
+Part (1) relates the game to the weak count $P^(>=)$: the term $l = 0$ is
+$E_(n-1)(0) >= A_(n-1)$, but the terms with $l >= 1$ carry a handicap and are negative, and
+their sum is large (for $n = 12$ the first term is $990$ and $A_12 = 314$). Part (2) shows
+where Alice's advantage comes from: the bonus $rho - 1$, and the fact that $kappa$ is a free
+path while $B$ is a bridge. It does not give a proof class by class: the net count within
+the class of paths with given $(M_n, rho, |B| + |kappa|)$ is negative from $n = 6$ on, first for
+$(1, 1, 4)$.
+
+*A formula for $phi$.* The third reformulation computes the outcome of the game at $phi(w)$
+from the excursions of $w$. Let $w$ consist of excursions followed by a final piece $mu$
+without zeros, let $c$ be the number of positive excursions and $s^+ = max(S_n, 0)$, and for
+an excursion $epsilon$ let $kappa_epsilon$ be $s^+$ plus the number of positive excursions
+after $epsilon$. Then, if $w$ has a positive time,
+$ P_n^+(phi(w)) - T_n^+(phi(w)) = & c - bb(1){s^+ = 0} - a(mu) \
+  & + sum_(epsilon "negative") \#{t in epsilon : -S_t < kappa_epsilon}
+  - sum_(epsilon "positive") \#{t in epsilon' : S_t > kappa_epsilon}, $
+where $epsilon'$ is $epsilon$ without its last two times and $a(mu)$ is the number of times
+of $mu$, other than its last, at which $mu$ is at or above its final height ($a(mu) = 0$ if
+$S_n <= 0$). This follows by reading off the two counts of the Peak lemma for $phi(w)$,
+which is the positive steps of $w$ in reverse order followed by the others; it was checked
+for every path with $n <= 17$ and is not written out as a proof here. Tall positive
+excursions early in $w$ and shallow negative excursions late in $w$ favour Alice at
+$phi(w)$. By @rem:bij, @conj:refined asks for more paths with $Pp = v$ that have this
+expression positive than paths with $Pp = v$ and $Tp > v$.
+
 = What fails <sec:fail>
 
 == Candidate injections
@@ -248,11 +508,40 @@ which the corresponding statement is false.
   the last zero is $>= 0$ for $n <= 14$, but it is $-3$ for $n = 15$ and last zero at time $8$.
 - *The three-piece decomposition of @prop:drift* outside the range $3 s > n$, as noted after
   the proposition.
+- *Compositions of the natural maps.* Take reversal, change of sign, rotation of the steps
+  by one place, the four rearrangements of Sparre Andersen type that are bijections ($phi$,
+  its variant with weak inequalities, and their two mirror images) and the inverses of
+  these four. All compositions of at most four of these eleven maps were formed, $5216$
+  different ones on the paths of length $5$. For Alice against Bob none of them maps every
+  loss to a win for both $n = 5$ and $n = 6$. For Bob against Carol the best ones, among them
+  the change of sign alone, work for $5 <= n <= 8$ and fail at $n = 9$
+  (`code/bijection_search.jl`).
+- *Permuting the excursions.* By the formula for $phi$ in @sec:reform one may ask for the
+  inequality of @conj:refined within the class of paths that have the same final piece and
+  the same excursions in some order. It fails at $n = 5$: the class of $-+++-$ has one
+  element, which is a loss at $w$ and at $phi(w)$.
+- *A linear certificate from the swap identities.* The proof of @prop:moderate is a pointwise
+  inequality: for every path, the outcome is at least a fixed combination of the terms
+  $"sgn"(R^((j)) - Q^((i)))$ of the identities, with coefficient $1$ for a direct upcrossing
+  between $i$ and $j$ and $-1$ for two consecutive ones. A linear programme looked for such
+  a combination valid for all $n <= N$ and all $s >= 1$ at once, with $S_i = 0$, $S_j = s$ and
+  a coefficient that depends only on the pattern of visits to the levels $0$ and $s$ between
+  $i$ and $j$. There is none for $N = 8$, and none for $N = 11$. If instead the coefficient
+  may depend on everything that the swap preserves, a certificate exists exactly when
+  $D_n (s) >= 0$, because the swaps connect all paths; this says nothing new
+  (`code/certificate_lp.jl`, `data/certificate_lp.txt`).
+- *Single crossing of the gap.* Since $Pp$ and $Tp$ have the same mean, $A_n >= 0$ would
+  follow if $\#{Pp - Tp = g} - \#{Tp - Pp = g}$ changed sign only once as $g$ grows. It
+  nearly does, but not exactly: for $n = 15$ the differences for $g = 10, dots, 14$ are
+  $-70, -156, -194, 1, -429$. For Bob against Carol the pattern is less regular.
 
-One conditional statement survives every test: for $n <= 24$, Bob's net count against Carol is
-$>= 0$ given the time of the first return to $0$ (and $0$ if there is no return). The two
+A few conditional statements survive every test. For $n <= 24$, Bob's net count against Carol
+is $>= 0$ given the time of the first return to $0$ (and $0$ if there is no return). The two
 signs of the first excursion must be taken together: given a positive first excursion of
-length $4$, the net count is $-114$ at $n = 14$.
+length $4$, the net count is $-114$ at $n = 14$. For $n <= 17$, Bob's net count against Carol
+is $>= 0$ given $|S_n|$, and Alice's net count against Bob is $>= 0$ given the range
+$M_n - min_k S_k$ (`code/reformulation_check.jl`). The last statement fails if the final
+height is fixed as well.
 
 == Generating functions <sec:gf>
 
@@ -262,8 +551,10 @@ Section 3 of the paper. The margin is then a sum over $m$ of a comparison of the
 of the Peak lemma, and such sums over $m$ are typically Lambert-type series, not rational or
 algebraic functions. This is consistent with the Brownian limit, where $p_1$ and $p_2$ are
 double integrals without a known closed form. As a test, no linear recurrence with
-polynomial coefficients of order $r <= 30$ and degree $d$ with $(r+1)(d+1) <= 108$ is satisfied
-by the first $120$ terms of $A_n$, $B_n$, $\#{Pp > Tp}$ or $\#{Tp > Pm}$. So a proof of
+polynomial coefficients of order $r <= 15$ and degree $d$ with $(r+1)(d+1) <= 100$ is satisfied
+by the first $120$ terms of $A_n$, $B_n$, $\#{Pp > Tp}$ or $\#{Tp > Pm}$, and none with
+$(r+1)(d+1) <= 40$ by their terms of odd or of even index (`code/recurrence_search.jl`, which
+finds the recurrence of the central binomial coefficients as a control). So a proof of
 positivity through a closed form or a recurrence looks unlikely.
 
 == Induction on $n$ <sec:induction>
@@ -276,6 +567,16 @@ is a difference of counts of near-ties and of late records, and it changes sign 
 ($B_n - 2 B_(n-1) = -1, 2, -2, 1, -1, 2, -4, 4, 1, 0, -2$ for $n = 4, dots, 14$). Controlling it
 needs the joint law of $Delta$ near $0$ and the record event, which does not look easier
 than the conjecture.
+
+*Last step, exchangeable form.* For a vector $x$ with a positive sum the analogue of
+@lem:trunc is false, and one finds instead
+$N_"A" (x) = sum_i N_"A" (x^((i))) + E_1 - E_2$. Here $E_1$ counts the orderings without a
+record at the last step whose first $n - 1$ entries have $P^+ - T^+ in {0, -1}$. $E_2$ counts
+the orderings with a record at the last step whose first $n - 1$ entries give a win for
+Alice, twice if some partial sum is $<= 0$, and those whose first $n - 1$ entries give a tie
+and have some partial sum $<= 0$. For the $plus.minus 1$ walk this reads
+$D_n (s) = D_(n-1)(s - 1) + D_(n-1)(s + 1) + E_1 - E_2$ for $s >= 1$, which was checked for
+$n <= 16$. The difference $E_1 - E_2$ has no sign: $D_4 (2) = 0 < D_3 (1) + D_3 (3) = 1$.
 
 *First return to zero.* If the first excursion is negative and has length $f$, the rest of the
 path $w'$ determines the outcome: with $Delta' = T^+(w') - P^-(w')$, Bob wins when
@@ -304,9 +605,14 @@ formalise.
 + Conjecture 5 itself, for both (A) and (B).
 + @conj:refined, which is stronger, and by @rem:bij is a precise combinatorial target: a
   Sparre Andersen bijection under which a loss is always followed by a win.
-+ $D_n (s) >= 0$ for $s >= 1$, which implies (A) by @eq:reduction, and the observation that
-  $D_n (s) > 0$ exactly when $3 s <= n$ and the path has at least two up-steps.
-+ Bob's net count against Carol given the time of the first return to $0$.
++ $D_n (s) >= 0$ for $s >= 1$ and $n >= 5 s$, which with @prop:moderate implies (A) by
+  @eq:reduction. By @lem:up this is the inequality
+  $sum_w sum_k h_k (R_1) <= sum_w sum_k h_k (R_(k+1))$.
++ @conj:exch, which implies (A) and is a statement about permutations of real numbers. By
+  @lem:exch only vectors with a positive sum remain.
++ Bob's net count against Carol given the time of the first return to $0$, or given
+  $|S_n|$. By @rem:bc no argument that works for every multiset of increments can prove
+  (B).
 
 = Formal verification
 
@@ -315,6 +621,8 @@ formalise.
 for every $n$, and checks @conj:refined and @prop:drift exhaustively for small $n$.
 @prop:drift itself is proved only on paper, since Sparre Andersen's bijection is not
 formalised. The consequences of @lem:trunc stated after it, and the remark, are also proved
-only on paper.
+only on paper. Nothing from the second round is formalised: @lem:up, @prop:moderate,
+@lem:exch and @lem:reform are proved on paper and checked by the enumerations cited with
+them. @lem:up and @prop:moderate rest on the same unformalised bijection as @prop:drift.
 
 #bibliography("../refs.bib", style: "springer-mathphys", title: [References])

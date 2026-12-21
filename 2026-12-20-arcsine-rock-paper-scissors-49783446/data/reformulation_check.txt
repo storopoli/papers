@@ -1,0 +1,7 @@
+n ≤ 17
+(a) first passage to 1, every path: true
+(b) tallest excursion, every path that returns to 0 after the maximum: true
+(c) excursion formula at φ(w), every path: true
+(d) lengths n at which some range class has a negative net for Alice: 0
+    first class (M, ρ, |B|+|κ|) with a negative net for Alice: (6, ((1, 1, 4), -1))
+    first class |S_n| with a negative net for Bob against Carol: nothing
