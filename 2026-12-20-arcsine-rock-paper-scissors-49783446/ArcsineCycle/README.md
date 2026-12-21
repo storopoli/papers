@@ -82,6 +82,13 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
   not formalised.
 - The exchangeable strengthening of inequality (A) stated in the notes is a conjecture,
   supported only by random tests. Its analogue for (B) is false.
+- The results of the third attempt, proved on paper only in the same notes and checked by
+  enumeration for `n ≤ 16` (`code/structure_check.jl`, `code/dyck_bridge_check.jl`): the
+  description of the walks that end at height 1 by a Dyck path with a marked point, and the
+  two statements about the game on bridges (the sign of the net count over the orderings of
+  a set of excursions, and the non-negative net count when one tall positive excursion
+  dominates). The sign pattern in the number of upcrossings reported there is a computation,
+  not a theorem.
 
 - Theorem 6, Corollary 7 and Theorem 12 as statements about Brownian motion. The path
   decomposition at the maximum (Lemma 8), the martingale step of Lemma 9, the Laplace

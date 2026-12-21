@@ -47,15 +47,19 @@
 #block(inset: (x: 1.6em))[
   #set par(first-line-indent: 0em)
   #set text(size: 10pt)
-  *Status.* Conjecture 5 is *not* proved here, after two rounds of work. Neither inequality
+  *Status.* Conjecture 5 is *not* proved here, after three rounds of work. Neither inequality
   (A) nor (B) is proved for all $n$. These notes record the approaches that were tried, the
   statements that were proved along the way (@lem:trunc, @prop:drift, @lem:up, @prop:moderate,
-  @lem:straddle, @lem:exch, @lem:reform), two sharper conjectures that the computations
+  @lem:straddle, @lem:exch, @lem:reform, @lem:dyck, @prop:bridge), two sharper conjectures that the computations
   support (@conj:refined, @conj:exch), and the ideas that were tested and failed, each with
   its smallest counterexample. The main new result of the second round is @prop:moderate:
   within the paths that end at height $s >= 1$, Alice wins at least as often as she loses
   whenever $n < 5 s$, by an explicit non-negative formula. The case $n >= 5 s$, which
-  contains everything that matters for large $n$, is open. Everything called a lemma or a
+  contains everything that matters for large $n$, is open. The third round (@sec:third) looked
+  for a partition of the paths into classes on each of which Alice does not lose, which is
+  what any structured injection would give. It found two exact descriptions of the game, a
+  sign pattern in the number of upcrossings, and no such partition: every natural one has a
+  class with a negative count. Everything called a lemma or a
   proposition has a complete proof below. Everything else is labelled as computation or as
   conjecture.
 ]
@@ -89,6 +93,12 @@ $ D_n (s) = \#{S_n = s, thin Pp > Tp} - \#{S_n = s, thin Pp < Tp}, quad A_n = su
 + *Induction or monotonicity in $n$.* The natural recursions do not close (@sec:induction).
 + *An effective rate of convergence.* Not attempted beyond extending the exact range
   (@sec:rate).
++ *Classes, pairings and local moves (third round).* If an injection from losses to wins
+  respected some structure of the path, Alice's net count would be $>= 0$ on every class of
+  that structure. The natural structures were tested and all fail (@sec:third and
+  @sec:fail), as do injections by local moves and a tiling of the joint table of $(Tp, Pp)$.
+  What survives is a sign pattern in the number of upcrossings, and a description of the game
+  on bridges that shows the mechanism but does not sum to a proof.
 
 = What is proved <sec:proved>
 
@@ -473,6 +483,143 @@ excursions early in $w$ and shallow negative excursions late in $w$ favour Alice
 $phi(w)$. By @rem:bij, @conj:refined asks for more paths with $Pp = v$ that have this
 expression positive than paths with $Pp = v$ and $Tp > v$.
 
+== Third round: two exact pictures and a sign pattern <sec:third>
+
+*Paths that end at height $1$.* By @eq:reduction the numbers $D_nu (1)$ carry the whole
+contribution to $A_n$ of the paths that end at or below the axis. They have a description
+in which the game is played on a Dyck path with a marked point.
+
+#lemma(name: [Dyck form of $D_n (1)$])[
+  Let $n = 2 m + 1$. A _Dyck path_ is a sequence $d_0, dots, d_(2 m)$ of non-negative
+  integers with $d_0 = d_(2 m) = 0$ and steps $plus.minus 1$. For such a path and
+  $0 <= k <= 2 m$ put
+  $ alpha_k = \#{j < k : d_j <= d_k}, quad quad beta_k = \#{j > k : d_j >= d_k}. $
+  There is a bijection from the pairs $(d, k)$ onto the paths of length $n$ with $S_n = 1$
+  under which $Pp - Tp = alpha_k - beta_k$. Hence
+  $ D_n (1) = sum_d sum_(k=0)^(2 m) "sgn"(alpha_k - beta_k). $
+] <lem:dyck>
+
+#proof[
+  Let $delta_j = d_j - d_(j-1)$. To $(d, k)$ assign the path with the steps
+  $-delta_(k+1), dots, -delta_(2 m), +1, -delta_1, dots, -delta_k$. Its heights are
+  $d_k - d_j$ at time $j - k$ for $k < j <= 2 m$, and $d_k + 1 - d_j$ at time
+  $2 m - k + 1 + j$ for $0 <= j <= k$; it ends at height $1$. Since
+  $d >= 0$, the maximum is $d_k + 1$ and it is first attained at time $2 m - k + 1$, so
+  $Tp = 2 m - k + 1$. The positive times are the $j > k$ with $d_j < d_k$ and the $j <= k$
+  with $d_j <= d_k$, so $Pp = (2 m - k - beta_k) + (alpha_k + 1)$ and
+  $Pp - Tp = alpha_k - beta_k$.
+
+  Conversely let $w$ have $S_n = 1$, first maximum $M$ at time $T$, and put $k = n - T$,
+  $d_j = M - S_(T + j)$ for $0 <= j <= k$ and $d_j = M - 1 - S_(j - k)$ for $k < j <= 2 m$.
+  The two definitions fit at $j = k$ because $S_n = 1$, the values are non-negative because
+  $S <= M$ everywhere and $S <= M - 1$ before $T$, and $d_(2 m) = M - 1 - S_(T - 1) = 0$. This
+  inverts the map.
+]
+
+In words: read the path cyclically from its first maximum. It is a valley $d$ (depth below
+the record) closed by one up-step, and the original path starts at the point $k$ of the
+valley. Alice's margin is the number of earlier points that are not deeper minus the number
+of later points that are not shallower. Both $sum_k alpha_k$ and $sum_k beta_k$ count the
+pairs $j < k$ with $d_j <= d_k$, so the margins add up to $0$ on every Dyck path, and the
+claim $D_n (1) >= 0$ says that, over all Dyck paths, positive margins are more frequent
+than negative ones. The mirror image $(d_(2 m - j))_j$ with the point $2 m - k$ has the
+margin $\#{j : d_j < d_k} - \#{j : d_j > d_k} - (alpha_k - beta_k)$, so a point and its
+mirror point cannot both lose when at least as many points are shallower than it as are
+deeper. The inequality is not true Dyck path by Dyck path: Alice's net count on the
+$2 m + 1$ points of one path is $>= 0$ for $n <= 9$, it is $-1$ for the Dyck path with the
+increments $+ - + - + - + + - -$ ($n = 11$), and a path together with its mirror image
+first has a negative count at $n = 15$. The exceptions are few and small: for $n = 15$ only
+$5$ of the $429$ Dyck paths are negative, each with count $-1$, while $D_15 (1) = 1039$;
+for $n = 25$ they are $5855$ of $208012$, with smallest count $-4$, and
+$D_25 (1) = 848614$ (`code/dyck_bridge_check.jl`, `data/dyck_bridge_check.txt`).
+
+*Bridges.* For paths that end at $0$ the game can be read off the excursions.
+
+#proposition(name: [The game on bridges])[
+  Let $w$ be a path with $S_n = 0$ that has a positive excursion. Among its positive
+  excursions let $e^*$ be the first one of maximal height, $ell^*$ its length, $t^*$ the
+  first time of its maximum, counted from the start of $e^*$, and $L^-$ the total length of
+  the excursions before $e^*$. Then
+  $ Tp = L^- + t^*, quad quad Pp = sum_(e "positive") (|e| - 1). $
+  + Fix a multiset of signed excursions in which one positive excursion is strictly taller
+    than the other positive ones, and let $L$ be the total length of the others. Over the
+    distinct orderings of the multiset, Alice's net count is $>= 0$ if $2 (Pp - t^*) >= L$
+    and $<= 0$ if $2 (Pp - t^*) <= L$.
+  + Among the bridges of length $n$ in which one excursion is strictly taller in absolute
+    height than all the others, is positive, and has length at least the number of
+    excursions plus one, Alice's net count is $>= 0$.
+] <prop:bridge>
+
+#proof[
+  The maximum of the path is attained first inside $e^*$, which gives $Tp$, and a positive
+  excursion of length $l$ has $l - 1$ positive times.
+
+  (1) $Pp$ and $t^*$ do not depend on the ordering, and Alice wins when $L^- < c$ and loses
+  when $L^- > c$, where $c = Pp - t^*$. Reversing the order of the excursions is an
+  involution of the set of orderings and replaces $L^-$ by $L - L^-$. So the net count is
+  $\#{L^- < c} - \#{L^- < L - c}$, which is $>= 0$ if $c >= L - c$ and $<= 0$ if
+  $c <= L - c$.
+
+  (2) Let $nu$ be the number of excursions. Reverse the order of the excursions, reverse
+  each of them in time, and change the sign of every excursion except $e^*$. This is an
+  involution $Theta$ of the set of bridges in the statement. In $Theta(w)$ the positive
+  excursions are $e^*$ and the negative excursions of $w$, the excursions before $e^*$ have
+  total length $L - L^-$, and the first maximum of the reversed $e^*$ is at $ell^* - t^(**)$,
+  where $t^(**) >= t^*$ is the last time of the maximum of $e^*$. With $m = Pp - Tp$,
+  $ m(w) + m(Theta(w)) & = 2 (ell^* - 1) + (L - (nu - 1)) - (L^- + t^*) - (L - L^- + ell^* - t^(**)) \
+    & = ell^* - nu - 1 + (t^(**) - t^*) >= 0, $
+  so $"sgn"(m(w)) + "sgn"(m(Theta(w))) >= 0$ for every $w$. Summing over the set gives the
+  claim.
+]
+
+Part (1) shows the mechanism in its simplest form. In terms of the excursions,
+$ 2 (Pp - t^*) - L = 2 (ell^* - t^* - 1) + sum_(e "positive", thin e != e^*) (|e| - 2) - sum_(e "negative") |e| : $
+the descent of the tallest positive excursion counts twice for Alice, every other positive
+excursion counts for her and every negative one against her. Part (1) does not prove
+$D_n (0) >= 0$, because the classes with a negative sign have their own weights, and the
+classes of (2) leave out the bridges whose tallest excursion is negative or short. Finer
+pairings fail: the class of all bridges with the same multiset of unsigned excursions has a
+negative count at $n = 8$ (two excursions of length $2$ and one of height $2$ and length
+$4$: the $24$ bridges have net count $-3$). The numbers $D_n (0)$ are
+$0, 1, 2, 9, 33, 126, 477, 1823, 6997, 26898$ for $n = 2, 4, dots, 20$
+(`code/dyck_bridge_check.jl`). The statements of @prop:bridge were also checked bridge by
+bridge for $n <= 16$ (`code/structure_check.jl`).
+
+*A sign pattern in the number of upcrossings.* With the upcrossings of @sec:moderate, split
+the paths with $S_n = s >= 1$ by their number $c$ of upcrossings. For every $n <= 16$ and
+every $s >= 1$: Alice's net count is $<= 0$ on the paths with $c = 1$; it is $>= 0$ on the
+paths with $c = k$ for every $k >= 2$; and it is $>= 0$ on the paths with $c <= 2$ taken
+together (`code/structure_check.jl`). For $(n, s) = (15, 1)$ the counts for
+$c = 1, 2, dots$ are $-141, 276, 402, 302, 146, 45, 8, 1$, and for $(16, 2)$ they are
+$-743, 1509, 385, 14$ (`data/structure_check.txt`). If the last two
+statements held for all $n$ and $s$, then $D_n (s) >= 0$ for all $s >= 1$, and (A) would
+follow in its weak form by @eq:reduction. @prop:moderate is the case in which no path has
+more than two upcrossings. A path with one upcrossing consists of a bridge $B$ that stays
+below $s$, the upcrossing, and a path $C$ from $s$ to $s$ that stays above $0$, and Alice
+wins when $|C| - T^+(C) > |B| - P^+(B)$. Without the two constraints the net count would be
+$0$ by the swap in the proof of @lem:up; with them it is negative. The same computation shows two more
+patterns with a single negative class, for $4 <= n <= 16$: among the classes of paths with a
+given $M_n - S_n$ only the class $M_n = S_n$ is negative, and among the classes with a given
+number of visits to the maximum only the class of a unique maximum is negative. None of
+these observations is proved.
+
+*Why lengths cannot be paired: a heuristic.* In part (2) of @lem:reform Alice wins when
+$P^+(kappa) + rho - 1 > |B| - P^+(B)$. For a long bridge $B$ the right-hand side is close to
+uniform on $[0, |B|]$, and for a long free path $kappa$ the count $P^+(kappa)$ is close to
+$|kappa|$ times an arcsine variable $cal(A)$. Ignore $rho$ and the condition that $B$ and
+$kappa$ stay below the maximum, and compare the lengths $(|B|, |kappa|) = (b, r b)$ with the
+exchanged lengths $(r b, b)$, $r > 1$. Alice wins with probability
+$g(r) = bb(E) min(1, r cal(A))$ in the first case and $1\/(2 r)$ in the second, and the
+first case has $sqrt(r)$ times the weight of the second, since there are about
+$2^b \/ sqrt(b)$ bridges of length $b$. The weighted net result
+$sqrt(r) (2 g(r) - 1) - (1 - 1\/r)$ is negative for $1 < r < 1.89$ (for example $-0.032$ at
+$r = 1.5$; `code/dyck_bridge_check.jl`). So in this approximation the two length classes together are a loss for Alice
+when $kappa$ is moderately longer than $B$: a uniform variable beats a slightly longer
+arcsine variable often enough to outweigh the difference in weight. This is a property of
+the limit, not a small-$n$ effect. It is not a proof that pairings of this kind fail, since
+$rho$ and the confinement were ignored, but it agrees with the failures found by
+enumeration: Alice's advantage cannot come from the lengths of $B$ and $kappa$ alone.
+
 = What fails <sec:fail>
 
 == Candidate injections
@@ -530,6 +677,32 @@ which the corresponding statement is false.
   may depend on everything that the swap preserves, a certificate exists exactly when
   $D_n (s) >= 0$, because the swaps connect all paths; this says nothing new
   (`code/certificate_lp.jl`, `data/certificate_lp.txt`).
+- *Cycles of $phi$.* Since $T^+ compose phi = P^+$, Alice's net count on a cycle of $phi$
+  is the number of ascents minus the number of descents of $Tp$ along the cycle. It is
+  negative on some cycle, first at $n = 10$.
+- *Rotations and reversal together.* Among the classes of paths under cyclic rotation of
+  the steps and reversal of their order, some have a negative count, first at $n = 7$.
+- *Permuting the valleys.* For $S_n = s >= 1$, extend the path periodically. Between two
+  consecutive records there is a valley, and a rotation class is a cyclic sequence of $s$
+  valleys. The class of all paths with the same multiset of valleys can have a negative
+  count, first at $n = 7$. For $s = 1$ this class is one Dyck path (@lem:dyck) and fails at
+  $n = 11$. This and the two preceding items are in `code/structure_check.jl`.
+- *A tiling of the joint table.* Draw each path as an arrow from $Tp$ to $Pp$. Every level
+  has as many arrows in as out, and @conj:refined says that at every level at least as many
+  wins leave as losses arrive. One could hope to close every loss, an arrow from $j$ down to
+  $i$, into a cycle with a chain of wins $i = a_0 < a_1 < dots.c < a_k = j$, using no win
+  twice. This is a linear feasibility problem in the numbers $\#{Tp = t, Pp = p}$. It has a
+  solution for $n = 3, 4$ and none for $5 <= n <= 16$, not even a fractional one
+  (`code/chain_decomposition.jl`).
+- *Local moves.* In the setting of @conj:exch, with losers the orderings with $P^+ = v < T^+$
+  and winners those with $T^+ = v < P^+$, a matching algorithm looked for an injection from
+  losers to winners that changes the ordering by one move of a given kind: a rotation, moving
+  one entry, exchanging two adjacent blocks, reversing a block, or an adjacent transposition.
+  For each kind there are random vectors and levels without such an injection already for
+  $n = 4$; at $n = 7$ this happens for $70$ (exchange of blocks) to $163$ (adjacent
+  transposition) of the $163$ classes tested (`code/local_moves.jl`,
+  `data/local_moves.txt`). In the same $640$ random vectors the winners were never fewer
+  than the losers, as @conj:exch predicts.
 - *Single crossing of the gap.* Since $Pp$ and $Tp$ have the same mean, $A_n >= 0$ would
   follow if $\#{Pp - Tp = g} - \#{Tp - Pp = g}$ changed sign only once as $g$ grows. It
   nearly does, but not exactly: for $n = 15$ the differences for $g = 10, dots, 14$ are
@@ -613,6 +786,11 @@ formalise.
 + Bob's net count against Carol given the time of the first return to $0$, or given
   $|S_n|$. By @rem:bc no argument that works for every multiset of increments can prove
   (B).
++ The sign pattern of @sec:third: for $S_n = s >= 1$, Alice's net count is $>= 0$ on the
+  paths with at most two upcrossings, and on the paths with exactly $k$ upcrossings for
+  every $k >= 3$. Together these give $D_n (s) >= 0$.
++ $D_n (1) >= 0$ in the form of @lem:dyck, a statement about a uniform Dyck path with a
+  uniform marked point.
 
 = Formal verification
 
@@ -624,5 +802,9 @@ formalised. The consequences of @lem:trunc stated after it, and the remark, are 
 only on paper. Nothing from the second round is formalised: @lem:up, @prop:moderate,
 @lem:exch and @lem:reform are proved on paper and checked by the enumerations cited with
 them. @lem:up and @prop:moderate rest on the same unformalised bijection as @prop:drift.
+Nothing from the third round is formalised either: @lem:dyck and @prop:bridge are proved on
+paper and checked by enumeration for $n <= 16$ (`code/structure_check.jl`,
+`data/structure_check.txt`), and the sign pattern in the number of upcrossings is a
+computation.
 
 #bibliography("../refs.bib", style: "springer-mathphys", title: [References])
