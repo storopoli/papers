@@ -93,18 +93,18 @@
 #block(inset: (x: 2.2em))[
   #set par(first-line-indent: 0em)
   #set text(size: 10pt)
-  *Abstract.* Toss a fair coin $n$ times and follow the lead of heads over tails.
-  Four statistics of this walk have exactly the same distribution, with the arcsine law as
-  scaling limit: the number of tosses after which heads is ahead, the toss at which the lead of heads peaks, and
-  their two mirror images for tails. We show that they are nevertheless _nontransitive_.
-  Compared head to head, each of the four beats the next one around a cycle, while the two
-  diagonal match-ups are exactly fair. For the simple random walk the cycle is present for every
-  $3 <= n <= 300$ by exact computation, and it is already visible with three tosses. In the
-  Brownian limit the two winning probabilities are explicit double integrals, for which we give
-  enclosures $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$. The last zero, a
-  fifth arcsine-distributed statistic, beats the time spent positive with probability $1 - 1/pi$
-  and the time of the maximum with probability $2 - 2 log 2$. We conjecture that the cycle holds
-  for all $n >= 3$ and ask for closed forms and for the extent of its universality.
+  *Abstract.* Toss a fair coin $n$ times and write down four numbers: how many tosses end with
+  heads ahead, the toss at which the lead of heads peaks, and the same two numbers for tails.
+  By a theorem of Sparre Andersen the four have exactly the same distribution, and the arcsine
+  law is their common scaling limit. Yet if two of them are compared and the larger one wins,
+  they beat each other in a cycle, like rock–paper–scissors, while the two diagonal match-ups
+  are exactly fair. The cycle already shows up with three tosses, and exact computation
+  confirms it for every $3 <= n <= 300$. In the Brownian limit the two winning probabilities
+  are explicit double integrals, and we prove #box[$0.5573 < p_1 < 0.5591$] and
+  #box[$0.5464 < p_2 < 0.5479$]. The last zero of the walk, a fifth statistic with the arcsine law,
+  beats the time spent positive with probability $1 - 1/pi$ and the time of the maximum with
+  probability $2 - 2 log 2$. We conjecture that the cycle holds for all $n >= 3$, and we ask
+  whether $p_1$ and $p_2$ have closed forms and which other random walks show the same cycle.
 
   #v(0.4em)
   *Keywords:* arcsine law, random walk, Brownian motion, nontransitivity, fluctuation theory. \
