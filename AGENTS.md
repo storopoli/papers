@@ -14,3 +14,11 @@ formalized, say so in the project's README.
 
 New Lean projects should use the latest stable Lean release, not a release
 candidate. Pin it in `lean-toolchain` and require the Mathlib tag that matches it.
+
+## Code and simulations
+
+Some papers need code, either as part of the paper or to check results by
+simulation. Any language is fine, but prefer Julia or Python.
+
+In Julia, feel free to use Unicode math names like `μ`, `σ²` or `Λₙ` so the code
+reads like the paper.
