@@ -18,3 +18,13 @@ open ArcsineCycle
 #print axioms integral_tan_sq
 #print axioms integral_inner
 #print axioms bounds_p
+#print axioms Ppos_concat_of_finalH_nonpos
+#print axioms Tmax_concat_of_finalH_nonpos
+#print axioms straddle_identity
+#print axioms straddle_AB
+#print axioms AB_ge_BA_of_refined
+#print axioms BC_ge_CB_of_refined
+#print axioms refined_kernel
+#print axioms refined
+#print axioms refinedHeads_native
+#print axioms driftSymmetric_native
