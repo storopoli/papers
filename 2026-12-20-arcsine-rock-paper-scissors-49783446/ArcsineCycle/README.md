@@ -36,6 +36,13 @@ axioms behind the main statements.
 - Appendix A: the sign of the derivative of `R₁`;
 - the arithmetic from the enclosures of `I₁`, `I₂` to the bounds on `p₁`, `p₂`.
 
+`ArcsineCycle/Exchangeable.lean`, the counterexample in the remark on universality
+(Section 5), by evaluation of all `7!` orderings in the Lean kernel:
+
+- for `x = (-16, -9, -31, -6, 61, -7, -40)` Carol beats Bob on every ordering of `x`, and on
+  the orderings of `-x` Bob wins `5016` times and never loses (`counts_x`, `counts_neg_x`),
+  so Carol wins more often than Bob for the mixture of the two walks (`carol_beats_bob`).
+
 `ArcsineCycle/Refined.lean`, partial results towards Conjecture 5 (the cycle for every
 `n ≥ 3`), which is **not** proved. The paper proofs and the failed approaches are in
 `../notes/conjecture-5-attempt.typ`.
@@ -80,8 +87,14 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
   height `s`), the removal lemma for exchangeable increments, and the first-passage and
   tallest-excursion reformulations. They rest on Sparre Andersen's rearrangement, which is
   not formalised.
-- The exchangeable strengthening of inequality (A) stated in the notes is a conjecture,
-  supported only by random tests. Its analogue for (B) is false.
+- The exchangeable strengthening of inequality (A) stated in the notes, and reported in
+  Section 5 of the paper for `3000` random vectors, is a conjecture supported only by random
+  tests (`code/exchangeable_check.jl`). Its analogue for (B) is false; that counterexample is
+  formalised in `Exchangeable.lean`.
+- The example in Section 5 of the paper showing that Sparre Andersen's rearrangement maps a
+  loss to a loss at `n = 5`, and the equivalence between the level-by-level inequalities and
+  a bijection that maps losses to wins. Both are short arguments on paper; the rearrangement
+  itself is not formalised.
 - The results of the third attempt, proved on paper only in the same notes and checked by
   enumeration for `n ≤ 16` (`code/structure_check.jl`, `code/dyck_bridge_check.jl`): the
   description of the walks that end at height 1 by a Dyck path with a marked point, and the

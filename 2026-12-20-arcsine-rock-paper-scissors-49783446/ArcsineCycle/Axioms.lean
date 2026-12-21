@@ -28,3 +28,7 @@ open ArcsineCycle
 #print axioms refined
 #print axioms refinedHeads_native
 #print axioms driftSymmetric_native
+#print axioms Exchangeable.counts_x
+#print axioms Exchangeable.counts_neg_x
+#print axioms Exchangeable.carol_beats_bob
+#print axioms Exchangeable.bobWins_eq

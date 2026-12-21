@@ -802,7 +802,8 @@ formalised. The consequences of @lem:trunc stated after it, and the remark, are 
 only on paper. Nothing from the second round is formalised: @lem:up, @prop:moderate,
 @lem:exch and @lem:reform are proved on paper and checked by the enumerations cited with
 them. @lem:up and @prop:moderate rest on the same unformalised bijection as @prop:drift.
-Nothing from the third round is formalised either: @lem:dyck and @prop:bridge are proved on
+The counterexample of @rem:bc is checked in the Lean kernel (`ArcsineCycle/Exchangeable.lean`).
+Nothing from the third round is formalised: @lem:dyck and @prop:bridge are proved on
 paper and checked by enumeration for $n <= 16$ (`code/structure_check.jl`,
 `data/structure_check.txt`), and the sign pattern in the number of upcrossings is a
 computation.
