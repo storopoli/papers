@@ -12,6 +12,13 @@
 #show heading: set text(size: 11.5pt)
 #show heading: set block(above: 1.5em, below: 0.9em)
 #show heading.where(level: 2): set text(size: 11pt)
+#show heading: it => block({
+  if it.numbering != none {
+    counter(heading).display(it.numbering)
+    h(1em)
+  }
+  it.body
+})
 #set enum(indent: 0.6em)
 #set list(indent: 0.6em)
 #show link: set text(fill: rgb("#1d4f91"))
@@ -94,8 +101,8 @@
   diagonal match-ups are exactly fair. For the simple random walk the cycle is present for every
   $3 <= n <= 300$ by exact computation, and it is already visible with three tosses. In the
   Brownian limit the two winning probabilities are explicit double integrals, for which we give
-  certified enclosures $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$. The last zero, a
-  fifth arcsine-distributed statistic, beats the time spent positive with probability $1 - 1\/pi$
+  enclosures $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$. The last zero, a
+  fifth arcsine-distributed statistic, beats the time spent positive with probability $1 - 1/pi$
   and the time of the maximum with probability $2 - 2 log 2$. We conjecture that the cycle holds
   for all $n >= 3$ and ask for closed forms and for the extent of its universality.
 
@@ -121,7 +128,7 @@ It is a classical and still surprising fact that these four numbers have exactly
 distribution, for every $n$. Sparre Andersen @sparre1953 proved that $Pp$ and $Tp$ are equal in
 law for every random walk, and Carol and Dave are the mirror images of Alice and Bob. Divided
 by $n$, the common law converges to the arcsine distribution with density
-$1 \/ (pi sqrt(x(1-x)))$ on $(0,1)$. These are the discrete forms of Lévy's arcsine laws for the
+$1 / (pi sqrt(x(1-x)))$ on $(0,1)$. These are the discrete forms of Lévy's arcsine laws for the
 time spent positive by a Brownian motion and for the time at which it attains its maximum
 @levy1939 @feller1 @morters2010.
 
@@ -139,9 +146,9 @@ The cycle is not an asymptotic subtlety. With three tosses there are eight seque
 can check by hand (@tab:three) that Alice beats Bob on two of them and loses on one, while Bob
 beats Carol on four and loses on three. Our results are as follows.
 
-+ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $3 <= n <= 300$, with a margin $PP(X > Y) - PP(Y > X) >= 1\/16$ on each edge (@prop:exact). We conjecture that it holds for all $n >= 3$.
++ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $3 <= n <= 300$, with a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge (@prop:exact). We conjecture that it holds for all $n >= 3$.
 + _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$ (@cor:walk).
-+ _The last zero._ The last zero $g$ of the Brownian motion is also arcsine distributed. It beats all four of the statistics above, and here the probabilities have closed forms: $PP(g > Ap) = 1 - 1\/pi$ and $PP(g > tp) = 2 - 2 log 2$ (@thm:zero).
++ _The last zero._ The last zero $g$ of the Brownian motion is also arcsine distributed. It beats all four of the statistics above, and here the probabilities have closed forms: $PP(g > Ap) = 1 - 1/pi$ and $PP(g > tp) = 2 - 2 log 2$ (@thm:zero).
 
 #figure(
   placement: auto,
@@ -162,16 +169,16 @@ beats Carol on four and loses on three. Our results are as follows.
     arrow((0, 0.58), (0, 2.42), col: orange); content((-0.48, 1.5), text(size: 9pt, fill: orange)[0.547])
     line((1.05, 2.5), (3.95, 0.5), stroke: (paint: gray, thickness: 0.6pt, dash: "dashed"))
     line((1.05, 0.5), (3.95, 2.5), stroke: (paint: gray, thickness: 0.6pt, dash: "dashed"))
-    content((2.5, 1.5), box(fill: white, inset: 2pt, text(size: 9pt, fill: gray.darken(40%))[$1\/2$]))
+    content((2.5, 1.5), box(fill: white, inset: 2pt, text(size: 9pt, fill: gray.darken(40%))[$1/2$]))
     content((2.5, -1.15), text(size: 9.5pt)[(a)])
     // (b) the last zero
     node((10.6, 3), [last zero], $g$, hw: 1.0)
     node((12.9, 0), [time positive], $A^+$, hw: 1.2)
     node((8.3, 0), [time since last zero], $1 - g$, hw: 1.65)
-    arrow((11.05, 2.42), (12.5, 0.58), col: blue); content((12.55, 1.6), text(size: 9pt, fill: blue)[$1 - 1\/pi$])
-    arrow((11.6, 0), (10.05, 0), col: blue); content((10.82, -0.3), text(size: 9pt, fill: blue)[$1 - 1\/pi$])
+    arrow((11.05, 2.42), (12.5, 0.58), col: blue); content((12.55, 1.6), text(size: 9pt, fill: blue)[$1 - 1/pi$])
+    arrow((11.6, 0), (10.05, 0), col: blue); content((10.82, -0.3), text(size: 9pt, fill: blue)[$1 - 1/pi$])
     line((10.15, 2.42), (8.7, 0.58), stroke: (paint: gray, thickness: 0.6pt, dash: "dashed"))
-    content((8.95, 1.6), text(size: 9pt, fill: gray.darken(40%))[$1\/2$])
+    content((8.95, 1.6), text(size: 9pt, fill: gray.darken(40%))[$1/2$])
     content((10.6, -1.15), text(size: 9.5pt)[(b)])
   }),
   caption: [(a) The cycle among the four arcsine statistics. An arrow from $X$ to $Y$ means that
@@ -189,7 +196,7 @@ identically distributed, so that no player has an advantage that could be read o
 histogram of scores. The four are of course dependent, being functions of the same tosses, and
 for dependent variables a cycle is not hard to manufacture: a uniformly random cyclic rotation
 of $(1,2,3)$ gives three identically distributed variables with
-$PP(X_1 < X_2) = PP(X_2 < X_3) = PP(X_3 < X_1) = 2\/3$. What is perhaps unexpected is to find
+$PP(X_1 < X_2) = PP(X_2 < X_3) = PP(X_3 < X_1) = 2/3$. What is perhaps unexpected is to find
 such a cycle already present among the arcsine laws.
 
 The joint behaviour of the arcsine-distributed times of Brownian motion has been studied
@@ -201,7 +208,7 @@ study of the order comparisons considered here.
 
 *Organisation.* @sec:discrete treats the coin-tossing game, @sec:brownian the Brownian limit,
 and @sec:zero the last zero. @sec:open collects remarks and open problems. The appendices
-describe the certified numerical bounds and the accompanying code.
+describe the numerical bounds.
 
 // ================================================================ 2
 = The coin-tossing game <sec:discrete>
@@ -226,7 +233,7 @@ defined from $S_0, dots, S_n$ as in the introduction.
 For continuous symmetric step distributions the common law does not depend on the distribution
 of the steps, $PP(Pp = k) = u_k u_(n-k)$ with $u_k = binom(2k, k) 4^(-k)$ @sparre1953 @sparre1954 @feller2. For the
 simple random walk the law is slightly different because of ties, but it is the same for all
-four statistics, and in every case $Pp \/ n$ converges in distribution to the arcsine law.
+four statistics, and in every case $Pp / n$ converges in distribution to the arcsine law.
 
 #lemma(name: [Symmetry])[
   Assume that the steps are symmetric. Then
@@ -342,7 +349,7 @@ and loses on three. By symmetry Carol beats Dave two to one and Dave beats Alice
 For larger $n$ the probabilities can be computed exactly. By @lem:peak the outcome of each game
 is determined by one count on each side of the first maximum, and conditionally on the time and
 height of the first maximum the two sides of the path are independent. This gives a dynamic
-programme with $O(n^4)$ operations, described in @app:code.
+programme with $O(n^4)$ operations.
 
 #proposition(breakable: false)[
   For the simple random walk and every $3 <= n <= 300$,
@@ -353,9 +360,9 @@ programme with $O(n^4)$ operations, described in @app:code.
 
 #proof[
   For $n <= 24$ we enumerated all $2^n$ paths in exact integer arithmetic. For $n <= 300$ we
-  ran the dynamic programme of @app:code in double precision. All quantities in it are sums of
+  ran the dynamic programme in double precision. All quantities in it are sums of
   products of non-negative numbers, so the relative rounding error is many orders of magnitude
-  below the margins, the smallest of which is $1\/16$. The two computations agree for $n <= 24$.
+  below the margins, the smallest of which is $1/16$. The two computations agree for $n <= 24$.
 ]
 
 #let dp = csv("data/exact_dp.csv", row-type: dictionary)
@@ -368,12 +375,12 @@ programme with $O(n^4)$ operations, described in @app:code.
     table.hline(stroke: 0.7pt),
     table.header([$n$], [$PP(Pp > Tp)$], [$PP(Pp < Tp)$], [$PP(Tp > Pm)$], [$PP(Tp < Pm)$]),
     table.hline(stroke: 0.4pt),
-    [3], [$2\/8$], [$1\/8$], [$4\/8$], [$3\/8$],
-    [4], [$4\/16$], [$3\/16$], [$8\/16$], [$7\/16$],
-    [5], [$9\/32$], [$7\/32$], [$17\/32$], [$13\/32$],
-    [6], [$18\/64$], [$14\/64$], [$33\/64$], [$27\/64$],
-    [8], [$82\/256$], [$64\/256$], [$136\/256$], [$111\/256$],
-    [10], [$352\/1024$], [$278\/1024$], [$547\/1024$], [$447\/1024$],
+    [3], [$2/8$], [$1/8$], [$4/8$], [$3/8$],
+    [4], [$4/16$], [$3/16$], [$8/16$], [$7/16$],
+    [5], [$9/32$], [$7/32$], [$17/32$], [$13/32$],
+    [6], [$18/64$], [$14/64$], [$33/64$], [$27/64$],
+    [8], [$82/256$], [$64/256$], [$136/256$], [$111/256$],
+    [10], [$352/1024$], [$278/1024$], [$547/1024$], [$447/1024$],
     ..(20, 50, 100, 200, 300).map(n => {
       let r = dp.at(n - 1)
       ([#n], [#f4(r.alice_beats_bob)], [#f4(r.bob_beats_alice)], [#f4(r.bob_beats_carol)], [#f4(r.carol_beats_bob)])
@@ -457,12 +464,12 @@ $ I_j = integral_0^oo integral_0^oo K_j (x, v) thin R_j (x, sqrt(2 + v^2)) dif v
   and
   $ 0.5573 < p_1 < 0.5591, quad 0.5464 < p_2 < 0.5479. $ <eq:enclosure>
   The events ${Ap = tp}$ and ${tp = Am}$ have probability zero, and
-  $PP(Ap > Am) = PP(tp > tm) = 1\/2$. In particular
+  $PP(Ap > Am) = PP(tp > tm) = 1/2$. In particular
   $ Ap beats tp beats Am beats tm beats Ap . $
 ] <thm:limit>
 
 Numerical quadrature gives $p_1 = 0.558226 dots$ and $p_2 = 0.547154 dots$, inside the
-certified intervals @eq:enclosure. We do not know whether $p_1$ and $p_2$ have closed forms.
+intervals @eq:enclosure. We do not know whether $p_1$ and $p_2$ have closed forms.
 
 #corollary[
   For the simple random walk, as $n -> oo$,
@@ -509,11 +516,11 @@ after $tau$, the second piece being read backwards from time $theta$.
   after $T_a$ and the remaining lifetime $theta - T_a$ are a fresh Brownian motion and a fresh
   exponential time, independent of the path up to $T_a$. Hence, for $epsilon > 0$, an integer
   $k >= 0$ and a bounded functional $F$ of the path stopped at $T_(k epsilon)$,
-  $ EE[F; k epsilon <= M < (k+1) epsilon] = EE[F e^(-T_(k epsilon) \/ 2)] thin PP(T_epsilon > theta)
+  $ EE[F; k epsilon <= M < (k+1) epsilon] = EE[F e^(-T_(k epsilon) / 2)] thin PP(T_epsilon > theta)
     = e^(-k epsilon)(1 - e^(-epsilon)) thin EE^((1))[F], $
   where $EE^((1))$ refers to Brownian motion with drift $1$. The last step is the
   Cameron–Martin formula: on paths stopped at $T_a$, the law of Brownian motion with drift $1$
-  has density $exp(B_(T_a) - T_a\/2) = e^a e^(-T_a\/2)$ with respect to Wiener measure. Letting
+  has density $exp(B_(T_a) - T_a/2) = e^a e^(-T_a/2)$ with respect to Wiener measure. Letting
   $epsilon -> 0$ shows that $xi$ is exponential with mean $1$ and that, given $xi = x$, the
   path up to $tau = T_xi$ is a Brownian motion with drift $1$ stopped at $x$.
 
@@ -539,10 +546,10 @@ $N_2$.
   Let $x > 0$, $z <= x$, and let $Y$ be a Brownian motion with drift $1$ started at $z$ and
   stopped at its first hitting time $T_x$ of $x$. Let $P$ and $N$ be the times it spends in
   $(0, oo)$ and in $(-oo, 0)$. For $a, b >= 0$ put $omega = sqrt(1 + 2a)$,
-  $sigma = sqrt(1 + 2b)$ and $D = cosh omega x + (sigma \/ omega) sinh omega x$. Then
+  $sigma = sqrt(1 + 2b)$ and $D = cosh omega x + (sigma / omega) sinh omega x$. Then
   $ EE_z [e^(-a P - b N)] = cases(
-      e^x e^((sigma - 1) z) \/ D & "if" z <= 0,
-      e^(x - z) (cosh omega z + (sigma \/ omega) sinh omega z) \/ D quad & "if" 0 <= z <= x. ) $
+      e^x e^((sigma - 1) z) / D & "if" z <= 0,
+      e^(x - z) (cosh omega z + (sigma / omega) sinh omega z) / D quad & "if" 0 <= z <= x. ) $
 ] <lem:fk>
 
 #proof[
@@ -556,7 +563,7 @@ $N_2$.
 #corollary[
   Conditionally on $xi = x$, with $omega = sqrt(1 + 2a)$ and $sigma = sqrt(1 + 2b)$,
   $ EE[e^(-b N_1)] &= e^x / (cosh x + sigma sinh x), &quad EE[e^(-a P_1)] &= e^x R_2(x, omega), \
-    EE[e^(-b N_2)] &= (sinh x + sigma (cosh x - 1) + 1\/sigma) / (cosh x + sigma sinh x), &quad EE[e^(-a P_2)] &= R_1(x, omega). $
+    EE[e^(-b N_2)] &= (sinh x + sigma (cosh x - 1) + 1/sigma) / (cosh x + sigma sinh x), &quad EE[e^(-a P_2)] &= R_1(x, omega). $
 ] <cor:transforms>
 
 #proof[
@@ -569,8 +576,8 @@ $N_2$.
 
 #lemma[
   Conditionally on $xi = x$, for every $t >= 0$,
-  $ PP(N_1 > t) &= 2/pi e^x integral_0^oo K_1(x, v) thin e^(-(1 + v^2) t \/ 2) dif v, \
-    PP(N_2 > t) &= 2/pi integral_0^oo K_2(x, v) thin e^(-(1 + v^2) t \/ 2) dif v . $
+  $ PP(N_1 > t) &= 2/pi e^x integral_0^oo K_1(x, v) thin e^(-(1 + v^2) t / 2) dif v, \
+    PP(N_2 > t) &= 2/pi integral_0^oo K_2(x, v) thin e^(-(1 + v^2) t / 2) dif v . $
   In particular the conditional law of $N_1$ has no atoms, and that of $N_2$ has no atoms other
   than at $0$.
 ] <lem:mix>
@@ -578,52 +585,52 @@ $N_2$.
 #proof[
   Let $G(t)$ be the right-hand side of the first formula. It is continuous and decreases to
   $0$, so $-dif G$ is a positive measure on $(0, oo)$. For $b >= 0$ and $sigma = sqrt(1 + 2b)$,
-  since $(1 + v^2)\/2 + b = (v^2 + sigma^2)\/2$,
+  since $(1 + v^2)/2 + b = (v^2 + sigma^2)/2$,
   $ integral_0^oo e^(-b t) (-dif G(t))
     = 2/pi e^x integral_0^oo (v^2 sinh x) / ((cosh^2 x + v^2 sinh^2 x)(v^2 + sigma^2)) dif v
     = e^x / (cosh x + sigma sinh x), $
   by the elementary integral
-  $integral_0^oo v^2 dif v \/ ((v^2 + alpha^2)(v^2 + beta^2)) = pi \/ (2 (alpha + beta))$ with
+  $integral_0^oo v^2 dif v / ((v^2 + alpha^2)(v^2 + beta^2)) = pi / (2 (alpha + beta))$ with
   $alpha = coth x$ and $beta = sigma$. By @cor:transforms this is the Laplace transform of
   $N_1$, so $-dif G$ is the law of $N_1$ and $G(t) = PP(N_1 > t)$. For $N_2$ the same
   computation, using also
-  $integral_0^oo dif v \/ ((v^2 + alpha^2)(v^2 + beta^2)) = pi \/ (2 alpha beta (alpha + beta))$,
+  $integral_0^oo dif v / ((v^2 + alpha^2)(v^2 + beta^2)) = pi / (2 alpha beta (alpha + beta))$,
   gives the transform
-  $ ((cosh x - 1) \/ sinh x + 1\/sigma) / (cosh x + sigma sinh x)
-    = EE[e^(-b N_2)] - tanh(x\/2), $
-  and $tanh(x\/2) = lim_(b -> oo) EE[e^(-b N_2)] = PP(N_2 = 0)$.
+  $ ((cosh x - 1) / sinh x + 1/sigma) / (cosh x + sigma sinh x)
+    = EE[e^(-b N_2)] - tanh(x/2), $
+  and $tanh(x/2) = lim_(b -> oo) EE[e^(-b N_2)] = PP(N_2 = 0)$.
 ]
 
 == Proof of @thm:limit
 
 By @eq:exptime and @eq:peakcont, $1 - p_1 = PP(N_1 >= P_2)$. Condition on $xi = x$. Then $N_1$
 and $P_2$ are independent and $N_1$ has no atoms, so by @lem:mix, Fubini's theorem and
-@cor:transforms with $a = (1 + v^2)\/2$, that is $omega = sqrt(2 + v^2)$,
-$ PP(N_1 >= P_2 | xi = x) &= 2/pi e^x integral_0^oo K_1(x, v) thin EE[e^(-(1 + v^2) P_2 \/ 2) | xi = x] dif v \
+@cor:transforms with $a = (1 + v^2)/2$, that is $omega = sqrt(2 + v^2)$,
+$ PP(N_1 >= P_2 | xi = x) &= 2/pi e^x integral_0^oo K_1(x, v) thin EE[e^(-(1 + v^2) P_2 / 2) | xi = x] dif v \
   &= 2/pi e^x integral_0^oo K_1(x, v) thin R_1(x, sqrt(2 + v^2)) dif v . $
-Integrating against the density $e^(-x)$ of $xi$ gives $1 - p_1 = (2\/pi) I_1$. In the same
+Integrating against the density $e^(-x)$ of $xi$ gives $1 - p_1 = (2/pi) I_1$. In the same
 way $1 - p_2 = PP(N_2 >= P_1)$; here $P_1 > 0$ almost surely and $N_2$ has no atoms in
 $(0, oo)$, so
 $ PP(N_2 >= P_1 | xi = x) = 2/pi integral_0^oo K_2(x, v) thin e^x R_2(x, sqrt(2 + v^2)) dif v, $
-and integrating against $e^(-x)$ gives $1 - p_2 = (2\/pi) I_2$. The same argument shows that
+and integrating against $e^(-x)$ gives $1 - p_2 = (2/pi) I_2$. The same argument shows that
 $PP(N_1 = P_2) = PP(N_2 = P_1) = 0$, hence $PP(Ap = tp) = PP(tp = Am) = 0$.
 
 The statements about $Am$ and $tm$ follow from the symmetry $B |-> -B$, which exchanges $Ap$
-with $Am$ and $tp$ with $tm$. The same symmetry gives $PP(tp > tm) = 1\/2$, and
-$PP(Ap > Am) = PP(Ap > 1\/2) = 1\/2$ because the arcsine law is symmetric about $1\/2$. The
+with $Am$ and $tp$ with $tm$. The same symmetry gives $PP(tp > tm) = 1/2$, and
+$PP(Ap > Am) = PP(Ap > 1/2) = 1/2$ because the arcsine law is symmetric about $1/2$. The
 bounds @eq:enclosure are proved in @app:bounds. #h(1fr) $square$
 
 == Proof of @cor:walk
 
-Let $B^((n))_t = S_(floor(n t)) \/ sqrt(n)$ for $0 <= t <= 1$. By Donsker's theorem
+Let $B^((n))_t = S_(floor(n t)) / sqrt(n)$ for $0 <= t <= 1$. By Donsker's theorem
 $B^((n))$ converges in distribution to $B$ in the Skorokhod space $D[0,1]$ @billingsley1999.
 The maps $f |-> "Leb"{t : f(t) > 0}$, $f |-> "Leb"{t : f(t) < 0}$ and
 $f |-> inf{t : f(t) = sup f}$ are continuous at every continuous $f$ whose zero set has
 Lebesgue measure zero and whose maximum is attained at a unique time, and almost every Brownian
 path has these properties; this is the standard route from Brownian motion to the arcsine laws
 for random walks (see Chapter 5 of @morters2010). For the step function $B^((n))$ these three
-functionals equal $(Pp - ind{S_n > 0})\/n$, $(Pm - ind{S_n < 0})\/n$ and $Tp \/ n$. Hence
-$(Pp, Tp, Pm) \/ n$ converges in distribution to $(Ap, tp, Am)$. Since
+functionals equal $(Pp - ind{S_n > 0})/n$, $(Pm - ind{S_n < 0})/n$ and $Tp / n$. Hence
+$(Pp, Tp, Pm) / n$ converges in distribution to $(Ap, tp, Am)$. Since
 $PP(Ap = tp) = PP(tp = Am) = 0$ by @thm:limit, the portmanteau theorem gives the four limits.
 The argument uses only Donsker's theorem, so it applies to every random walk with centred
 steps of finite non-zero variance, and for symmetric steps @prop:sa and @lem:sym complete the
@@ -640,36 +647,36 @@ the cycle it is the stronger player, and the winning probabilities are explicit.
   We have
   $ PP(g > Ap) &= PP(g > Am) = 1 - 1/pi approx 0.6817, \
     PP(g > tp) &= PP(g > tm) = 2 - 2 log 2 approx 0.6137 . $
-  Moreover $PP(Ap > 1 - g) = PP(Am > 1 - g) = 1 - 1\/pi$, while $PP(g > 1 - g) = 1\/2$.
+  Moreover $PP(Ap > 1 - g) = PP(Am > 1 - g) = 1 - 1/pi$, while $PP(g > 1 - g) = 1/2$.
 ] <thm:zero>
 
-Thus $g beats Ap beats 1 - g$, each time with probability $1 - 1\/pi$, although $g$ and $1 - g$,
+Thus $g beats Ap beats 1 - g$, each time with probability $1 - 1/pi$, although $g$ and $1 - g$,
 the time elapsed since the last zero, are evenly matched (@fig:cycle (b)). The second of these
 two variables is a deterministic function of the first.
 
 #proof[
-  _Time spent positive._ Conditionally on $g$, the rescaled path $(B_(u g) \/ sqrt(g))_(0 <= u <= 1)$
+  _Time spent positive._ Conditionally on $g$, the rescaled path $(B_(u g) / sqrt(g))_(0 <= u <= 1)$
   is a standard Brownian bridge, independent of $g$ and of the sign of $B_1$, which is $plus.minus 1$ with
-  probability $1\/2$ each (see Chapter XII of @revuzyor1999). The time spent positive by a Brownian
+  probability $1/2$ each (see Chapter XII of @revuzyor1999). The time spent positive by a Brownian
   bridge is uniform on $[0,1]$ @levy1939. Hence $Ap = g V + (1 - g) ind{B_1 > 0}$ with $V$
   uniform and independent of $(g, "sgn" B_1)$. On ${B_1 < 0}$ we get $Ap = g V < g$. On
-  ${B_1 > 0}$, $Ap > g$ if and only if $V > 2 - 1\/g$, which has conditional probability $1$
-  if $g <= 1\/2$ and $1\/g - 1$ otherwise. Since $g$ has density $1\/(pi sqrt(s(1-s)))$,
-  $ PP(Ap > g | B_1 > 0) = 1/2 + 1/pi integral_(1\/2)^1 (1 - s)^(1\/2) s^(-3\/2) dif s
+  ${B_1 > 0}$, $Ap > g$ if and only if $V > 2 - 1/g$, which has conditional probability $1$
+  if $g <= 1/2$ and $1/g - 1$ otherwise. Since $g$ has density $1/(pi sqrt(s(1-s)))$,
+  $ PP(Ap > g | B_1 > 0) = 1/2 + 1/pi integral_(1/2)^1 (1 - s)^(1/2) s^(-3/2) dif s
     = 1/2 + 1/pi (2 - pi/2) = 2/pi, $
-  where the integral is evaluated with $s = cos^2 phi$. Therefore $PP(Ap > g) = 1\/pi$. The
+  where the integral is evaluated with $s = cos^2 phi$. Therefore $PP(Ap > g) = 1/pi$. The
   statement for $Am$ follows from $B |-> -B$, which leaves $g$ unchanged. Finally
-  $PP(Ap > 1 - g) = PP(g > Am)$ since $Am = 1 - Ap$, and $PP(g > 1 - g) = PP(g > 1\/2) = 1\/2$.
+  $PP(Ap > 1 - g) = PP(g > Am)$ since $Am = 1 - Ap$, and $PP(g > 1 - g) = PP(g > 1/2) = 1/2$.
 
   _Time of the maximum._ The event ${tp_t > g_t}$ is invariant under Brownian scaling, so as in
   @eq:exptime it suffices to compute its probability at the exponential time $theta$. In the
   notation of @lem:split, $tp_theta > g_theta$ means that $B$ has no zero after $tau$, that is,
   that $Y^2$ does not hit $0$. This requires $z = xi - eta > 0$, and a Brownian motion with
   drift $1$ started at $z in (0, x)$ hits $x$ before $0$ with probability
-  $(1 - e^(-2z)) \/ (1 - e^(-2x))$. Hence
+  $(1 - e^(-2z)) / (1 - e^(-2x))$. Hence
   $ PP(tp > g) = integral_0^oo e^(-x) integral_0^x e^(-y) (1 - e^(-2(x - y))) / (1 - e^(-2x)) dif y dif x
     = integral_0^oo e^(-x) tanh(x/2) dif x = 2 log 2 - 1, $
-  where the inner integral equals $(1 - e^(-x))^2 \/ (1 - e^(-2x)) = tanh(x\/2)$ and the last
+  where the inner integral equals $(1 - e^(-x))^2 / (1 - e^(-2x)) = tanh(x/2)$ and the last
   one is computed with the substitution $u = e^(-x)$. Again $B |-> -B$ gives the statement for
   $tm$.
 ]
@@ -696,7 +703,7 @@ comparing $1 - g$ with $tp$ and $tm$, for which we only have a simulation.
   ),
   caption: [Brownian limit: the probability that the row statistic exceeds the column
     statistic. Bold entries are wins. Here $0.558 approx p_1$, $0.547 approx p_2$,
-    $0.682 approx 1 - 1\/pi$ and $0.614 approx 2 - 2 log 2$. Entries marked #super[∗] are Monte
+    $0.682 approx 1 - 1/pi$ and $0.614 approx 2 - 2 log 2$. Entries marked #super[∗] are Monte
     Carlo estimates.],
 ) <tab:limit>
 
@@ -718,7 +725,7 @@ probabilities $p_1$ and $p_2$ only require this joint law on a half-plane.
 
 *Universality.* For walks with continuous symmetric steps the common law of the four
 statistics does not depend on the step distribution, but their joint law does. For $n = 2$ one
-checks directly that $PP(T_2^+ > P_2^-) = 1\/2$ and $PP(T_2^+ < P_2^-) = 3\/8$ for every such
+checks directly that $PP(T_2^+ > P_2^-) = 1/2$ and $PP(T_2^+ < P_2^-) = 3/8$ for every such
 walk, while Alice and Bob are evenly matched. For $n >= 3$ the probabilities depend on the
 distribution, and @tab:universal reports a simulation for four step distributions, two of them
 with infinite variance. In every case the first-named player wins more often than they lose,
@@ -746,22 +753,22 @@ $n = 10^4$. It would be interesting to compute these limits as functions of $alp
     table.hline(stroke: 0.7pt),
   ),
   caption: [Share of the decisive games won by the first-named player, that is
-    $PP(X > Y) \/ PP(X != Y)$, for random walks with continuous symmetric steps. Monte Carlo
+    $PP(X > Y) / PP(X != Y)$, for random walks with continuous symmetric steps. Monte Carlo
     with $2.4 times 10^7$ walks per entry; the standard error is about $10^(-4)$.],
 ) <tab:universal>
 
 *Other families.* The phenomenon is not special to the arcsine law. By Lévy's theorem the
 maximum $M_1$ of the Brownian motion on $[0,1]$, its local time $L_1$ at zero and its final
 absolute value $|B_1|$ all have the law of $|B_1|$. The reflection principle gives
-$PP(M_1 > |B_1|) = 2\/3$, and Lévy's identity $(M - B, M) =^d (|B|, L)$ gives
-$PP(L_1 > |B_1|) = PP(B_1 > 0) = 1\/2$, while numerically $PP(L_1 > M_1) approx 0.572$. So
+$PP(M_1 > |B_1|) = 2/3$, and Lévy's identity $(M - B, M) =^d (|B|, L)$ gives
+$PP(L_1 > |B_1|) = PP(B_1 > 0) = 1/2$, while numerically $PP(L_1 > M_1) approx 0.572$. So
 $L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
 
 // ================================================================ appendices
 #counter(heading).update(0)
 #set heading(numbering: "A.1", supplement: [Appendix])
 
-= Certified bounds for $I_1$ and $I_2$ <app:bounds>
+= Bounds for $I_1$ and $I_2$ <app:bounds>
 
 We bound the integrals @eq:I from above and below by Riemann sums in which, on each cell of a
 grid, every factor of the integrand is replaced by its maximum or its minimum over the cell.
@@ -771,7 +778,7 @@ This requires each factor to be monotone in each variable.
 $1 + v^2$ and $cosh^2 x + v^2 sinh^2 x$ of the denominator of $K_2$ are increasing in $x$ and
 in $v$. The function $R_2(x, omega) = (cosh omega x + omega^(-1) sinh omega x)^(-1)$ is
 decreasing in $x$ and in $omega$, since
-$partial_omega (cosh omega x + omega^(-1) sinh omega x) = x sinh omega x + (omega x cosh omega x - sinh omega x)\/omega^2 >= 0$.
+$partial_omega (cosh omega x + omega^(-1) sinh omega x) = x sinh omega x + (omega x cosh omega x - sinh omega x)/omega^2 >= 0$.
 Hence on a cell $[x_0, x_1] times [v_0, v_1]$ the integrand of $I_2$ is at most
 $ (v_1^2 (cosh x_1 - 1) + cosh x_1) / ((1 + v_0^2)(cosh^2 x_0 + v_0^2 sinh^2 x_0)) thin R_2(x_0, sqrt(2 + v_0^2)), $
 and at least the same expression with the indices $0$ and $1$ exchanged.
@@ -779,23 +786,23 @@ and at least the same expression with the indices $0$ and $1$ exchanged.
 *The integral $I_1$.* Here we first substitute $w = v tanh x$, which removes a boundary layer
 near $x = 0$:
 $ I_1 = integral_0^oo integral_0^oo w^2 / ((tanh^2 x + w^2)(1 + w^2) cosh x) thin
-  R_1(x, sqrt(2 + w^2 \/ tanh^2 x)) dif w dif x . $
-The factor $w^2 \/ (tanh^2 x + w^2)$ is increasing in $w$ and decreasing in $x$, and
-$1\/(1 + w^2)$ and $1\/cosh x$ are decreasing. By @cor:transforms, $R_1(x, omega)$ is a Laplace
-transform evaluated at $a = (omega^2 - 1)\/2$, so it is decreasing in $omega$ and at most $1$.
-It is also decreasing in $x$: writing $X = omega x$ and $R_1 = cal(N) \/ cal(D)$ with
+  R_1(x, sqrt(2 + w^2 / tanh^2 x)) dif w dif x . $
+The factor $w^2 / (tanh^2 x + w^2)$ is increasing in $w$ and decreasing in $x$, and
+$1/(1 + w^2)$ and $1/cosh x$ are decreasing. By @cor:transforms, $R_1(x, omega)$ is a Laplace
+transform evaluated at $a = (omega^2 - 1)/2$, so it is decreasing in $omega$ and at most $1$.
+It is also decreasing in $x$: writing $X = omega x$ and $R_1 = cal(N) / cal(D)$ with
 $cal(N) = omega sinh X + cosh X - 1 + omega^2$ and $cal(D) = omega(omega cosh X + sinh X)$, one
 finds
 $ cal(N)' cal(D) - cal(N) cal(D)' = omega (omega^2 - 1)(1 - omega sinh X - cosh X) <= 0 . $
-Since $omega = sqrt(2 + w^2 \/ tanh^2 x)$ is increasing in $w$ and decreasing in $x$, on a cell
+Since $omega = sqrt(2 + w^2 / tanh^2 x)$ is increasing in $w$ and decreasing in $x$, on a cell
 $[x_0, x_1] times [w_0, w_1]$ the integrand is at most
 $ w_1^2 / (tanh^2 x_0 + w_1^2) dot 1 / (1 + w_0^2) dot 1 / (cosh x_0) dot
-  R_1(x_0, sqrt(2 + w_0^2 \/ tanh^2 x_1)), $
+  R_1(x_0, sqrt(2 + w_0^2 / tanh^2 x_1)), $
 and at least the expression obtained by exchanging the indices $0$ and $1$.
 
 *Tails.* The lower bounds simply discard the part of the domain outside the grid. For the
 upper bounds we use $R_1 <= 1$, so that the integrand of $I_1$ is at most
-$1\/((1 + w^2) cosh x)$, and $K_2 <= 1\/(1 + v^2)$ together with
+$1/((1 + w^2) cosh x)$, and $K_2 <= 1/(1 + v^2)$ together with
 $R_2 <= 2 e^(-omega x)$ and $omega >= max(v, sqrt(2))$. With a grid covering
 $[x_min, x_max] times [w_min, w_max]$, respectively $[x_min, x_max] times [v_min, v_max]$, the
 neglected parts are at most
@@ -808,29 +815,9 @@ $v_max = 2 times 10^3$ for $I_2$. This gives
 $ 0.692636 <= I_1 <= 0.695243, quad quad 0.710236 <= I_2 <= 0.712425, $
 and therefore $0.557394 <= p_1 <= 0.559055$ and $0.546456 <= p_2 <= 0.547850$, which is
 @eq:enclosure. The sums were evaluated in double precision. All formulas were arranged so that
-no subtraction of nearly equal quantities occurs (using $cosh x - 1 = 2 sinh^2(x\/2)$ and the
+no subtraction of nearly equal quantities occurs (using $cosh x - 1 = 2 sinh^2(x/2)$ and the
 function $e^(-X) - 1$ computed accurately for small $X$), and the sums were inflated,
 respectively deflated, by a relative amount $10^(-9)$ to absorb rounding. We have not used
-formal interval arithmetic; the bounds are separated from $1\/2$ by more than $0.04$.
-
-= Code <app:code>
-
-The following Julia scripts accompany this note as ancillary files. They use only the
-standard library.
-
-- `enumerate.jl` enumerates all $2^n$ paths in exact integer arithmetic and produces the counts behind @tab:three, the first rows of @tab:exact and the case $n <= 24$ of @prop:exact.
-- `exact_dp.jl` is the dynamic programme behind @prop:exact, @tab:exact and @fig:exact. A path is split at its first maximum, at time $u$ and height $m$. The part before $u$ is a path that first hits $m$ at time $u$, and the part after $u$ is a path that never exceeds its starting point. For each $m$, two dynamic programmes compute the joint law of $u$ and the count $\#{k <= u : S_k <= 0}$ for the first part and the law of the count $\#{k > u : S_k > 0}$ for the second, and @lem:peak combines them; the game between Bob and Carol is treated in the same way.
-- `brownian_limit.jl` evaluates $I_1$ and $I_2$ by Gauss–Legendre quadrature.
-- `certified_bounds.jl` computes the enclosures of @app:bounds.
-- `simulate.jl` is the Monte Carlo simulation behind @tab:universal and the starred entries of @tab:limit.
-
-#v(0.8em)
-#block[
-  #set par(first-line-indent: 0em)
-  *Acknowledgement and disclosure.* This note was prepared with the assistance of Claude, a
-  large language model developed by Anthropic, which proposed the problem, carried out the
-  derivations and wrote the code under the author's direction. The author is responsible for
-  the content.
-]
+formal interval arithmetic; the bounds are separated from $1/2$ by more than $0.04$.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
