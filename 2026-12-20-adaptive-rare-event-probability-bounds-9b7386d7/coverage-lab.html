@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the assumptions change the answer</title>
+<style>
+:root{
+ --ink:var(--foreground,#202a3a);--sub:var(--muted-foreground,#526278);
+ --edge:var(--border,#d9e0e6);--track:var(--chart-1,#375cab);--ref:var(--chart-2,#087963);
+ --tone:color-mix(in srgb,var(--ink) 5%,transparent);--round:var(--radius,10px);
+ --face:var(--font-sans,system-ui,-apple-system,sans-serif);
+ font:14px/1.45 var(--face);color:var(--ink);font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:0 auto}
+p{margin:5px 0 10px}h2{font-size:18px;line-height:1.28;margin:14px 0 7px;font-weight:650;letter-spacing:-.3px}
+nav,.pick,.choices,.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--edge);gap:18px}button{font:inherit;font-weight:550;font-size:13px;border-radius:calc(var(--round)*.8);padding:5px 10px;border:1px solid var(--edge);color:inherit;background:transparent;cursor:pointer}
+nav button{padding:9px 0;border:none;border-bottom:2px solid transparent;border-radius:0;color:var(--sub)}
+nav button[aria-pressed=true]{color:var(--ink);border-color:currentColor;font-weight:680}
+button:hover,.choices [aria-pressed=true]{background:var(--tone)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ring,var(--track));outline-offset:3px}
+.pick{font-size:13px;justify-content:space-between;margin:9px auto;gap:7px}.pick label{font-weight:550}
+output{color:var(--track);font-weight:700;min-width:40px;display:inline-block}
+input{cursor:pointer;flex:1;min-width:100px;margin:0 10px 0 0;accent-color:var(--track)}
+.choices{gap:4px}.choices button{font-size:12px;padding:4px 8px}
+#plot{width:100%;height:161px;display:block;font:12px var(--face)}
+svg text{fill:var(--sub)}svg line{stroke:var(--edge)}
+#stat{display:flex;justify-content:space-between;align-items:baseline;color:var(--sub);font-size:12px;margin:10px 0 1px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+th,td{font-weight:450;border-bottom:1px solid var(--edge);padding:5px 1px}
+th:first-child{text-align:left}thead th{color:var(--sub);font-size:12px}tbody th{font-weight:560}
+td:nth-child(2){font-weight:680;font-size:15px}
+.key{display:inline-block;background:var(--track);vertical-align:middle;border-radius:50%;width:9px;height:9px;margin:0 7px 2px 0}
+.key.ref{background:none;border-top:2px dashed var(--ref);border-radius:0;width:13px;margin-right:3px;height:0}
+#explain{margin:10px 0}details,.meta,small{font-size:12px;color:var(--sub)}
+.meta{justify-content:space-between;margin-top:8px}summary{cursor:pointer}details p{max-width:75ch}
+#again{font-size:12px;font-weight:540}strong{font-weight:670}
+@media(max-width:565px){
+ :root{font-size:13px}h2{font-size:16px}nav button,.pick{font-size:12px}nav{gap:14px}
+ .pick label{flex:1 1 50%}input{flex-basis:100%;order:3;margin:0;width:100%}#stat{font-size:11.5px}
+ #plot{height:151px;font-size:11px}output{min-width:20px}tbody th,td{font-size:12px}td:nth-child(2){font-size:13px}
+ th:first-child{width:46%}.choices button{font-size:11px;padding:4px 6px}
+}
+@media(prefers-color-scheme:dark){:root{--ink:var(--foreground,#ecf2f4);--sub:var(--muted-foreground,#b2bdcc);--edge:var(--border,#435062);--track:var(--chart-1,#8fafff);--ref:var(--chart-2,#57caae);color-scheme:dark}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Choose a question">
+<button id="monitor" aria-pressed="true" type="button">Repeated checks</button>
+<button id="rare" aria-pressed="false" type="button">A cap on every trial</button>
+</nav>
+<h2 id="title"></h2>
+<p id="setup"></p>
+<div class="pick">
+<label for="control"><span id="label"></span> <output id="current" for="control"></output></label>
+<input id="control" type="range" min="0" max="100" step="1" value="10">
+<div class="choices" aria-label="Preset values"><button id="low" type="button"></button><button id="mid" type="button"></button><button id="max" type="button"></button></div>
+</div>
+<div id="stat"><strong id="metric"></strong><span id="axis"></span></div>
+<svg id="plot" role="img"></svg>
+<div aria-live="polite">
+<table>
+<thead><tr><th scope="col" id="column"></th><th scope="col" id="calc"></th><th scope="col" id="sim"></th></tr></thead>
+<tbody id="body"></tbody>
+</table>
+<p id="explain"></p>
+</div>
+<div class="meta"><span id="hint"></span><button type="button" id="again">Run 20,000 paths</button></div>
+<details><summary id="math"></summary><p id="method"></p></details>
+<noscript>Checking every count from zero to ten with the fixed-exposure 95% rule can miss as often as 13.78%. A common offset of 7.7113 for all eleven counts controls the chance of any miss at 5%.</noscript>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const N=20000, topCount=100, alpha=.05;
+const ids=['low','mid','max'], presets=[[0,10,100],[1,50,100]], last=[10,1];
+const pct=(x,d=2)=>(100*x).toFixed(d)+'%';
+const up=(n,d=4)=>(Math.ceil(n*10**d)/10**d).toFixed(d);
+function solve(tail){
+ let l=0,h=1;
+ while(tail(h)>alpha) h*=2;
+ for(let j=0;j<57;j++){
+  const m=(l+h)/2;
+  if(tail(m)>alpha)l=m; else h=m;
+ }
+ return (l+h)/2;
+}
+const fact=[0];
+for(let k=1;k<=topCount;k++)fact[k]=fact[k-1]+Math.log(k);
+const mass=(k,t)=>t===0?Number(k===0):Math.exp(k*Math.log(t)-t-fact[k]);
+function branch(m,x){
+ let sum=0;
+ for(let k=0;k<=m;k++)sum+=x/(x+k)*mass(k,x+k);
+ return sum;
+}
+// A first-hit recursion for the exact feedback thresholds. The running
+// sum is the worst-case error through each possible count.
+const offset=[],hits=[],miss=[];
+for(let k=0;k<=topCount;k++){
+ const x=solve(t=>branch(k,t));
+ offset.push(x);
+ let h=mass(k,k+x);
+ for(let j=0;j<k;j++)h-=hits[j]*mass(k-j,k-j+x-offset[j]);
+ hits.push(h);miss.push(h+(k?miss[k-1]:0));
+}
+function rng(seed){
+ let x=seed;
+ return ()=>{
+  x=(x+0x6d2b79f5)|0;
+  let v=Math.imul(x^x>>>15,x|1);
+  v^=v+Math.imul(v^v>>>7,v|61);
+  return ((v^v>>>14)>>>0)/4294967296;
+ };
+}
+function simulate(seed){
+ const u=rng(seed), naive=new Uint32Array(101), common=new Uint32Array(101);
+ for(let r=0;r<N;r++){
+  let t=0,peak=-Infinity,ever=false;
+  for(let k=0;k<=topCount;k++){
+   t-=Math.log1p(-u());
+   peak=Math.max(peak,t-k);
+   if(t-k>offset[k])ever=true;
+   if(ever)naive[k]++;
+   if(peak>offset[k])common[k]++;
+  }
+ }
+ return {naive,common};
+}
+// The sharp cap formula at budget two. For a fixed cap the same optimal
+// final block also applies to the larger 95% exposure thresholds.
+function plan(r){
+ const step=(p,v)=>Math.exp(p)*(1+(1-p)*(v-1));
+ const h=p=>p===0?2:1-Math.expm1(-p)/p;
+ let k=0,w=1,p=0;
+ while(w<h(r)){w=step(r,w);k++;}
+ if(w<2){
+  let l=0,b=r;
+  for(let i=0;i<55;i++){
+   const m=(l+b)/2;
+   if(h(m)>w)l=m; else b=m;
+  }
+  p=(l+b)/2;
+ }
+ const s=k*r+p, bonus=step(p,w)-s;
+ const tail=a=>Math.exp(-a)*(a+bonus);
+ return {s,k,p,prob:tail(2),limit:solve(tail)};
+}
+const poisson=3*Math.exp(-2);
+const plans=Array.from({length:101},(_,i)=>i?plan(i/100):{prob:poisson,limit:solve(a=>Math.exp(-a)*(1+a))});
+const allCaps=plans.map(p=>p.prob);
+let mode=0,batch=1,sample=simulate(7201);
+function draw(){
+ const i=last[mode], g=$('plot'), w=g.clientWidth||660,h=g.clientHeight||161;
+ const l=39,r=w-17,b=h-23,t=15,min=mode ? .4 : 0,max=mode ? .52 : .25;
+ const y=v=>t+(max-v)*(b-t)/(max-min),x=v=>l+v*(r-l)/100;
+ const f=mode?allCaps:miss,ref=mode?poisson:alpha;
+ const ticks=mode?[.40,.44,.48,.52]:[0,.05,.10,.15,.20,.25];
+ let z='';
+ for(const a of ticks){
+  z+='<line x1="'+l+'" x2="'+r+'" y1="'+y(a)+'" y2="'+y(a)+'"/>';
+  z+='<text x="'+(l-7)+'" y="'+(y(a)+4)+'" text-anchor="end">'+pct(a,0)+'</text>';
+ }
+ for(const v of [0,20,40,60,80,100])z+='<text x="'+x(v)+'" y="'+(h-5)+'" text-anchor="middle">'+v+(mode?'%':'')+'</text>';
+ const points=f.map((a,j)=>x(j)+','+y(a)).join(' ');
+ z+='<path d="M'+l+' '+y(ref)+'H'+r+'" fill="none" stroke="var(--ref)" stroke-width="2" stroke-dasharray="6 4"/>';
+ z+='<polyline points="'+points+'" stroke="var(--track)" fill="none" stroke-width="2.5"/>';
+ z+='<path d="M'+x(i)+' '+b+'V'+y(f[i])+'" stroke="var(--sub)" stroke-dasharray="2 3"/>';
+ z+='<circle cx="'+x(i)+'" cy="'+y(f[i])+'" fill="var(--track)" r="4.3"/>';
+ // Protect the label from the whole curve underneath it, even on a phone.
+ const half=mode?34:29,tx=Math.min(r-half,Math.max(l+half,x(i)));
+ const rightIndex=Math.min(100,Math.ceil(100*(tx+half-l)/(r-l)));
+ let ty=y(f[rightIndex])-10;
+ for(const a of ticks){
+  if(Math.abs(y(a)-ty+4)<7 && y(a)>=23) ty=y(a)-5;
+ }
+ if(ty+17<y(f[i]))z+='<path d="M'+x(i)+' '+(y(f[i])-6)+'V'+(ty+5)+'" stroke="var(--sub)" stroke-dasharray="2 3"/>';
+ z+='<text x="'+tx+'" y="'+ty+'" text-anchor="middle" style="fill:var(--ink);paint-order:stroke;stroke:var(--background,transparent);stroke-width:3;stroke-linejoin:round;font-weight:670">'+pct(f[i],mode?3:2)+'</text>';
+ g.setAttribute('viewBox','0 0 '+w+' '+h);g.innerHTML=z;
+ g.setAttribute('aria-label',mode?
+  'As the cap rises from 1% to 100%, the sharp probability rises from 40.635% to 50.321%. At '+i+'% the sharp probability is '+pct(f[i],3)+'.':
+  'The worst miss rate for the fixed-exposure table rises from 5% at zero to 22.55% at 100. At '+i+' it is '+pct(f[i])+'. The simultaneous limit stays at 5%.');
+}
+function row(name,a,b,isref=false){
+ return '<tr><th scope="row"><i aria-hidden="true" class="key'+(isref?' ref':'')+'"></i>'+name+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+}
+function show(){
+ const m=last[mode];
+ $('control').value=m;$('current').textContent=m+(mode?'%':'');
+ ids.forEach((id,j)=>$(id).setAttribute('aria-pressed',String(m===presets[mode][j])));
+ if(!mode){
+  $('body').innerHTML=row('Fixed-exposure table',pct(miss[m]),pct(sample.naive[m]/N))+row('Simultaneous rule','5.00%',pct(sample.common[m]/N),true);
+  $('explain').innerHTML=m===0?'Before the first event the two rules agree. Use <strong>2.9958</strong> as the upper limit on exposure.':
+   'To cover every count from zero through '+m+', add <strong>'+up(offset[m])+'</strong> to the current count each time. With one event the limit is <strong>'+up(1+offset[m])+'</strong> units of exposure. Choose the largest count before starting.';
+  $('hint').textContent='20,000 simulated Poisson paths · batch '+batch;
+ }else{
+  const c=plans[m],gap=100*(c.prob-poisson);
+  $('body').innerHTML=row('With feedback',pct(c.prob,3),up(c.limit/10)+'%')+row('Poisson limit',pct(poisson,3),up(plans[0].limit/10)+'%',true);
+  $('explain').innerHTML='The cap allows a gain of <strong>'+gap.toFixed(3)+' percentage points</strong> over the Poisson probability. The last column gives the 95% upper limit on average risk after one event in 1,000 trials with fixed total exposure.';
+  $('hint').textContent='The Poisson row describes independent, very small probabilities. Risk limits round upward.';
+ }
+ draw();
+}
+function choose(v){
+ mode=v;
+ ['monitor','rare'].forEach((id,j)=>$(id).setAttribute('aria-pressed',String(mode===j)));
+ $('control').min=mode?'1':'0';
+ ids.forEach((id,j)=>$(id).textContent=presets[mode][j]+(mode?'%':''));
+ $('again').hidden=!!mode;
+ $('title').textContent=mode?'How much can feedback help if every trial is rare?':'Can a 95% upper limit miss more than 5% of the time?';
+ $('setup').textContent=mode?
+  'The chances of heads must add up to two on every run. Allow any finite number of flips. Change the largest probability a single flip can have.':
+  'Exposure is the sum of the chances of an event so far. A miss means the reported limit falls below that sum. If results decide when to stop, each new count gives another chance to miss.';
+ $('label').textContent=mode?'Largest chance per flip':'Largest count checked';
+ $('metric').textContent=mode?'Chance of at most one head':'Worst chance of any miss';
+ $('axis').textContent=mode?'Cap per flip →':'Largest count checked →';
+ $('column').textContent=mode?'Model':'Rule';
+ $('calc').textContent=mode?'At most one':'Exact';
+ $('sim').textContent=mode?'95% risk limit':'Simulated';
+ $('math').textContent=mode?'How the cap calculation works':'What the simulation measures';
+ $('method').textContent=mode?
+ 'Appendix H gives the exact supremum. Start with many tiny probabilities. If there are still no heads, switch to a block of larger probabilities, all but possibly one at the cap. After the first head, spread what remains over many tiny probabilities. The plotted zero-cap endpoint is a limit. The risk limit inverts the formula at 5% and works across sample sizes.':
+ 'Each path has independent exponential waiting times with mean one. At count k, the next arrival after the reported threshold indicates a miss. We compare the same paths under both rules. Appendix B shows that these Poisson crossings give the largest possible error over all adaptive binary experiments, in the limit over lengths. The simulation uses unrounded thresholds. The advice above rounds the common offset upward. Above the chosen count, use 100% as the risk bound.';
+ show();
+}
+$('monitor').onclick=()=>choose(0);$('rare').onclick=()=>choose(1);
+$('control').oninput=e=>{last[mode]=Number(e.target.value);show()};
+ids.forEach((id,j)=>$(id).onclick=()=>{last[mode]=presets[mode][j];show()});
+$('again').onclick=()=>{batch++;sample=simulate(7200+batch);show()};
+window.addEventListener('resize',draw);
+choose(0);
+</script>
+</body>
+</html>

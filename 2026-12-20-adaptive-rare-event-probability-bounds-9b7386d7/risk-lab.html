@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How feedback changes what a count tells us</title>
+<style>
+:root{
+ --ink:var(--foreground,#202a3a);--sub:var(--muted-foreground,#526278);
+ --edge:var(--border,#d9e0e6);--paper:var(--card,#f8fafc);
+ --fixed:var(--chart-1,#375cab);--adapt:var(--chart-2,#087963);
+ --tone:color-mix(in srgb,var(--ink) 5%,transparent);
+ --face:var(--font-sans,system-ui,-apple-system,sans-serif);
+ --round:var(--radius,10px);color:var(--ink);font:14px/1.48 var(--face)
+}
+*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:0 auto}
+p{margin:7px 0 11px}h2{font-size:18px;line-height:1.28;margin:14px 0 7px;font-weight:650;letter-spacing:-.3px}
+nav,.control,.legend,.keys,.rowline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--edge);gap:17px}
+nav button{padding:9px 0;border:none;border-bottom:2px solid transparent;border-radius:0;color:var(--sub)}
+nav button[aria-pressed=true]{color:var(--ink);border-color:currentColor;font-weight:680}
+button,select{font:inherit;font-weight:550;font-size:13px;border-radius:calc(var(--round)*.8);padding:6px 11px;border:1px solid var(--edge);color:inherit;background:transparent;cursor:pointer}
+select{font-variant-numeric:tabular-nums;padding-right:4px}select option{background:var(--paper);color:var(--ink)}
+button:hover,select:hover{background:var(--tone)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ring,var(--fixed));outline-offset:3px}
+.control{justify-content:space-between;margin:9px 0 12px}
+.control label{display:flex;gap:8px;align-items:center;font-size:13px}
+.rowline{justify-content:space-between}
+.small,small{font-size:12px;color:var(--sub);line-height:1.48}
+.keys{font-size:12px;gap:18px;color:var(--sub);margin-bottom:3px}
+.chip{display:inline-block;width:10px;height:10px;background:var(--fixed);margin-right:5px;border-radius:1px}
+.chip.two{background:var(--adapt);border-radius:100%}
+.experiment{background:var(--tone);border-radius:var(--round);padding:16px;margin:12px 0 14px}
+.exampletop{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.experiment p{font-size:13px;line-height:1.45;margin:7px 0 0}
+.exampletop button{font-size:12px;background:var(--paper);padding:4px 8px;line-height:1.5}
+.plot{display:block;width:100%;overflow:visible}
+#demo{height:114px;margin:4px 0 0}#chart{height:176px}
+svg{font-family:var(--face);font-size:12px;font-variant-numeric:tabular-nums}
+svg text{fill:var(--ink)}
+svg .muted{fill:var(--sub)}
+svg .grid{stroke:var(--edge);stroke-width:1}
+figure{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;margin:5px 0 7px}
+th,td{text-align:right;font-weight:450;border-bottom:1px solid var(--edge);padding:6px 2px}
+tr>*:first-child{text-align:left}
+thead th{color:var(--sub);font-size:12px}tbody th{font-weight:550}td.exact{font-weight:660;font-size:15px}
+.mini{width:100%;height:7px;position:relative;background:var(--tone);border-radius:2px}
+.mini i{display:block;height:100%;border-radius:2px}
+.barc{width:36%;padding:0 12px 0 5px}
+.tally{font-weight:600;font-size:14px}#conclude{font-size:14px;line-height:1.48}
+#detail{margin-top:9px;color:var(--sub)}summary{cursor:pointer;font-size:12px}details p{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:520px){:root{font-size:13px}.barc{width:21%;padding:0 6px}.control button,.control select{font-size:12px;padding:5px 7px}
+nav{gap:15px}nav button{font-size:12px}td.exact{font-size:13px}.keys{gap:14px}#conclude{font-size:13px}h2{font-size:16px}
+.control label{font-size:12px;gap:5px}#chart{height:168px}.exampletop{font-size:12px}.exampletop button{font-size:11px}
+}
+@media(max-width:365px){.barc{display:none}.exampletop{flex-wrap:wrap}.keys{gap:9px}}
+@media(prefers-color-scheme:dark){:root{--ink:var(--foreground,#ecf2f4);--sub:var(--muted-foreground,#b2bdcc);--edge:var(--border,#435062);--paper:var(--card,#1e2b37);--fixed:var(--chart-1,#8fafff);--adapt:var(--chart-2,#57caae);color-scheme:dark}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Experiments">
+<button type="button" id="rare" aria-pressed="true">Two expected heads</button>
+<button type="button" id="median" aria-pressed="false">When the estimate fails</button>
+</nav>
+<h2 id="question"></h2>
+<p id="setup"></p>
+<div class="control">
+<label>Flips per run <select id="n" aria-label="Number of flips per experiment"></select></label>
+<button id="simulate" type="button">Run 20,000 pairs</button>
+</div>
+<div class="experiment" id="illustration">
+<div class="exampletop"><span id="example"></span><button type="button" id="draw">Random pair</button></div>
+<svg id="demo" class="plot" role="img"></svg>
+<p id="story"></p>
+</div>
+<div class="rowline"><span class="tally" id="measure"></span><span class="small" id="batch"></span></div>
+<div aria-live="polite">
+<table aria-label="Exact and simulated probabilities">
+<thead><tr><th>Rule</th><th class="barc"></th><th>Exact</th><th>Simulated</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+</div>
+<p id="conclude"></p>
+<figure>
+<div id="caption" class="small"></div>
+<svg class="plot" id="chart" role="img"></svg>
+</figure>
+<details id="detail">
+<summary>Calculation and simulation details</summary>
+<p id="calculation"></p>
+<p id="sampling"></p>
+</details>
+<noscript>Enable JavaScript to run the simulations. With 200 flips, the fixed and adaptive rules both average two heads. They finish with at most one head 40.46% and 50.14% of the time, respectively.</noscript>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='var(--ink)', fixed='var(--fixed)', adapt='var(--adapt)', faint='var(--sub)', edge='var(--edge)';
+const count=20000, choices=[[10,20,40,100,200,400,1000],[4,10,20,50,100,200,500,1000,2000]];
+let mode=0,n=200,batch=0,draw=0,example=null,stats=null;
+const percent=(v,d=2)=>(100*v).toFixed(d)+'%';
+const format=v=>v.toLocaleString('en-US');
+function generator(seed){
+ let x=seed>>>0;
+ return function(){
+  x=(x+0x6d2b79f5)>>>0;
+  let t=Math.imul(x^(x>>>15),x|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ }
+}
+function exact(m,k){
+ const r=k/2;
+ if(m===0){
+  const q=(1-1/r)**r, b=q/(1-1/r);
+  return [q*q+2*b*q,q+b*q];
+ }
+ let central=1;
+ for(let j=1;j<=r;j++)central*=(2*j-1)/(2*j);
+ return [(1-central)/2,1-central-central*r/(r+1)];
+}
+function sample(m,k,seed,N=count){
+ const rng=generator(seed),r=k/2;
+ let a=0,b=0,total0=0,total1=0,bins=[Array(6).fill(0),Array(6).fill(0)];
+ for(let pair=0;pair<N;pair++){
+  let h=0,other=0;
+  if(m===0){
+   for(let i=0;i<r;i++)if(rng()<1/r)h++;
+   const empty=h===0;
+   for(let i=0;i<r;i++)if(rng()<1/r)h++;
+   other=empty?1:h;
+   a+=h<=1;b+=other<=1;
+   bins[0][Math.min(h,5)]++;bins[1][Math.min(other,5)]++;
+  }else{
+   let hit=false;
+   for(let i=1;i<=k;i++){
+    if(rng()<.5)h++;
+    if(i-2*h===2)hit=true;
+   }
+   other=hit?r-1:h;
+   a+=h<r;b+=other<r;
+  }
+  total0+=h;total1+=other;
+ }
+ return {p:[a/N,b/N],mean:[total0/N,total1/N],bins,seed};
+}
+function pairExample(k,seed,selected){
+ const rng=generator(seed),r=k/2;
+ let hits;
+ do {
+  hits=[];
+  for(let i=1;i<=k;i++)if(rng()<1/r)hits.push(i);
+ }while(selected && (hits.length!==2 || hits[0]<=r || hits[1]-hits[0]<r*.17));
+ const switched=hits.length===0||hits[0]>r;
+ return {hits,second:switched?[r+1]:hits.slice(),switched,selected};
+}
+function txt(x,y,t,align='start',color=ink,size=12,bold=400){
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" style="fill:'+color+';font-size:'+size+'px;font-weight:'+bold+'">'+t+'</text>';
+}
+function line(x1,y1,x2,y2,c=edge,w=1,dash=''){
+ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+}
+function dot(x,y,c,shape,r=4){
+ return shape?'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>':
+ '<rect x="'+(x-r)+'" y="'+(y-r)+'" width="'+(r*2)+'" height="'+(r*2)+'" rx="1" fill="'+c+'"/>';
+}
+function displayPair(){
+ if(mode!==0)return;
+ const e=example,g=$('demo'),w=g.clientWidth,h=g.clientHeight,sm=w<450;
+ const x=sm?60:74,end=w-(sm?23:42),len=end-x,mid=x+len/2;
+ let s=txt(x+len/4,18,'First '+n/2,'middle',faint,sm?10:12)+txt(mid+len/4,18,'Last '+n/2,'middle',faint,sm?10:12);
+ s+=line(mid,25,mid,103,faint,1,'3 4');
+ for(const [j,label,data,c] of [[0,'Fixed',e.hits,fixed],[1,'Switch',e.second,adapt]]){
+  const y=45+42*j;
+  s+=txt(0,y+4,label,'start',ink,sm?11:13,570)+line(x,y,end,y,edge,2);
+  for(const i of data)s+=dot(x+len*(i-.5)/n,y,c,j,sm?4:5);
+  s+=txt(w-2,y+4,data.length,'end',ink,13,650);
+ }
+ $('example').textContent=e.selected?'One illustrative pair':'Random pair '+draw;
+ g.setAttribute('viewBox','0 0 '+w+' '+h);g.innerHTML=s;
+ g.setAttribute('aria-label','Heads on the fixed path at flips '+(e.hits.join(', ')||'none')+'. Heads on the adaptive path at flips '+(e.second.join(', ')||'none')+'.');
+ $('story').textContent='Each mark is a head. '+(e.switched?
+  'A blank first half triggers the switch on flip '+(n/2+1)+'. '+(e.hits.length>=2?'Only the switch finishes below two.':e.hits.length===0?'The switch turns zero into one. Both counts qualify.':'Both finish with one head.'):
+  'A head in the first half leaves the rule unchanged. Both runs use the same flips.');
+ $('draw').textContent=draw===0?'Random pair':'Draw again';
+}
+function chart(){
+ const g=$('chart'),w=g.clientWidth,h=g.clientHeight,sm=w<450;
+ let s='';
+ const x0=sm?36:43, xr=w-(sm?9:18), base=h-28, top=16, y=t=>base-(base-top)*t;
+ for(const v of [0,.5,1]){
+  const p=y(v);
+  s+=line(x0,p,xr,p,v===.5?faint:edge,1,v===.5?'3 4':'')+txt(x0-7,p+4,percent(v,0),'end',faint,sm?10:11);
+ }
+ if(mode===0){
+  const bw=(xr-x0)/6,bar=Math.min(23,bw*.30);
+  for(let j=0;j<6;j++){
+   let x=x0+(j+.5)*bw;
+   for(let i=0;i<2;i++){
+    const frac=stats.bins[i][j]/count;
+    let left=x+(i?1.5:-bar-1.5);
+    s+='<rect x="'+left+'" y="'+y(frac)+'" width="'+bar+'" height="'+(base-y(frac))+'" rx="1.5" fill="'+(i?adapt:fixed)+'"/>';
+   }
+   s+=txt(x,base+19,j===5?'5+':j,'middle',faint,11);
+  }
+  const i=x0+1.5*bw+1.5+bar/2;
+  s+=txt(i,y(stats.bins[1][1]/count)-7,percent(stats.bins[1][1]/count,1),'middle',adapt,11,650);
+  g.setAttribute('aria-label','Simulated percentages for 0, 1, 2, 3, 4 and 5 or more heads. '+stats.bins.map((row,j)=>(j?'Switch ':'Fixed ')+row.map(b=>percent(b/count)).join(', ')).join('. '));
+  $('caption').textContent='Share of simulated runs by final head count. The switch moves all zero counts to one.';
+ }else{
+  const x=k=>x0+(xr-x0)*(Math.log(k/4)/Math.log(2000/4));
+  s+=line(x(n),top,x(n),base,edge,1.5);
+  const pts=[];
+  for(let k=4;k<=2000;k+=2)pts.push([x(k),...exact(1,k).map(y)]);
+  for(const j of [0,1]){
+   const c=j?adapt:fixed,coords=pts.map(p=>p[0].toFixed(2)+','+p[j+1].toFixed(2)).join(' ');
+   s+='<polyline points="'+coords+'" fill="none" stroke="'+c+'" stroke-width="2.4" '+(j?'':'stroke-dasharray="5 3"')+'/>';
+   s+=dot(x(n),y(exact(1,n)[j]),c,j,4);
+  }
+  for(const k of (sm?[4,20,100,500,2000]:[4,10,20,50,100,200,500,1000,2000]))s+=txt(x(k),base+19,format(k),k===2000?'end':'middle',faint,sm?10:11);
+  g.setAttribute('aria-label','Exact underestimation probabilities versus number of flips. The fixed rule approaches 50 percent from below. The switch approaches 100 percent.');
+  $('caption').textContent='Exact chance of underestimating risk by number of flips, on a log scale. Markers show the selected run length.';
+ }
+ g.setAttribute('viewBox','0 0 '+w+' '+h);g.innerHTML=s;
+}
+function update(){
+ const r=n/2,values=exact(mode,n),seed=8539+n*5003+mode*600001+batch*23;
+ $('question').textContent=mode?'How often does the estimate come in too low?':'How often do we see zero or one head?';
+ $('setup').textContent=mode?
+ 'Flip fair coins. If tails ever lead by two, the switch fills the remaining flips with equal numbers of certain heads and certain tails. Both rules have a 50% average chance of heads.':
+ 'The fixed rule uses '+format(n)+' independent flips at '+Number((100/r).toFixed(2))+'% each. If there are no heads by halfway, the switch replaces the second half with one certain head and then tails. Both rules average two heads.';
+ $('illustration').hidden=mode!==0;
+ $('measure').textContent=mode?'Estimate below 50%':'At most one head';
+ stats=sample(mode,n,seed);
+ $('batch').textContent='20,000 pairs · batch '+(batch+1);
+ $('results').innerHTML=values.map((p,j)=>'<tr><th scope="row"><i class="chip '+(j?'two':'')+'"></i>'+(j?'Switch':'Fixed')+'</th><td class="barc"><div class="mini"><i style="background:'+(j?adapt:fixed)+';width:'+(100*p)+'%"></i></div></td><td class="exact">'+percent(p)+'</td><td>'+percent(stats.p[j])+'</td></tr>').join('');
+ $('conclude').innerHTML=mode?
+ 'Taleb’s rule assumes independent flips with the same odds. Its 50% upper estimate falls below the true average whenever there are fewer than <b>'+format(r)+' heads</b>. The switch locks in '+format(r-1)+' heads as soon as tails lead by two. With more flips, that lead becomes almost certain.':
+ 'The switch adds <b>'+((values[1]-values[0])*100).toFixed(2)+' percentage points</b> to the chance of a low count. With arbitrarily many flips and the same budget, the paper proves a ceiling of <b>50.32%</b>.';
+ $('calculation').textContent=mode?
+ 'For n = 2r and Y binomial with n fair flips, let c be the probability of exactly r heads. The fixed error is (1 − c)/2. Reflection at a lead of two gives 1 − c − cr/(r + 1) for the switch.':
+ 'In a half of L flips, let q = (1 − 1/L)^L and b = (1 − 1/L)^(L − 1) be the chances of zero and one head. The fixed result is q² + 2qb. The switch gives q + bq. It uses one certain head after a blank first half, so individual probabilities can reach 100%.';
+ $('sampling').textContent='Each pair uses the same independent draws up to the switch. The table uses unselected runs. '+(!mode?'The example is separate. Its first pair was chosen to show two heads after a blank first half. ':'')+'Mean counts in this batch are '+stats.mean[0].toFixed(3)+' and '+stats.mean[1].toFixed(3)+'. Near 50%, each simulated percentage has a standard error of about 0.35 percentage points. The exact results do not depend on the simulation. Seed '+seed+'.';
+ if(!mode){example=pairExample(n,810017+n+draw,draw===0);displayPair();}
+ chart();
+}
+function choose(next){
+ mode=next;
+ $('rare').setAttribute('aria-pressed',mode===0);
+ $('median').setAttribute('aria-pressed',mode===1);
+ $('n').innerHTML=choices[mode].map(k=>'<option value="'+k+'">'+format(k)+'</option>').join('');
+ if(!choices[mode].includes(n))n=200;
+ $('n').value=n;batch=0;draw=0;update();
+}
+$('rare').onclick=()=>choose(0);
+$('median').onclick=()=>choose(1);
+$('n').onchange=()=>{n=Number($('n').value);batch=0;draw=0;update();};
+$('simulate').onclick=()=>{batch++;update();};
+$('draw').onclick=()=>{draw++;example=pairExample(n,810017+n+draw,false);displayPair();};
+window.addEventListener('resize',()=>{displayPair();chart()});
+choose(0);
+</script>
+</body>
+</html>
