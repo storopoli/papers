@@ -1,0 +1,17 @@
+# Papers
+
+Finished papers and work in progress. Each paper lives in its own folder, named
+by date and topic. Inside is the Typst source and the PDF, plus the code and
+data behind the numbers. Some papers also have Lean proofs of part of their
+results.
+
+| Paper | Folder |
+|---|---|
+| Sharp tail bounds for adapted sums in terms of their compensators | [`2026-12-20-adaptive-rare-event-probability-bounds-9b7386d7`](2026-12-20-adaptive-rare-event-probability-bounds-9b7386d7) |
+| The arcsine laws play rock–paper–scissors | [`2026-12-20-arcsine-rock-paper-scissors-49783446`](2026-12-20-arcsine-rock-paper-scissors-49783446) |
+
+## Building
+
+Run `typst compile` on the `.typ` file in a paper's folder to rebuild its PDF.
+If a paper has a Lean project, that project's README lists what's proved and
+how to build it.

@@ -1,0 +1,16 @@
+# AGENTS.md
+
+## Typesetting
+
+Typeset math in [Typst](https://typst.app), not LaTeX.
+
+Unless told otherwise, assume the paper is going to arXiv. Write and format it
+the way arXiv expects, and make sure the compiled PDF is ready to upload.
+
+## Formal verification
+
+Prove theorems in Lean 4 with Mathlib whenever you can. When something can't be
+formalized, say so in the project's README.
+
+New Lean projects should use the latest stable Lean release, not a release
+candidate. Pin it in `lean-toolchain` and require the Mathlib tag that matches it.
