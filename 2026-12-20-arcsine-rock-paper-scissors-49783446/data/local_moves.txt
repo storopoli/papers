@@ -1,0 +1,24 @@
+n = 4: 200 vectors, 262 classes (x, v) with a loser; classes with fewer winners than losers: 0
+      no injection by rotation                132 classes
+      no injection by single move             46 classes
+      no injection by block swap              15 classes
+      no injection by block reversal          139 classes
+      no injection by adjacent transposition  229 classes
+n = 5: 200 vectors, 429 classes (x, v) with a loser; classes with fewer winners than losers: 0
+      no injection by rotation                300 classes
+      no injection by single move             151 classes
+      no injection by block swap              65 classes
+      no injection by block reversal          337 classes
+      no injection by adjacent transposition  413 classes
+n = 6: 200 vectors, 639 classes (x, v) with a loser; classes with fewer winners than losers: 0
+      no injection by rotation                515 classes
+      no injection by single move             323 classes
+      no injection by block swap              167 classes
+      no injection by block reversal          578 classes
+      no injection by adjacent transposition  632 classes
+n = 7: 40 vectors, 163 classes (x, v) with a loser; classes with fewer winners than losers: 0
+      no injection by rotation                133 classes
+      no injection by single move             108 classes
+      no injection by block swap              70 classes
+      no injection by block reversal          155 classes
+      no injection by adjacent transposition  163 classes

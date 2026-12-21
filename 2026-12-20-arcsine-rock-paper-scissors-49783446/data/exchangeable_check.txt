@@ -1,0 +1,5 @@
+Julia 1.13.4
+1. N_A(±1 shifted by −ε) = k!(n−k)! D_n(2k−n) for n ≤ 8: true
+2. 3000 random vectors, 3 ≤ n ≤ 8: min N_A = 0, min over v of N_A(·; v) = 0
+3. vectors with a negative net in some finer class: first increment fixed 2421, last increment fixed 1274, rotation class 2035
+4. x = [-16, -9, -31, -6, 61, -7, -40]: N_B(x) = -5040, N_B(−x) = 5016

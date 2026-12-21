@@ -2,9 +2,9 @@
 
 Lean 4 / Mathlib checks for the paper "The arcsine laws play rock–paper–scissors".
 
-Build with `lake exe cache get && lake build` (about five minutes, almost all of it the
-exhaustive checks in `Finite.lean`). `lake env lean Axioms.lean` lists the axioms behind the
-main statements.
+Build with `lake exe cache get && lake build` (about twelve minutes, almost all of it the
+exhaustive checks in `Finite.lean` and `Refined.lean`). `lake env lean Axioms.lean` lists the
+axioms behind the main statements.
 
 ## What is proved
 
@@ -36,7 +36,72 @@ main statements.
 - Appendix A: the sign of the derivative of `R₁`;
 - the arithmetic from the enclosures of `I₁`, `I₂` to the bounds on `p₁`, `p₂`.
 
+`ArcsineCycle/Exchangeable.lean`, the counterexample in the remark on universality
+(Section 5), by evaluation of all `7!` orderings in the Lean kernel:
+
+- for `x = (-16, -9, -31, -6, 61, -7, -40)` Carol beats Bob on every ordering of `x`, and on
+  the orderings of `-x` Bob wins `5016` times and never loses (`counts_x`, `counts_neg_x`),
+  so Carol wins more often than Bob for the mixture of the two walks (`carol_beats_bob`).
+
+`ArcsineCycle/Refined.lean`, partial results towards Conjecture 5 (the cycle for every
+`n ≥ 3`), which is **not** proved. The paper proofs and the failed approaches are in
+`../notes/conjecture-5-attempt.typ`.
+
+- Truncation, for every sequence: if the walk ends at a height `≤ 0`, dropping the last toss
+  changes neither `P⁺` nor `T⁺` (`Ppos_concat_of_finalH_nonpos`,
+  `Tmax_concat_of_finalH_nonpos`, `alice_bob_concat_of_finalH_nonpos`).
+- The straddling identity, for any two statistics with the same distribution on a list:
+  `#{Y = v < X} + #{Y < v < X} = #{X = v < Y} + #{X < v < Y}` (`straddle_identity`), and its
+  instance for `P⁺`, `T⁺`, which takes the equality of their laws as a hypothesis
+  (`straddle_AB`).
+- The refined conjecture `RefinedAB n ∧ RefinedBC n` (for every level `v`, the losses with
+  smaller score `v` are at most the wins with smaller score `v`) implies the weak inequalities
+  `BA n ≤ AB n` and `CB n ≤ BC n`, for every `n` (`AB_ge_BA_of_refined`,
+  `BC_ge_CB_of_refined`).
+- By exhaustive evaluation: the refined conjecture for `n ≤ 8` in the kernel
+  (`refined_kernel`) and for `9 ≤ n ≤ 16` by compiled evaluation (`refined`); its version
+  within each class of sequences with a given final height for `n ≤ 13`
+  (`refinedHeads_native`); and the symmetry of the joint law of `(P⁺, T⁺)` given a final height
+  `s` with `3s > n` for `n ≤ 12` (`driftSymmetric_native`).
+
+The theorems `cycle`, `same_law`, `refined`, `refinedHeads_native` and
+`driftSymmetric_native` depend on one `native_decide` axiom each (compiled evaluation, marked
+with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choice` and
+`Quot.sound`.
+
 ## What is not proved
+
+- Conjecture 5: neither `BA n < AB n` nor `CB n < BC n` is proved for all `n ≥ 3`, in Lean or
+  on paper.
+- The refined conjecture for `n ≥ 17`. The exact integer computation for `n ≤ 120`
+  (`code/refined_dp.jl`) and the enumeration for `n ≤ 24` (`code/refined_enumerate.jl`) are
+  not formalised.
+- The symmetry under a strong drift for every `n`. The notes prove it on paper with Sparre
+  Andersen's rearrangement, which is not formalised; Lean only checks `n ≤ 12`.
+- The consequences of truncation used in the notes: the Pascal rule for `D_n(s)` with
+  `s ≤ 0` and the reduction of inequality (A) to walks that end above the axis.
+- The partial results of the second attempt, all proved on paper only in
+  `notes/conjecture-5-attempt.typ` and checked by enumeration (`code/upcrossing_check.jl`,
+  `code/exchangeable_check.jl`, `code/reformulation_check.jl`): the upcrossing identities,
+  the inequality `D_n(s) ≥ 0` for `n < 5s` (Alice does not lose among the walks that end at
+  height `s`), the removal lemma for exchangeable increments, and the first-passage and
+  tallest-excursion reformulations. They rest on Sparre Andersen's rearrangement, which is
+  not formalised.
+- The exchangeable strengthening of inequality (A) stated in the notes, and reported in
+  Section 5 of the paper for `3000` random vectors, is a conjecture supported only by random
+  tests (`code/exchangeable_check.jl`). Its analogue for (B) is false; that counterexample is
+  formalised in `Exchangeable.lean`.
+- The example in Section 5 of the paper showing that Sparre Andersen's rearrangement maps a
+  loss to a loss at `n = 5`, and the equivalence between the level-by-level inequalities and
+  a bijection that maps losses to wins. Both are short arguments on paper; the rearrangement
+  itself is not formalised.
+- The results of the third attempt, proved on paper only in the same notes and checked by
+  enumeration for `n ≤ 16` (`code/structure_check.jl`, `code/dyck_bridge_check.jl`): the
+  description of the walks that end at height 1 by a Dyck path with a marked point, and the
+  two statements about the game on bridges (the sign of the net count over the orderings of
+  a set of excursions, and the non-negative net count when one tall positive excursion
+  dominates). The sign pattern in the number of upcrossings reported there is a computation,
+  not a theorem.
 
 - Theorem 6, Corollary 7 and Theorem 12 as statements about Brownian motion. The path
   decomposition at the maximum (Lemma 8), the martingale step of Lemma 9, the Laplace
@@ -45,3 +110,9 @@ main statements.
 - The standard integral `∫₀^∞ dv/(v² + c²) = π/(2c)` and the changes of variable are used on
   paper only.
 - Proposition 4 for `19 ≤ n ≤ 300` and Proposition 1 for `n ≥ 15`.
+
+## Toolchain
+
+`lean-toolchain` pins `leanprover/lean4:v4.38.0-rc2` with the matching Mathlib tag. This is
+a release candidate; the pin predates `Refined.lean` and was left unchanged so that the
+existing files keep building. It should be moved to a stable release.

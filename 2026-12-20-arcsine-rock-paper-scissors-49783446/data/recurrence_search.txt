@@ -1,0 +1,15 @@
+wins A>B                    all  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 100
+wins A>B                    odd  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+wins A>B                    even : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+net A−B                     all  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 100
+net A−B                     odd  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+net A−B                     even : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+wins B>C                    all  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 100
+wins B>C                    odd  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+wins B>C                    even : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+net B−C                     all  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 100
+net B−C                     odd  : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+net B−C                     even : no recurrence of order r ≤ 15 and degree d with (r+1)(d+1) ≤ 40
+central binomial (control)  all  : order 2, degree 1 (6 unknowns, 118 equations)
+central binomial (control)  odd  : order 1, degree 1 (4 unknowns, 59 equations)
+central binomial (control)  even : order 1, degree 1 (4 unknowns, 59 equations)

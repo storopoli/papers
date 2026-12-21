@@ -1,0 +1,12 @@
+LP 1: optimal t and D_n(s)/#paths
+  n = 7, s = 1:  t = 0.171429,  D_n(s)/#paths = 0.171429
+  n = 9, s = 1:  t = 0.15873,  D_n(s)/#paths = 0.15873
+  n = 10, s = 2:  t = 0.07619,  D_n(s)/#paths = 0.07619
+  n = 11, s = 1:  t = 0.162338,  D_n(s)/#paths = 0.162338
+  n = 11, s = 3:  t = 0.021212,  D_n(s)/#paths = 0.021212
+  n = 12, s = 2:  t = 0.090909,  D_n(s)/#paths = 0.090909
+LP 2: optimal t (a certificate needs t ≥ 0)
+  n ≤ 8, coefficients by the number of upcrossings (4 coefficients):  t = -0.5
+  n ≤ 8, coefficients by the exact pattern of visits (33 coefficients):  t = -0.4
+  n ≤ 11, coefficients by the number of upcrossings (6 coefficients):  t = -1.0
+  n ≤ 11, coefficients by the exact pattern of visits (232 coefficients):  t = -0.6842

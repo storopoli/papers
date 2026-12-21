@@ -1,0 +1,2 @@
+refined inequality for every level v and every n <= 120:  Alice-Bob true,  Bob-Carol true
+exact margins >= 1/16 for 3 <= n <= 120:  true
