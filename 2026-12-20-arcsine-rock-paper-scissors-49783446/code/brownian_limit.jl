@@ -42,3 +42,6 @@ I1 = quad(inner1, XB); I2 = quad(inner2, XB)
 @printf("I1 = %.12f   p1 = P(A > U)     = %.12f\n", I1, 1 - 2I1/pi)
 @printf("I2 = %.12f   p2 = P(U > 1 - A) = %.12f\n", I2, 1 - 2I2/pi)
 @printf("closed forms: 1 - 1/pi = %.12f,  2 - 2 ln 2 = %.12f\n", 1 - 1/pi, 2 - 2log(2))
+# local time L and maximum M at time 1: joint law from the excursions at an exponential time
+LM = quad(l -> (1 + tanh(l/2)) * exp(-l * (1 + coth(l)) / 2) / 2, XB)
+@printf("P(L > M) = %.12f\n", LM)
