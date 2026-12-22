@@ -44,7 +44,8 @@ axioms behind the main statements.
   so Carol wins more often than Bob for the mixture of the two walks (`carol_beats_bob`).
 
 `ArcsineCycle/Refined.lean`, partial results towards a combinatorial proof of Theorem 5 (the
-cycle for every `n ≥ 3`). Theorem 5 itself is **not** proved in Lean; see below. The
+cycle for every `n ≥ 3`, with every margin at least `1/16`). Theorem 5 itself is **not** proved
+in Lean; see below. The
 combinatorial partial results and the failed approaches are in
 `../notes/conjecture-5-attempt.typ`.
 
@@ -72,8 +73,9 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
 
 ## What is not proved
 
-- Theorem 5: neither `BA n < AB n` nor `CB n < BC n` is proved in Lean for all `n ≥ 3`. The
-  proof in the paper is computer-assisted. For `n ≥ 500` (Proposition 13 and the lemmas of
+- Theorem 5: neither `BA n < AB n` nor `CB n < BC n` is proved in Lean for all `n ≥ 3`, and
+  neither is the bound `1/16` for the margins. The
+  proof in the paper is computer-assisted. For `n ≥ 2500` (Proposition 13 and the lemmas of
   Appendix B) it bounds a contour integral with compiled floating-point disc arithmetic, about
   15 minutes on 11 threads (`../code/effective_rate/`), and it uses contour shifts and a
   Phragmén–Lindelöf argument. This is out of reach of kernel evaluation in its present form.
@@ -113,8 +115,10 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
 - The enclosures of `I₁` and `I₂` themselves; `bounds_p` takes them as hypotheses.
 - The standard integral `∫₀^∞ dv/(v² + c²) = π/(2c)` and the changes of variable are used on
   paper only.
-- Proposition 4 for `19 ≤ n ≤ 500` (an exact integer computation in
-  `../code/effective_rate/exact_counts.jl`) and Proposition 1 for `n ≥ 15`.
+- Proposition 4 for `19 ≤ n ≤ 2500`: an exact integer computation for `n ≤ 500`
+  (`../code/effective_rate/exact_counts.jl`) and a double-precision one with a bound for the
+  rounding errors for `n ≤ 2500` (`../code/effective_rate/finite_dp.jl`). Also Proposition 1
+  for `n ≥ 15`.
 
 ## Toolchain
 

@@ -65,4 +65,4 @@ function mainm(N0)
     end
     println("N0=",N0," near z=-1, 1e-12<=rho'<=",RHO0,": J_A ",JA,"  J_B ",JB); serialize("nearm1.jls",(;JA,JB,rhoS=maximum(R[i+1]*C[i][1] for i in 1:nr if R[i]<1e-9)))
 end
-if abspath(PROGRAM_FILE)==@__FILE__; mainm(length(ARGS)>=1 ? parse(Int,ARGS[1]) : 500); end
+if abspath(PROGRAM_FILE)==@__FILE__; mainm(length(ARGS)>=1 ? parse(Int,ARGS[1]) : 2500); end

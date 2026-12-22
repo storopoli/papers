@@ -93,4 +93,4 @@ function mainreg()
     println("region cells ",length(cells)," all regular: ",all(ok)," failures ",count(!,ok)," ",[round(cells[i].c,digits=4) for i in findall(!,ok)[1:min(end,6)]])
 end
 include("far.jl")
-if abspath(PROGRAM_FILE)==@__FILE__; ARGS[1]=="path" ? mainmid(500) : ARGS[1]=="region" ? mainreg() : mainfar(); end
+if abspath(PROGRAM_FILE)==@__FILE__; ARGS[1]=="path" ? mainmid(length(ARGS)>=2 ? parse(Int,ARGS[2]) : 2500) : ARGS[1]=="region" ? mainreg() : mainfar(); end

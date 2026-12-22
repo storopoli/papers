@@ -6,8 +6,9 @@ struct Disk; c::ComplexF64; r::Float64; end
 const U=2.0^-53; const U8=2.0^-49; const UP=1+2.0^-46; const TINY=1e-290
 struct Undefined <: Exception; msg::String; end
 @inline ab(z::ComplexF64)=(abs(real(z))+abs(imag(z)))                 # >= |z|, cheap
-@inline hy(z::ComplexF64)=sqrt(real(z)^2+imag(z)^2)*UP                # >= |z|
-@inline hyl(z::ComplexF64)=sqrt(real(z)^2+imag(z)^2)*(2-UP)           # <= |z|
+# the squares may underflow for |z|<1e-145; then use cruder bounds
+@inline hy(z::ComplexF64)=(n=real(z)^2+imag(z)^2; (n>1e-290 ? sqrt(n) : ab(z))*UP)                # >= |z|
+@inline hyl(z::ComplexF64)=(n=real(z)^2+imag(z)^2; n>1e-290 ? sqrt(n)*(2-UP) : 0.0)               # <= |z|
 Disk(x::Real)=Disk(complex(Float64(x)),0.0)                           # only for exactly representable x
 mag(a::Disk)=(hy(a.c)+a.r)*UP
 mig(a::Disk)=max(0.0,(hyl(a.c)-a.r)*(2-UP))
@@ -33,7 +34,7 @@ const EXPMAX=600.0
 expm1up(r)= r<1e-3 ? r*(1+r)*UP : (exp(r)-1)*(1+2U8)+4U8*exp(r)
 function Base.exp(a::Disk)
     x=real(a.c); x<EXPMAX || throw(Undefined("exp")); m=exp(max(x,-700.0)); s,co=sincos(imag(a.c))
-    x< -690 && return Disk(0im,exp(min(max(x+a.r,-690.0)+0.0,EXPMAX))*1.001)
+    if x< -690; x+a.r<EXPMAX || throw(Undefined("exp")); return Disk(0im,exp(max(x+a.r,-690.0))*1.001); end
     Disk(complex(m*co,m*s),m*(1+4U8)*(expm1up(a.r)+4U8)*UP+TINY)
 end
 function shch(a::Disk)     # (sinh, cosh)

@@ -99,7 +99,8 @@
   law is their common scaling limit. Yet if two of them are compared and the larger one wins,
   they beat each other in a cycle, like rock–paper–scissors, while the two diagonal match-ups
   are exactly fair. We prove, with the help of a computer, that this happens for every
-  $n >= 3$. Up to $n = 500$ we count paths exactly, and beyond that we bound the distance to the
+  $n >= 3$, and that the winner's probability always exceeds the loser's by at least $1\/16$. For
+  $n <= 2500$ we compute the probabilities, and beyond that we bound the distance to the
   Brownian limit by a contour integral. In the limit the two winning probabilities
   are explicit double integrals, and we prove #box[$0.5573 < p_1 < 0.5591$] and
   #box[$0.5464 < p_2 < 0.5479$]. The last zero of the walk, a fifth statistic with the arcsine law,
@@ -147,7 +148,7 @@ Three tosses are enough to see the cycle. There are eight sequences, and one can
 (@tab:three) that Alice beats Bob on two of them and loses on one, while Bob
 beats Carol on four and loses on three. Our results are as follows.
 
-+ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $n >= 3$ (@thm:all). For $3 <= n <= 500$ we count paths exactly and find a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge (@prop:exact). For $n >= 500$ we prove that the probabilities are close enough to their Brownian limits to have the same order. This second part also needs a computer.
++ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $n >= 3$, with a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge. The bound is sharp, with equality at $n = 4$ (@thm:all). For $n <= 2500$ we compute the probabilities (@prop:exact). For $n >= 2500$ we prove that they are close enough to their Brownian limits. This second part also needs a computer.
 + _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$, for coin tossing and for every other walk whose steps are symmetric with finite non-zero variance (@cor:walk).
 + _The last zero._ The last zero $g$ of the Brownian motion is also arcsine distributed. It beats all four of the statistics above, and here the probabilities have closed forms: $PP(g > Ap) = 1 - 1/pi$ and $PP(g > tp) = 2 - 2 log 2$ (@thm:zero).
 
@@ -209,7 +210,7 @@ study of the order comparisons considered here.
 
 *Organisation.* @sec:discrete treats the coin-tossing game, @sec:brownian the Brownian limit,
 and @sec:zero the last zero. @sec:open collects remarks and open problems. @app:bounds proves
-the numerical bounds for $p_1$ and $p_2$, and @app:proof proves @thm:all for $n >= 500$.
+the numerical bounds for $p_1$ and $p_2$, and @app:proof proves @thm:all for $n >= 2500$.
 
 // ================================================================ 2
 = The coin-tossing game <sec:discrete>
@@ -353,18 +354,27 @@ height of the first maximum the two sides of the path are independent. This give
 programme that treats all $n <= N$ together in $O(N^4)$ operations.
 
 #proposition(breakable: false)[
-  For the simple random walk and every $3 <= n <= 500$,
+  For the simple random walk and every $3 <= n <= 2500$,
   $ PP(Pp > Tp) - PP(Pp < Tp) >= 1/16 quad "and" quad PP(Tp > Pm) - PP(Tp < Pm) >= 1/16, $
-  with equality in both cases for $n = 4$. Hence @eq:cycle holds for all these $n$. For $n = 1$
+  with equality exactly at $n = 4, 5, 6$ in the first case and exactly at $n = 4$ in the second. Hence @eq:cycle holds for all these $n$. For $n = 1$
   and $n = 2$ both differences vanish.
 ] <prop:exact>
 
 #proof[
   The dynamic programme counts paths, so it only adds and multiplies non-negative integers, none
-  of which exceeds $2^n$. We ran it for all $n <= 500$ in exact integer arithmetic. The
-  resulting numbers of wins and losses agree with an enumeration of all $2^n$ paths for
-  $n <= 24$, and with a separate double-precision programme for $n <= 300$ to twelve decimal
-  places.
+  of which exceeds $2^n$. We ran it for all $n <= 500$ in exact integer arithmetic. This gives the
+  cases of equality, and the numbers of wins and losses agree with an enumeration of all $2^n$ paths for
+  $n <= 24$.
+
+  For $500 < n <= 2500$ we ran it in double precision, with probabilities in place of counts. We
+  kept only the paths whose maximum is at most $420$ and counted all others as losses. By the
+  reflection principle and Hoeffding's inequality those have probability at most
+  $2 e^(-420^2 \/ (2 n)) < 10^(-14)$. The programme only adds and multiplies non-negative numbers, and no
+  result depends on a chain of more than $5n$ rounded operations. So the relative error is
+  below $5 n dot 2^(-53) dot 1.01 < 10^(-11)$. With ties counted as one half, the first-named player loses with
+  probability at most $0.4464$ in the first game and at most $0.4524$ in the second, for all
+  these $n$. Both are below $15\/32$, so the margins exceed $1\/16$. For $n <= 500$ the double-precision values agree with the
+  exact ones to a relative error below $10^(-14)$.
 ]
 
 // exact numbers of paths, divided by 2^n
@@ -442,17 +452,20 @@ programme that treats all $n <= N$ together in $O(N^4)$ operations.
 closes.
 
 #theorem[
-  For the simple random walk, $Pp beats Tp beats Pm beats Tm beats Pp$ for every $n >= 3$.
+  For the simple random walk and every $n >= 3$, $Pp beats Tp beats Pm beats Tm beats Pp$, and
+  $PP(X > Y) - PP(Y > X) >= 1/16$ on every edge $X beats Y$ of the cycle. Equality holds exactly at $n = 4, 5, 6$ for
+  $Pp beats Tp$ and $Pm beats Tm$, and exactly at $n = 4$ for $Tp beats Pm$ and $Tm beats Pp$.
 ] <thm:all>
 
 #proof[
-  For $3 <= n <= 500$ this is @prop:exact. As $n -> oo$ the probabilities converge to the
-  Brownian ones, which are strictly ordered (@thm:limit and @cor:walk), and @prop:rate in
-  @app:proof bounds the distance to the limit for every $n >= 500$. The bound is smaller than the
-  gap between the limits and $1/2$, so the order at $n >= 500$ is that of the limit.
+  By @lem:sym it suffices to consider the first two games. For $3 <= n <= 2500$ the claim is
+  @prop:exact. As $n -> oo$ the probabilities converge to the
+  Brownian ones, whose margins are $2 p_1 - 1 > 0.11$ and $2 p_2 - 1 > 0.09$ (@thm:limit and @cor:walk), and @prop:rate in
+  @app:proof bounds the distance to the limit for every $n >= 2500$. The bound is small enough to keep
+  the margins above $1/16$.
 ]
 
-Both halves of the proof need a computer. The first is an exact count. In the second we bound a
+Both halves of the proof need a computer. In the first we compute probabilities. In the second we bound a
 contour integral in floating-point arithmetic, with rigorous bounds for the rounding errors, and
 @sec:trust says what has to be trusted there. We have not checked the proof with a proof assistant.
 
@@ -497,9 +510,9 @@ intervals @eq:enclosure. We do not know whether $p_1$ and $p_2$ have closed form
   finite non-zero variance.
 ] <cor:walk>
 
-For the simple random walk @app:proof makes the convergence quantitative: for $n >= 500$ the
+For the simple random walk @app:proof makes the convergence quantitative: for $n >= 2500$ the
 probabilities of losing, with ties counted as one half, differ from $1 - p_1$ and $1 - p_2$ by at
-most $0.0470$ and $0.0316$ (@prop:rate).
+most $0.0180$ and $0.0136$ (@prop:rate).
 
 The proof of @thm:limit occupies the rest of this section. The idea is to look at the Brownian
 path at an independent exponential time, where it splits at its maximum into two independent
@@ -876,26 +889,28 @@ $ 0.692636 <= I_1 <= 0.695243, quad quad 0.710236 <= I_2 <= 0.712425, $
 and therefore $0.557394 <= p_1 <= 0.559055$ and $0.546456 <= p_2 <= 0.547850$, which is
 @eq:enclosure. The sums were evaluated in double precision. All formulas were arranged so that
 no subtraction of nearly equal quantities occurs (using $cosh x - 1 = 2 sinh^2(x/2)$ and the
-function $e^(-X) - 1$ computed accurately for small $X$), and the sums were inflated,
-respectively deflated, by a relative amount $10^(-9)$ to absorb rounding. We have not used
-formal interval arithmetic; the bounds are separated from $1/2$ by more than $0.04$.
+function $e^(-X) - 1$ computed accurately for small $X$). So every term has a relative error of at
+most $10^(-11)$, if the elementary functions are accurate to a relative error of $2^(-49)$. The terms are
+positive, and with at most $33000$ cells in each variable the additions contribute less than
+$10^(-11)$. The sums were inflated, respectively deflated, by a relative amount $10^(-9)$, which is
+more than enough.
 
-= Proof of @thm:all for $n >= 500$ <app:proof>
+= Proof of @thm:all for $n >= 2500$ <app:proof>
 
 In this appendix $S$ is the simple random walk. We write A for the game of Alice against Bob and B
 for the game of Bob against Carol, and put
 $ Q_n^A = PP(Pp < Tp) + 1/2 PP(Pp = Tp), quad quad Q_n^B = PP(Tp < Pm) + 1/2 PP(Tp = Pm) . $
 These are the probabilities that the first-named player loses, with ties counted as one half. By
-@lem:sym the cycle @eq:cycle holds at $n$ if and only if $Q_n^A < 1/2$ and $Q_n^B < 1/2$. By
+@lem:sym the margins of the four games are $1 - 2 Q_n^A$ and $1 - 2 Q_n^B$, each occurring twice. By
 @cor:walk and @thm:limit, $Q_n^A -> c_A := 1 - p_1$ and $Q_n^B -> c_B := 1 - p_2$, and
 @app:bounds gives $c_A <= 0.442606$ and $c_B <= 0.453544$.
 
 #proposition(name: [Rate of convergence])[
-  For every $n >= 500$,
-  $ |Q_n^A - c_A| <= 0.0470 quad "and" quad |Q_n^B - c_B| <= 0.0316 . $
+  For every $n >= 2500$,
+  $ |Q_n^A - c_A| <= 0.0180 quad "and" quad |Q_n^B - c_B| <= 0.0136 . $
 ] <prop:rate>
 
-Hence $Q_n^A <= 0.4897$ and $Q_n^B <= 0.4852$ for $n >= 500$, which proves @thm:all for these $n$.
+Hence $Q_n^A <= 0.4607$ and $Q_n^B <= 0.4672$ for $n >= 2500$. Both are below $15\/32 = 0.46875$, so all margins exceed $1\/16$, which proves @thm:all for these $n$.
 
 We proceed as follows. In @sec:gf we find an exact integral formula for the generating function
 $Q(z) = sum_n Q_n z^n$ of each game. In @sec:cont we continue it across the unit circle and move the
@@ -903,7 +918,7 @@ circle in
 $ Q_n - c = 1/(2 pi upright(i)) integral.cont (Q(z) - c/(1 - z)) z^(-n-1) dif z $
 to a contour $Gamma$ on which $|z| >= 1$, with $|z| = 1$ only at $plus.minus 1$ and
 $plus.minus upright(i)$. There we take absolute values. The resulting bound decreases in $n$, so one
-evaluation at $n = 500$ covers all $n >= 500$. Sections @sec:one[] to @sec:far[] estimate the parts of
+evaluation at $n = 2500$ covers all $n >= 2500$. Sections @sec:one[] to @sec:far[] estimate the parts of
 the contour, and @sec:trust adds them up and lists what the proof rests on. The programs behind the
 numerical bounds accompany this paper.
 
@@ -1007,35 +1022,44 @@ $|z|^2 = 1 - 4 "Re" ell^2 \/ |1 + ell^2|^2$. Let $Gamma$ consist of $z(gamma)$, 
 ] <lem:regular>
 
 #proof[
-  _The factor $Delta$._ On $cal(L)$ we have $0 <= arg lambda <= 70 degree$. Since $arg lambda$ is harmonic,
-  it is enough to check this on the boundary. The argument is $0$ for $theta = 0$. On the arc
-  $lambda = "artanh"(cos theta) + upright(i) pi\/2$, with
-  argument at most $60.8 degree$. On $gamma$ the bound is checked by computer, as part of (iii). For $X = a + upright(i) b$ with $arg X = arg lambda$,
+  _The factor $Delta$._ Along a ray from $0$ the derivative of $lambda = 2 "artanh" ell$ with respect to $|ell|$ has the argument of $e^(upright(i) theta)\/(1 - ell^2)$, whose
+  tangent is $tan theta dot (1 + |ell|^2)\/(1 - |ell|^2)$. So the curve gets steeper, and $arg lambda$ increases from $theta$ to its value at $|ell| = 1$. There
+  $lambda = "artanh"(cos theta) + upright(i) pi\/2$. Hence $0 <= arg lambda <= 67.5 degree$ on $cal(L)$. For $X = a + upright(i) b$ with $arg X = arg lambda$,
   $coth X = (sinh 2a - upright(i) sin 2b)/(cosh 2a - cos 2b)$. Since $|sin 2b| <= 2b$ and $sinh 2a >= 2a$, its argument is at least
   $-arg X$. The argument is positive only if $2b > pi$, and then it is at most
   $arctan(1\/sinh(pi\/tan 70 degree)) < 36 degree$. So $arg(ell coth X) in [-70 degree, 91 degree]$, while
   $Delta(X) = 0$ would require $ell coth X = plus.minus upright(i) t$, with argument $107.5 degree$ or $-72.5 degree$. Similarly $1 + V^2 = 0$
   would require $ell^2 = -t^2$, with argument $-145 degree$ or $215 degree$.
 
-  _The factor $D_m$, (i) $|z| < 1$._ Since $"Re" t^2 >= 0$, $|cos v| = |(1 - t^2)/(1 + t^2)| <= 1$. The quantity
-  $D_m$ vanishes only if the recursion for $G$ without the constant term has a non-zero solution that vanishes at height $m + 1$ and decays at
-  $-oo$. This would be an eigenvector with eigenvalue $1$ of a matrix $1/2 W^(1\/2) A W^(1\/2)$, where $A$ is the
-  adjacency matrix of a path and the diagonal matrix $W$ has entries $z$ and $z^2 cos v$. Its norm is at most $|z| < 1$. Also $w^2$
-  is not in $(-oo, 0]$, because $w = tanh omega/2$ with $|e^(-omega)| < 1$. In general $w$ is the principal root, so $"Re" w >= 0$ and $|p| <= 1$ always.
+  _The number $w$._ With $C = (ell^2 + ell^(-2))\/2$ we have $w^2 = (1 + C t^2)\/(C + t^2)$. Let $R = |ell|$, $arg C = -gamma$ and $sigma = arg t^2$, so
+  $0 <= sigma <= 35 degree$. If $theta <= 45 degree$, then $"Re" C >= 0 >= "Im" C$ and $0 <= gamma <= 90 degree$. If $theta >= 45 degree$, then $90 degree <= gamma <= 136 degree$. Indeed,
+  $ tan(gamma - 90 degree) = (1 + R^4)/(1 - R^4) tan(2 theta - 90 degree) $
+  gives $gamma <= 113 degree$, $121 degree$, $131 degree$ for $R <= 0.5$, $0.7$, $0.8$. For $R >= 0.8$ let $u = e^(-upright(i) pi\/4) ell$. Then $0 <= arg u <= 10 degree$ and
+  $-33.3 degree <= arg(1 - u) <= 0$, and in $C = -upright(i)/2 (1 - u) (1 + 1\/u) (u + 1\/u)$ the last two factors have arguments in $[-10 degree, 0]$ and $[-2.3 degree, 0]$.
 
-  _(ii) $45 degree <= theta <= 55 degree$, $|ell| <= 0.18$._ Let $|t| <= 2.8$. In the formula for $w^2$ the numerator
-  has argument in $[34 degree, 111 degree]$ and the denominator in $[-1 degree, 31 degree]$. So $arg w in [1 degree, 56 degree]$, which gives $|p| < 1$ and
-  $|w - ell| < |w + ell|$, hence $w D_m = (w + ell) + (w - ell) p^(2m+1) != 0$. For $|t| >= 2.8$ see @lem:tail.
+  The argument of $C + t^2$ lies between $-gamma$ and $sigma$, and that of $1 + C t^2$ between $0$ and $sigma - gamma$. So $|arg w^2| <= max(gamma, sigma)$. This gives
+  $"Re" w > 0$ and $|p| < 1$, with $|arg w| <= 45 degree$ for $theta <= 45 degree$ and $|arg w| <= gamma\/2 <= 68 degree$ for $theta >= 45 degree$.
 
-  _(iii) $theta >= 45 degree$, $|ell| >= 0.18$._ We covered this region by $1776$ discs in $ell$ and, for each of them, the whole ray by
-  discs in $t$ and $1/t$. On each
-  product the computer verified $"Re" w > 0$, $arg lambda < 70 degree$ and $D_m != 0$ for all $m$. These discs stop at distance $10^(-4)$ from $e^(upright(i) pi\/4)$. Between $10^(-6)$ and
-  $10^(-4)$ another $784$ discs were checked for $abs(log abs(t)) <= 3.6$. The remaining cases, $abs(log abs(t)) >= 3.5$ at distance at most $10^(-4)$ and all $t$ at distance at most $10^(-6)$, are part of @lem:ii.
+  _The factor $D_m$._ We have $D_m = (1 + kappa) + p^(2m+1) (1 - kappa)$. If $"Re" kappa >= 0$, then $|1 - kappa| <= |1 + kappa|$ and $D_m != 0$. This is the case for
+  $theta <= 45 degree$. Now let $theta >= 45 degree$ and $"Re" kappa < 0$. Then $arg w = -v$ with $35 degree <= v <= gamma\/2$. Let $W = |w|$ and
+  $ x = (2 "Re" w)/(1 + W^2), quad y = -(2 "Re"(w overline(ell)))/(R^2 + W^2), quad "so" quad |p|^2 = (1 - x)/(1 + x), quad abs((w - ell)/(w + ell))^2 = (1 + y)/(1 - y) $
+  and $0 < y < 1$. Since $w D_m = (w + ell) + (w - ell) p^(2m+1)$ and $2m + 1 >= 3$, it is enough to show $|p|^3 |w - ell| < |w + ell|$. This is the same as
+  $y < x (3 + x^2)\/(1 + 3 x^2)$. As $x <= cos v$ and $theta <= 55 degree$,
+  $ y/x dot (1 + 3 x^2)/(3 + x^2) <= (R (1 + W^2))/(R^2 + W^2) F(v), quad F(v) = (sin 55 degree tan v - cos 55 degree) (4 + tan^2 v)/(4 + 3 tan^2 v) . $
+  The function $F$ is increasing, with $F(57 degree) < 0.395$, $F(61 degree) < 0.477$ and $F(68 degree) < 0.658$, and the factor before it is at most $1\/R$. So the right-hand side is below
+  $0.95$ for $R >= 0.7$ and below $0.96$ for $0.5 <= R <= 0.7$, where $v <= 61 degree$. For $R <= 0.5$ and $W >= 0.5$ we have $v <= 57 degree$, the factor before $F$ is at most $1.25$, and the
+  right-hand side is below $0.5$.
+
+  The case $R <= 0.5$, $W < 0.5$ does not occur. There $|C| >= 1.875$. The arguments of $1$ and $C t^2$ differ by less than $90 degree$, so $|1 + C t^2| >= max(1, |C t^2|)$, and
+  $W^2 < 1\/4$ gives $|C| + |t|^2 > 4 |C| |t|^2$. Hence $|t|^2 <= 0.29$ and $|t^2\/C| <= 0.16$. In
+  $w^2 = C^(-1) (1 + C t^2)\/(1 + t^2\/C)$ the first factor has argument $gamma$, the second at least $sigma - gamma$, and the division changes the argument by at most $10 degree$. So $arg w > 0$, a contradiction.
 
   For $theta = 0$ everything is real except $t$, and the arguments above apply.
 ]
 
-The point $ell = 1$ is $z = 0$, where $Q$ is analytic anyway. The integrals and sums converge locally uniformly in $ell$. We rotate the $V$-contour at real $z$ from $arg t = 0$ to $17.5 degree$ and then
+The point $ell = 1$ is $z = 0$, where $Q$ is analytic anyway. The bounds in the proof also hold at $t = 0$ and $t = oo$, where $w^2 = 1\/C$ and $w^2 = C$. So on a compact subset of
+$cal(L) without {1}$ the numbers $D_m$, $Delta(X_m)\/(1 + |V|^2)$, $Delta(Y_m)\/(1 + |V|^2)$ and $(1 + V^2)\/(1 + |V|^2)$ are bounded away from $0$, uniformly in $t$ and $m$, and the terms
+decay like $e^(-m "Re" lambda)$. The integrals and sums therefore converge locally uniformly in $ell$. We rotate the $V$-contour at real $z$ from $arg t = 0$ to $17.5 degree$ and then
 move $ell$ through $cal(L)$. By @lem:regular the formulas of @prop:gf continue $Q$ from $(0, 1)$ to $z(cal(L))$, and by conjugation to
 $overline(z(cal(L)))$ with $arg t = -17.5 degree$.
 
@@ -1056,13 +1080,15 @@ conjugation, $Q$ is continued analytically to the region inside $Gamma$ and up t
 
   Near $z = 1$ put $g(ell) = ell^2 (Q - c/(1 - z))$. For
   $theta <= 44 degree$ the approach to $1$ is non-tangential in the disc, so $g -> 0$ uniformly by Abel's theorem, as $Q_n -> c$. On
-  $theta = 55 degree$, $|g| <= |ell| thin C(|ell|) + O(|ell|^2) -> 0$, with the function $C$ defined at the end of @sec:one. In the sector between, $|g|$ grows at most
-  like a power of $1\/abs(ell)$, because by the proof of @lem:regular every denominator is bounded below by a power of $|ell|$ and
-  the terms decay like $e^(-m "Re" lambda)$. By the Phragmén–Lindelöf principle $g$ is bounded in the sector, and by
+  $theta = 55 degree$ we have $|g| = O(|ell|^(1\/2))$ by the estimate at the end of @sec:one. In the sector between, $g = O(|ell|^(-2))$ by the last claim of
+  @lem:tiny. By the Phragmén–Lindelöf principle $g$ is bounded in the sector, and by
   Lindelöf's theorem $g -> 0$ uniformly there @titchmarsh1939. An arc $|ell| = eta$ has length $O(eta^2)$ in $z$, so its contribution tends to $0$.
 
-  The same argument works at $z = -1$, where $(1 + z) Q(z) -> 0$ non-tangentially, and by @sec:minus on the ray. Near
-  $plus.minus upright(i)$, $Q$ is bounded on $Gamma$ and in a sector around it by @lem:ii, and $|Q| <= 1\/(1 - |z|)$ in the disc, so by the same principle $Q$ is bounded.
+  The same argument works at $z = -1$, where $(1 + z) Q(z) -> 0$ non-tangentially, and $Q = O(1\/|ell|)$ in the sector by the second claim of @lem:tiny.
+
+  Near $plus.minus upright(i)$ let $ell = e^(upright(i) pi\/4) (1 - delta e^(upright(i) phi))$. For $-35 degree <= phi <= 2 degree$ the function $Q$ is bounded as $delta -> 0$ by @lem:ii. For $2 degree <= phi <= 90 degree$ we have
+  $1 - |z|^2 = 8 delta sin phi (1 - delta cos phi)\/|1 + ell^2|^2$, so $delta$ is at most a constant times $1 - |z|$. Since $Q - c\/(1 - z) = sum_n (Q_n - c) z^n$ and $Q_n -> c$, the product
+  $(1 - |z|) |Q - c\/(1 - z)|$ tends to $0$ uniformly as $|z| -> 1$. An arc of radius $delta$ has length $O(delta)$ in $z$, so its contribution tends to $0$ as well.
 ]
 
 Write $ell = rho e^(upright(i) theta)$. We split the path $gamma$ into $rho <= 0.18$, where the two terms of @eq:J need a comparison with the
@@ -1100,18 +1126,18 @@ $rho$ times the last sum is at most $|ell\/"artanh" ell| sum_m cal(T)_m\/nu$. Th
 #lemma(name: [Tail])[
   Let $theta = 55 degree$, $rho <= 0.2$, $|t| = r >= 2.8$, $5.5 degree <= arg t <= 29.5 degree$ and $m >= 1$. Put
   $q = 1\/w$, $s_k = 1.084 thin r k (sinh y_k)/y_k$ with $y_k = 0.542 x k$, $d(s) = 0.992 s^2 - epsilon^2$ and $a = "Re" Y_m$. Then
-  $|q| <= 0.362$, $|arg q| <= 55.6 degree$, $|D_m| >= 1.41 |q|$, and the integrands with respect to $u$ satisfy
+  $|q| <= 0.362$, $|arg q| <= 55.4 degree$, $|D_m| >= 1.41 |q|$, and the integrands with respect to $u$ satisfy
   $ abs(I^A)\/epsilon &<= 0.336 dot (s_(1-epsilon) (1 + rho) + r epsilon)/d(s_(1 - epsilon)) dot (1 + rho^2 r^2)/(1 + 1.03 r^2 + r^4) (6.7 rho + 5.55), \
     abs(I^A_0)\/epsilon &<= 0.6425 dot s_1/d(s_1) (1.02 rho/r + 2.25 P), quad quad P = e^(-1.65 r\/epsilon), \
     abs(I^B)\/epsilon &<= 1.735 dot rho/(r epsilon) dot (1 + rho^2 r^2)/(r^4 - 1) dot (3.24 thin s_(1+epsilon)^2/(1 + cosh a) + epsilon^2 (1 + r^2) cosh a)/d(s_(1+epsilon)), \
     abs(I^B_0)\/epsilon &<= 4.34 rho/(r epsilon) P . $
-  The bound for $D_m$ also holds for $45 degree <= theta <= 55 degree$ and $arg t = 17.5 degree$.
+  The bounds for $q$ and $D_m$ also hold for $44 degree <= theta <= 55 degree$ and $arg t = 17.5 degree$.
 ] <lem:tail>
 
 #proof[
   _The numbers $q$ and $D_m$._ We have $q^2 = (t^(-2) (1 + ell^4) + 2 ell^2)/(1 + ell^4 + 2 ell^2 t^(-2))$. The two terms in the numerator have
   moduli at most $0.1283$ and $0.08$. Their arguments, in $[-59.1 degree, -10.9 degree]$ and $110 degree$, differ by at least $120 degree$ and less than $170 degree$, so the
-  modulus of the sum is at most $0.1283$. The denominator differs from $1$ by at most $0.012$. This gives the claims on $q$. Let $hat(p) = -p = (1 - q)/(1 + q)$ and $omega = |q|$. Then
+  modulus of the sum is at most $0.1283$. The argument of the sum lies between those of the terms, so its absolute value is at most $110 degree$. The denominator differs from $1$ by at most $0.012$. This gives the claims on $q$, and $"Re" q >= 0.565 |q|$. Let $hat(p) = -p = (1 - q)/(1 + q)$ and $omega = |q|$. Then
   $ 1 - |hat(p)|^2 &= (4 "Re" q)/(|1 + q|^2) >= (2.26 omega)/(1 + 1.13 omega + omega^2), \
      1 - |hat(p)|^3 &>= (1 - |hat(p)|^2) (1 + 1/2 |hat(p)|^2) >= 1.81 omega . $
   In the last step the middle expression divided by $omega$ is decreasing in $omega$, and we evaluated it at $omega = 0.362$. As
@@ -1138,8 +1164,8 @@ For $x <= 0.002$ we replaced the table by a separate estimate that is uniform in
 It gives $cal(T)_m <= 0.92$ for game A and $cal(T)_m <= 0.024$ for game B, apart from the curvature term. For $x > 30$ see @sec:far. The bracket with
 $Q_0$ in @eq:split was enclosed directly.
 
-Let $C(rho)$ be the resulting bound for $rho |Q - c/(1 - z)|$ without the first term of @eq:split. The largest value of $cal(T)_m$ in the tables is $0.4$, so
-$C(rho) = O(log 1\/rho)$ for $rho -> 0$, as was used in @lem:contour. For example $C^A (0.05) <= 0.38$ and $C^B (0.05) <= 0.48$. Summation over $398$ cells in $rho in [10^(-12), 0.18]$ gives the first two
+Let $C(rho)$ be the resulting bound for $rho |Q - c/(1 - z)|$ without the first term of @eq:split, which is bounded. As $rho -> 0$, the terms with $x <= 30$ contribute $O(log 1\/rho)$ to $C(rho)$, because
+$cal(T)_m$ is bounded in the tables. By the first claim of @lem:tiny the terms with $x > 30$ contribute $O(rho^(-1\/2))$, a geometric series. So $rho^2 |Q - c/(1 - z)| = O(rho^(1\/2))$, as was used in @lem:contour. For example $C^A (0.05) <= 0.38$ and $C^B (0.05) <= 0.48$. Summation over $398$ cells in $rho in [10^(-12), 0.18]$ gives the first two
 rows of @tab:sum.
 
 == The part near $z = -1$ <sec:minus>
@@ -1163,25 +1189,40 @@ of order $log 1\/rho$, but this is enough, because the integrand in @eq:J has a 
 == The middle part <sec:middle>
 
 For $rho >= 0.18$ on $gamma$ we bound every term of both charts by the integral of its absolute value over discs in $ell$ and in $t$ or $1/t$. All $m$ beyond a cut-off $M$ are treated together: $p^m$, $e^(-X_m)$ and the other exponentials are replaced by discs around $0$ that contain them for every
-$m > M$, and the terms are at most a common constant times $e^(-(m - 1) "Re" lambda)$. We followed the path up to distance $10^(-6)$ from $e^(upright(i) pi \/ 4)$. The weight $|z|^(-501)$ makes everything negligible except near the two ends.
+$m > M$, and the terms are at most a common constant times $e^(-(m - 1) "Re" lambda)$. We followed the path up to distance $10^(-6)$ from $e^(upright(i) pi \/ 4)$. The weight $|z|^(-2501)$ makes everything negligible except near the two ends.
 
 #lemma[
-  Let $ell = e^(upright(i) pi\/4) (1 - delta e^(upright(i) phi))$ with $-35 degree <= phi <= 2 degree$. If $0 <= delta <= 1.1 dot 10^(-4)$ and $abs(log abs(t)) >= 3.5$, then
-  $"Re" w > 0$ and $D_m != 0$ for all $m >= 1$. If $0 <= delta <= 10^(-6)$, this holds for all $t$ on the ray, and for each of the four families $Q_m^A$, $Q_m^B$, $tilde(Q)_m^A$, $tilde(Q)_m^B$ the integrals of the
-  absolute values, summed over $m$, are at most $60$.
+  Let $ell = e^(upright(i) pi\/4) (1 - delta e^(upright(i) phi))$ with $0 < delta <= 10^(-6)$ and $-35 degree <= phi <= 2 degree$. For each of the four families
+  $Q_m^A$, $Q_m^B$, $tilde(Q)_m^A$, $tilde(Q)_m^B$ the integrals of the absolute values, summed over $m$, are at most $34$.
 ] <lem:ii>
 
 #proof[
-  For $delta <= 10^(-6)$ and $abs(log abs(t)) <= 3.5$ the computer verifies $D_m != 0$ and finds at most $0.72$ for the sums. Let $|t| <= 0.031$, $delta <= 1.1 dot 10^(-4)$ and $q = 1\/w$. Then
-  $q^2 = (1 + ell^4 + 2 ell^2 t^2)/(2 ell^2 + t^2 (1 + ell^4))$, and $1 + ell^4 approx 4 delta e^(upright(i) phi)$. So $q^2$ is close to a sum of two numbers with arguments in
-  $[-126 degree, -87 degree]$ and $35 degree$ and moduli $2 delta$ and $|t|^2$. Hence $|q|^2 >= 0.3 |t|^2$, $|q| <= 0.04$, $arg q in [-63 degree, 18 degree]$ and $"Re" q >= 0.45 |q|$. As in @lem:tail,
-  $1 - |hat(p)|^3 >= 2.5 |q|$ and $|D_m| >= (2.5 - 2.01) |q| >= 0.4 |q|$. The numerators are bounded: $|N_m| <= 5$, $|1 + q^2| <= 1.01$, and $|Delta(X)|^(-1) <= 3.1 dot 4 e^(-2 "Re" X)$ since
-  $"Re" lambda >= 0.88$. This gives for the integrand of $tilde(Q)_m^A$, the largest of the four, at most $300 |V|^2\/|q|^2 dot e^(-0.88 (m - 1)) <= 1000 thin e^(-0.88(m-1))$, and an integral over $|V| <= 0.031$ of
-  at most $31 e^(-0.88 (m - 1))$. For $1\/|t| <= 0.031$ the roles are exchanged: $|w| <= 0.04$, $"Re" w >= 0.45 |w|$, $|kappa (1 - p^(2m+1))| >= 2.5$ and so $|D_m| >= 0.4$; the integrand of $Q_m^A$ with respect to $1\/V$ is
-  the largest and has the same bound. Summation over $m$ gives less than $60$.
+  Put $r = |t|$, $v = |V|$, $W = |w|$, $K = |kappa|$ and $H = 1\/(|1 + w| |D_m|)$.
+
+  _The hyperbolic factors._ The number $lambda$ differs by at most $2 dot 10^(-6)$ from $2 "artanh" e^(upright(i) pi\/4)$, which has imaginary part $pi\/2$ and real part $0.8813...$ Let $X$ be $X_m$ or
+  $Y_m$, that is $X = h lambda$ with $h = m - 1\/2$ or $h = m + 3\/2$. Then $|cos(2 "Im" X)| <= 4 dot 10^(-6) h$ and $"Re" X >= 0.88 h$, so $|cosh X|^2$ and $|sinh X|^2$, which are
+  $(cosh(2 "Re" X) plus.minus cos(2 "Im" X))\/2$, are at least $0.249 thin e^(2 "Re" X)$. We have $coth X_1 = 1\/ell$, with argument close to
+  $-45 degree$, and in all other cases $|arg coth X| <= arctan(1\/sinh 2.64) < 8.2 degree$. As $arg V$ is close to $-27.5 degree$, the arguments of $coth^2 X$ and $V^2$ differ by at most $72 degree$. Hence
+  $ |Delta(X)| = |sinh X|^2 |coth^2 X + V^2| >= 0.2 (1 + v^2) e^(2 "Re" X) . $
+  By @eq:regular, $|E p^m| <= 1.06$. Substitution shows that, with respect to $|V|$, the integrands of $Q_m^A$ and $tilde(Q)_m^A$ are in modulus at most $e^(-0.88 (m - 1))$ times
+  $ (2.5 v^2)/(1 + v^2)^3 H (W + 1\/W) (2 + 4.2 K) quad "and" quad (2.5 v^2)/(1 + v^2)^3 H (1 + W^2) (4.2 + 2 K) , $
+  and those of $Q_m^B$ and $tilde(Q)_m^B$ at most $e^(-0.88 (m - 1))$ times $12 H\/(1 + v^2)$.
+
+  _The range $abs(log r) <= 3.5$._ With $C$ as in the proof of @lem:regular, $C = -2 upright(i) delta e^(upright(i) phi) (1 + O(delta))$, so $|C| <= 2.01 dot 10^(-6)$, and $w^2 t^2 = (1 + C t^2)\/(1 + C\/t^2)$ differs from $1$ by less than $0.0023$. So $|W v - 1| <= 0.003$, and
+  $w$ and $kappa$ have arguments close to $-17.5 degree$ and $62.5 degree$. Therefore
+  $|D_m| >= |1 + kappa| (1 - |p|^2) >= 0.85 (1 + K) dot 3.8 W\/(1 + W)^2$ and $|1 + w| >= 0.98 (1 + W)$, which gives $H <= 1\/3$. All four integrands are at most
+  $6 thin e^(-0.88 (m - 1))\/(1 + v^2)$.
+
+  _The range $abs(log r) >= 3.5$._ Put $s = min(r, 1\/r) <= 0.031$. For $r < 1$ let $q = 1\/w$, so $q^2 = (C + t^2)\/(1 + C t^2)$. The arguments of $C$ and $t^2$ differ by at most
+  $161 degree$. Hence $|q|^2 >= 0.3 s^2$, $|q| <= 0.04$, $|arg q| <= 63 degree$ and $"Re" q >= 0.45 |q|$. As in @lem:tail,
+  $1 - |p|^3 >= 2.5 |q|$ and $|D_m| >= (2.5 - 2.01) |q| >= 0.4 |q|$. For $r > 1$ the same holds with $w$ in place of $q$, except that now
+  $|D_m| >= |kappa (1 - p^(2m+1))| - 2 >= 0.4$. In both cases $H <= 2.5$, $W + 1\/W <= 2 (v + 1\/v)$, $1 + W^2 <= 4 (1 + 1\/v^2)$ and $K <= 0.05 + 2 v$, and all four integrands are at most
+  $160 thin e^(-0.88 (m - 1))\/(1 + v^2)$.
+
+  The integral of $1\/(1 + v^2)$ is $pi\/2$ over $v > 0$ and at most $0.062$ over the second range. So the sums are at most $(3 pi + 160 dot 0.062)\/(1 - e^(-0.88)) < 34$.
 ]
 
-With the terms outside the sums and $c\/(1 minus.plus z)$, which are below $3$, the two last pieces of $gamma$ contribute at most $2 dot 63\/pi dot 2.01 dot 10^(-6) <= 1.3 dot 10^(-4)$ to @eq:J.
+With the terms outside the sums and $c\/(1 minus.plus z)$, which are below $3$, the two last pieces of $gamma$ contribute at most $2 dot 37\/pi dot 2.01 dot 10^(-6) <= 5 dot 10^(-5)$ to @eq:J.
 
 == Large $m$ and very small $rho$ <sec:far>
 
@@ -1192,28 +1233,51 @@ the contribution to @eq:J, together with that of $integral_30^oo |f|$, is at mos
 _The range $rho <= 10^(-12)$._ Near $z = 1$ the terms with $x <= 30$ are covered by the tables, which include $epsilon = 0$; as $cal(T)_m <= 2$, they contribute less than $10^(-9)$. For the rest we use crude estimates.
 
 #lemma[
-  Let $theta = 55 degree$ and $rho <= 10^(-12)$. Then $|F_m - f(mu)| <= 10^4 rho^(1\/2) e^(-x\/4)$ for both games if $x >= 30$. For all $m >= 1$
-  the integrals of the absolute values of the integrands of $tilde(Q)_m^A$ and $tilde(Q)_m^B$ are at most $10^6 e^(-x\/4)$.
+  Let $theta = 55 degree$ and $rho <= 10^(-12)$. Then $|F_m - f(mu)| <= 10^4 rho^(1\/2) e^(-x\/4)$ for both games if $x >= 30$. For $44 degree <= theta <= 55 degree$, $arg t = 17.5 degree$ and all $m >= 1$
+  the integrals of the absolute values of the integrands of $tilde(Q)_m^A$ and $tilde(Q)_m^B$ are at most $10^6 e^(-x\/4)$. In this sector $Q(-z(ell)) = O(1\/rho)$ and
+  $Q(z(ell)) = O(rho^(-4))$.
 ] <lem:tiny>
 
 #proof[
-  Let $arg X = arg lambda$, so $arg coth X in [-56.2 degree, 14 degree]$, while $plus.minus upright(i) V$ have arguments $52.5 degree$ and $-127.5 degree$. The angles between these directions are at least $38 degree$, so
-  $|Delta(X)| >= 0.58 max(|cosh X|^2, |V sinh X|^2)$, and with $L = lambda m$
-  $ integral frac(abs(V sinh L), abs(Delta(X_m))) thin frac(dif abs(V), abs(V)) <= 2/0.58 dot frac(abs(sinh L), abs(cosh X_m sinh X_m)) <= 30 thin e^(-"Re" X_m \/ 2) . $
-  The same holds for the factors in game B, where $|cosh Y_m - cosh lambda\/2| <= 3.3 (cosh "Re" Y_m - 1)$. For $|t| <= 2.8$ all other factors are bounded: $|1 + t^2| >= 1$, $|w| <= 2.9$,
-  $|kappa| <= 0.72$, and $|D_m| >= 0.23$, because $|arg kappa| <= 38 degree$ gives $|D_m| >= 0.78 |1 + p^(2m+1)|$ and $|1 + p^(2m+1)| >= 0.3$: with $omega = 2 "artanh" w$, either the real part of
-  $e^(-(2m+1) omega)$ is non-negative, or $(2 m + 1) "Im" omega >= pi\/2$ and then $(2m + 1) "Re" omega >= 0.36$, as $arg omega <= 77 degree$. For $|t| >= 2.8$ use @lem:tail and its analogue in @sec:minus. The product of these
-  bounds is below $10^6$. This proves the second claim.
+  _The second claim._ Put $r = |t|$, $v = |V|$, $W = |w|$, $J = (1 + ell^2 t^2)\/(1 + t^2)^2$, and let $X$ be $X_m$ or $Y_m$. Since $lambda = 2 ell (1 + O(rho^2))$, we have $"Re" lambda >= 1.14 rho$ and
+  $43.9 degree <= arg X <= 55.1 degree$. As in the proof of @lem:regular, $arg coth X$ lies between $-arg X$ and $13 degree$, while $arg V^2 = 35 degree - 2 theta$. So the arguments of $cosh^2 X$ and $V^2 sinh^2 X$ differ by at most $102 degree$, and
+  $ |Delta(X)| >= 0.6 (|cosh X|^2 + v^2 |sinh X|^2) . $
+  With $|cosh X| >= 0.4 thin e^("Re" X)$ and $|sinh lambda m| <= 3 |sinh X_m|$ we get
+  $ integral abs((sinh lambda m)/Delta(X_m)) dif v <= 20 thin e^(-"Re" X_m) quad "and" quad integral abs((sinh Y_m)/Delta(Y_m)) dif v <= 7 thin e^(-"Re" Y_m) . $
+  Let $r <= 2.8$. Up to a factor $1 + O(rho^2)$, $w^2$ is $2 ell^2 + t^2$. So $W >= 0.99 max(r, sqrt(2) rho)$, $W <= 2.81$, $17 degree <= arg w <= 55.1 degree$, $|kappa| <= 0.72$ and
+  $|arg kappa| <= 38 degree$. If $W >= 0.1$, then $1 - |p|^2 = 4 "Re" w \/ |1 + w|^2 >= 2.28 W\/(1 + 1.14 W + W^2)$ gives $|p|^3 <= 0.72$, and $|D_m| >= 1 - |p|^3 >= 0.28$ because $"Re" kappa >= 0$. If $W < 0.1$, then
+  $omega = 2 "artanh" w$ has argument at most $55.3 degree$. Either $"Re" p^(2m+1) >= 0$, or $(2m + 1) "Im" omega >= pi\/2$ and then $|p^(2m+1)| = e^(-(2m+1) "Re" omega) <= 0.34$. So
+  $|1 + p^(2m+1)| >= 0.66$, and $|D_m| >= cos 38 degree dot |1 + p^(2m+1)| >= 0.5$. For $r >= 2.8$, @lem:tail gives $|D_m| >= 1.41\/W$. The two terms in the numerator of $1\/w^2$ there enclose an angle of at most $146 degree$, so $W <= 1.4 r$. As $|J| <= 1\/(1 + r^2)$, we have in all cases
+  $ |J| (1 + W)/abs(D_m) <= 5, quad 1/(|1 + w| |D_m|) <= 4, quad |N_m| <= 6, quad |J M_m| <= 1.5 |sinh Y_m| . $
+  Also $|V^2\/(1 + V^2)| <= 1$ and $|1 + w^2| <= (1 + W) |1 + w|$. So the integrals for $tilde(Q)_m^A$ and $tilde(Q)_m^B$ are at most $400 thin e^(-"Re" X_m)$ and $60 thin e^(-"Re" Y_m)$, and
+  $"Re" X_m >= 0.57 x - 1.14 rho$. Summation over $m$ gives $Q(-z(ell)) = O(1\/rho)$.
 
-  For the first claim split at $|V| = rho^(-1\/2)$. For larger $|V|$ both integrands are at most $10^3 e^(-x\/3) \/ |V|$ with respect to $u$, by the bounds just given and @lem:tail. For smaller $|V|$ we have
-  $|t| <= rho^(1\/2)$, $|w| <= 2 rho^(1\/2)$, and each algebraic factor of $I$ is the corresponding factor of $I_0$ times $1 + O(rho^(1\/2))$ with a constant at most $10$.
-  The exponentials change by factors $e^(O(rho))$, except $p^m$ and its powers, whose exponent $2 nu "artanh"(w)$ changes by a relative amount of $O(rho)$; these terms are at most $e^(-0.7 x (1 + |V|))$ in modulus, which absorbs the change. The
-  denominators $|D_m|$ and $|Delta| e^(-2 "Re" X)$ are bounded below as before. So $|I - I_0| <= 10^3 rho^(1\/2) e^(-x\/3) min(|V|, |V|^(-1))$.
+  _The third claim._ By @eq:regular, $|p\/(1 - t^2)| <= 1.1\/(1 + r^2)$, so $|E p^m| <= 1.2 (1 + v^2)\/(1 + r^2) <= 1.2 rho^(-2)$. Also $1\/W <= 1\/rho$. With these two factors the estimates above, and
+  $integral (|cosh Y_m| + 1) \/ |Delta(Y_m)| dif v = O(1\/|sinh Y_m|)$ in game B, show that the integrals for $Q_m^A$ and $Q_m^B$ are $O(rho^(-3) e^(-"Re" X_m))$. Summation gives the claim.
+
+  _The first claim._ Let first $v <= rho^(-1\/2)$. We compare $I$ with $I_0$ by Schwarz's lemma in the variable $ell$. Fix $V$ and $mu = lambda nu$, put
+  $U = "Re" mu >= 0.57 x$, and replace $ell$ by a complex variable $k$ with $|k| <= 0.01\/(1 + v)$. So $t = k V$, $lambda$ becomes $lambda_k = 2 "artanh" k$, and $w = k Omega$, $kappa = 1\/Omega$ with
+  $Omega^2 = (2 + V^2 (1 + k^4))\/(1 + k^4 + 2 k^4 V^2)$. The height enters through $lambda m = mu - lambda_k\/2$, $X_m = mu - lambda_k$, $Y_m = mu + lambda_k$, $p^(2m+1) = beta^2$ and $p^m = beta e^("artanh" w)$, where
+  $ beta = exp(-mu thin Omega thin ("artanh"(w)\/w)/("artanh"(k)\/k)) . $
+  The factor $lambda\/2$ of $F_m$ cancels the pole of $1\/w$ or $1\/ell$. This gives a function $I(k)$ that is $I$ at $k = ell$ and $I_0$ at $k = 0$, and we claim that it is analytic with
+  $ |I(k)| <= 10 thin e^(-U) min(v, 1\/v) . $ <eq:tiny>
+  Since $arg V^2 = -75 degree$, we have $|2 + V^2| >= 0.79 (2 + v^2)$ and $|1 + V^2| >= 0.79 (1 + v^2)$. The relative difference between $Omega^2$ and $2 + V^2$ is below $10^(-7)$, $|w| <= 0.015$ and $|kappa| <= 0.8$, and
+  the two quotients in $beta$ differ from $1$ by less than $10^(-4)$. Up to a factor $1 + O(rho^2)$, $mu sqrt(2 + V^2)$ is $x sqrt(Z)$ with
+  $Z = 2 e^(110 degree upright(i)) + v^2 e^(35 degree upright(i))$, and
+  $ ("Re" sqrt(Z))^2 = (|Z| + "Re" Z)/2 >= ("Im" Z + "Re" Z)/2 >= 0.597 + 0.696 v^2 >= (0.566 (1 + v))^2 . $
+  So $|beta| <= e^(-0.56 x (1 + v))$, which makes all terms with $beta$ negligible for $x >= 30$: $|D_m| >= 0.99$, and the last numerator in $Q_m^A$ is at most $2$ in modulus. Since $|lambda_k| <= 0.021$ and
+  $Delta(X) = 1 + (1 + V^2) sinh^2 X$, we have $|Delta(mu plus.minus lambda_k)| >= 0.18 (1 + v^2) e^(2U)$, while $|sinh(mu - lambda_k\/2)| <= 0.51 e^U$ and the last bracket in $Q_m^B$ is at most $0.53 (1 + v^2) e^U$. Substitution gives
+  @eq:tiny. By Schwarz's lemma for $I(k) - I(0)$,
+  $ |I - I_0| &<= 20 thin e^(-U) min(v, 1\/v) dot (rho (1 + v))/0.01 \ &<= 4000 rho^(1\/2) e^(-0.57 x) min(v, 1\/v) <= 4 rho^(1\/2) e^(-x\/3) min(v, 1\/v) . $
+
+  For $v >= rho^(-1\/2)$ we bound $I$ and $I_0$ separately by $10^3 e^(-x\/3)\/v$. For $I_0$ this is @eq:tiny at $k = 0$. For $I$ and $|t| >= 2.8$ it follows from @lem:tail. For $|t| <= 2.8$ the bound for
+  $1 - |p|^2$ gives $|p| <= e^(-0.09 W)$. Since $m - 1 >= 14\/rho$ and $W >= 0.99 rho v$, we get $|p|^(m-1) <= e^(-v)$, so $|E p^m| <= 2 v^2 e^(-v)$ is negligible. Moreover $|Delta(X)| >= 0.18 (1 + v^2) e^(2 "Re" X)$ as above, and
+  the other factors were bounded in the proof of the second claim. Integration over $u$ gives the first claim.
 ]
 
-For $rho <= 10^(-12)$ the first claim contributes at most $4/pi integral_0^(10^(-12)) sum_(m > 15\/rho) 10^4 rho^(1\/2) e^(-rho nu\/2) dif rho <= 3 dot 10^(-5)$ to @eq:J, and the second at most
+For $rho <= 10^(-12)$ the first claim contributes at most $4/pi integral_0^(10^(-12)) sum_(m > 15\/rho - 1\/2) 10^4 rho^(1\/2) e^(-rho nu\/2) dif rho <= 3 dot 10^(-5)$ to @eq:J, and the second at most
 $4/pi dot 10^(-12) dot 2.1 dot 10^6 <= 3 dot 10^(-6)$. The difference between $f(mu)$ and the average of $f$ in @eq:split is at most $1/(24 (nu - 1\/2)^2) sup |mu^2 f''|$ with
-$sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over $m > 15\/rho$ this is below $rho$, and its contribution is far below $10^(-10)$. We allow $10^(-4)$ for all three.
+$sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over these $m$ this is below $rho$, and its contribution is far below $10^(-10)$. We allow $10^(-4)$ for all three.
 
 == The total, and what the proof rests on <sec:trust>
 
@@ -1222,24 +1286,24 @@ $sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over $m > 15\/rho$ this is below 
   table(
     columns: 4, align: (left, center, center, left),
     table.hline(stroke: 0.7pt),
-    table.header([part of @eq:J at $n = 500$], [game A], [game B], [see]),
+    table.header([part of @eq:J at $n = 2500$], [game A], [game B], [see]),
     table.hline(stroke: 0.4pt),
-    [near $z = 1$, last two terms of @eq:split], [0.02476], [0.02879], [@sec:one],
-    [near $z = 1$, first term of @eq:split], [0.00074], [0.00076], [@sec:one],
-    [near $z = -1$], [0.01900], [0.00145], [@sec:minus],
-    [middle, up to distance $10^(-6)$ from $e^(upright(i) pi\/4)$], [0.00224], [0.00036], [@sec:middle],
+    [near $z = 1$, last two terms of @eq:split], [0.01190], [0.01281], [@sec:one],
+    [near $z = 1$, first term of @eq:split], [0.00015], [0.00016], [@sec:one],
+    [near $z = -1$], [0.00531], [0.00039], [@sec:minus],
+    [middle, up to distance $10^(-6)$ from $e^(upright(i) pi\/4)$], [0.00043], [0.00008], [@sec:middle],
     [terms with $x > 30$], [0.00002], [0.00001], [@sec:far],
-    [estimates by hand], [0.00023], [0.00023], [Appendices @sec:middle[], @sec:far[]],
+    [estimates by hand], [0.00015], [0.00015], [Appendices @sec:middle[], @sec:far[]],
     table.hline(stroke: 0.4pt),
-    [total], [*0.04698*], [*0.03158*], [],
-    [allowed: $1/2 - c$], [0.05739], [0.04645], [@app:bounds],
+    [total], [*0.01794*], [*0.01356*], [],
+    [allowed: $15/32 - c$], [0.02614], [0.01520], [@app:bounds],
     table.hline(stroke: 0.7pt),
   ),
   caption: [Upper bounds for the parts of @eq:J. The bounds are rounded up and the allowed values
     rounded down; the totals were rounded after the addition.],
 ) <tab:sum>
 
-@tab:sum shows the bounds for the parts of @eq:J at $n = 500$. The totals prove @prop:rate, and with it @thm:all. #h(1fr) $square$
+@tab:sum shows the bounds for the parts of @eq:J at $n = 2500$. The totals prove @prop:rate, and with it @thm:all. #h(1fr) $square$
 
 Besides the arguments in the text, a reader has to trust four things.
 
@@ -1254,12 +1318,12 @@ The second is the code, which is tested but not verified. We compared the disc o
 integrands, their $epsilon$-derivatives, the tables of $cal(T)_m$ and the estimates by hand with
 $60$-digit arithmetic at random points. We also evaluated the contour integral itself in floating
 point. For $n = 3, 10, 40, 100, 300, 500$ this recovers the exact $Q_n$ to within
-$1.3 dot 10^(-4)$, the size of the part $rho < 5 dot 10^(-4)$ that we left out in this test.
+$1.5 dot 10^(-4)$, the size of the part $rho < 5 dot 10^(-4)$ that we left out in this test.
 
-The third is the bounds for $c_A$ and $c_B$ from @app:bounds, which are computed in double precision with a
-safety factor. The totals in @tab:sum leave room for an error of $0.01$ in them. The fourth is the exact
-count of @prop:exact for $3 <= n <= 500$.
+The third is the computation of the bounds for $c_A$ and $c_B$ in @app:bounds, which makes the same assumption
+about the library. The fourth is the computation of @prop:exact for $n <= 2500$, which uses only integers and
+the IEEE standard.
 
-Apart from the exact count, the whole computation takes about $15$ minutes on $11$ processor threads.
+The computation for this appendix takes about $15$ minutes on $11$ processor threads.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])

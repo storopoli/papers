@@ -1,5 +1,5 @@
 // Notes on Conjecture 5 of "The arcsine laws play rock-paper-scissors".
-// Compile with:  typst compile conjecture-5-attempt.typ
+// Compile with:  typst compile --root .. conjecture-5-attempt.typ
 #set document(title: "Notes on Conjecture 5", author: "Jose Storopoli")
 #set page(paper: "us-letter", margin: (x: 1.3in, top: 1.2in, bottom: 1.25in), numbering: "1")
 #set text(font: "New Computer Modern", size: 11pt, lang: "en")
@@ -776,8 +776,8 @@ three rounds did not pursue this, because local limit theorems with explicit err
 pieces of the path looked like a long project. The fourth round avoids them. There is an exact integral
 formula for the generating functions $sum_n Q_n z^n$ of the losing probabilities. It continues
 analytically beyond the unit circle, and Cauchy's formula on a contour outside the circle gives explicit
-bounds for $|Q_n - lim Q_n|$ at $n >= 500$ that are small enough. Together with exact counts for
-$3 <= n <= 500$ this proves the conjecture, with the computer estimating the contour integral in
+bounds for $|Q_n - lim Q_n|$ at $n >= 2500$ that are small enough. Together with a computation for
+$3 <= n <= 2500$ this proves the conjecture, with every margin at least $1\/16$. The computer estimates the contour integral in
 rigorous disc arithmetic. See Appendix B of the paper, `code/effective_rate/` and
 `data/effective_rate.txt`.
 

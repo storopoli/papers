@@ -30,7 +30,7 @@ end
 "lower-end bound for x^2 d^2/dx^2 of the integrands: M with |x^2 I0_xx|<=M|V| for |V|<=0.3, for both choices of nodes"
 function lowdd(xm)
     x=J2(Disk(xm)*cisd(0.6)*Disk(1+0im,0.0423),cisd(0.6),z0); V=J2(ball(0.3),z0,z0); m=(0.0,0.0)
-    for W in (V,ball(0.3*xm)*inv(x)); W=J2(ball(0.32),W.d,W.dd); A,B=I0V(x,W); m=max.(m,(mag(A.dd)*xm^2*1.09/0.3,mag(B.dd)*xm^2*1.09/0.3)); end
+    for W in (V,ball(0.3*xm)*inv(x)); W=J2(ball(0.32),W.d,W.dd); A,B=I0V(x,W); m=max.(m,(mag(A.dd)*xm^2*1.134/0.3,mag(B.dd)*xm^2*1.134/0.3)); end
     m
 end
 function part1()

@@ -1,0 +1,6 @@
+largest |Q+win-1| (a check, includes the omitted heights): 8.881784197001252e-16
+game A: Q_n <= 0.46484375000465844 for 7<=n<=2500, largest at n=8; below 15/32: true
+game A: Q_n <= 0.44632865813189043 for 501<=n<=2500, largest at n=502; below 15/32: true
+game B: Q_n <= 0.45233768691682597 for 7<=n<=2500, largest at n=2499; below 15/32: true
+game B: Q_n <= 0.45233768691682597 for 501<=n<=2500, largest at n=2499; below 15/32: true
+largest relative difference to the exact counts, n<=500: 4.450639716948242e-16

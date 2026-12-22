@@ -1,6 +1,6 @@
 # Part of the contour integral near z=1:  J1 = (1/pi) int_{ray, rho<=RHO0} |Q-c/(1-z)| |z|^{-N0-1} |dz|
 include("m0.jl"); using Serialization
-const N0=length(ARGS)>=1 ? parse(Int,ARGS[1]) : 500
+const N0=length(ARGS)>=1 ? parse(Int,ARGS[1]) : 2500
 const RMIN=1e-12; const TT=deserialize("near1_table.jls"); const ZZ=deserialize("zero_row.jls"); const SM=deserialize("smallm.jls")
 @assert TT.XE==XE && TT.EE==EE
 "sup of T over x in [xa,xb], eps in [ea,eb]"
