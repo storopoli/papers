@@ -43,8 +43,10 @@ axioms behind the main statements.
   the orderings of `-x` Bob wins `5016` times and never loses (`counts_x`, `counts_neg_x`),
   so Carol wins more often than Bob for the mixture of the two walks (`carol_beats_bob`).
 
-`ArcsineCycle/Refined.lean`, partial results towards Conjecture 5 (the cycle for every
-`n ≥ 3`), which is **not** proved. The paper proofs and the failed approaches are in
+`ArcsineCycle/Refined.lean`, partial results towards a combinatorial proof of Theorem 5 (the
+cycle for every `n ≥ 3`, with every margin at least `1/16`). Theorem 5 itself is **not** proved
+in Lean; see below. The
+combinatorial partial results and the failed approaches are in
 `../notes/conjecture-5-attempt.typ`.
 
 - Truncation, for every sequence: if the walk ends at a height `≤ 0`, dropping the last toss
@@ -71,8 +73,12 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
 
 ## What is not proved
 
-- Conjecture 5: neither `BA n < AB n` nor `CB n < BC n` is proved for all `n ≥ 3`, in Lean or
-  on paper.
+- Theorem 5: neither `BA n < AB n` nor `CB n < BC n` is proved in Lean for all `n ≥ 3`, and
+  neither is the bound `1/16` for the margins. The
+  proof in the paper is computer-assisted. For `n ≥ 2500` (Proposition 13 and the lemmas of
+  Appendix B) it bounds a contour integral with compiled floating-point disc arithmetic, about
+  15 minutes on 11 threads (`../code/effective_rate/`), and it uses contour shifts and a
+  Phragmén–Lindelöf argument. This is out of reach of kernel evaluation in its present form.
 - The refined conjecture for `n ≥ 17`. The exact integer computation for `n ≤ 120`
   (`code/refined_dp.jl`) and the enumeration for `n ≤ 24` (`code/refined_enumerate.jl`) are
   not formalised.
@@ -109,7 +115,10 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
 - The enclosures of `I₁` and `I₂` themselves; `bounds_p` takes them as hypotheses.
 - The standard integral `∫₀^∞ dv/(v² + c²) = π/(2c)` and the changes of variable are used on
   paper only.
-- Proposition 4 for `19 ≤ n ≤ 300` and Proposition 1 for `n ≥ 15`.
+- Proposition 4 for `19 ≤ n ≤ 2500`: an exact integer computation for `n ≤ 500`
+  (`../code/effective_rate/exact_counts.jl`) and a double-precision one with a bound for the
+  rounding errors for `n ≤ 2500` (`../code/effective_rate/finite_dp.jl`). Also Proposition 1
+  for `n ≥ 15`.
 
 ## Toolchain
 

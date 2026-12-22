@@ -1,5 +1,5 @@
 // Notes on Conjecture 5 of "The arcsine laws play rock-paper-scissors".
-// Compile with:  typst compile conjecture-5-attempt.typ
+// Compile with:  typst compile --root .. conjecture-5-attempt.typ
 #set document(title: "Notes on Conjecture 5", author: "Jose Storopoli")
 #set page(paper: "us-letter", margin: (x: 1.3in, top: 1.2in, bottom: 1.25in), numbering: "1")
 #set text(font: "New Computer Modern", size: 11pt, lang: "en")
@@ -47,7 +47,11 @@
 #block(inset: (x: 1.6em))[
   #set par(first-line-indent: 0em)
   #set text(size: 10pt)
-  *Status.* Conjecture 5 is *not* proved here, after three rounds of work. Neither inequality
+  *Update.* A fourth round found a computer-assisted proof by the route of @sec:rate. Conjecture 5
+  is now Theorem 5 of the paper, and the proof is in its Appendix B. The present notes are kept as the
+  record of the first three rounds; the combinatorial questions in them are still open.
+
+  *Status after the third round.* Conjecture 5 is *not* proved here. Neither inequality
   (A) nor (B) is proved for all $n$. These notes record the approaches that were tried, the
   statements that were proved along the way (@lem:trunc, @prop:drift, @lem:up, @prop:moderate,
   @lem:straddle, @lem:exch, @lem:reform, @lem:dyck, @prop:bridge), two sharper conjectures that the computations
@@ -91,8 +95,8 @@ $ D_n (s) = \#{S_n = s, thin Pp > Tp} - \#{S_n = s, thin Pp < Tp}, quad A_n = su
 + *Generating functions and a positivity argument.* No closed form was found, and there is
   evidence that none of the usual kind exists (@sec:gf).
 + *Induction or monotonicity in $n$.* The natural recursions do not close (@sec:induction).
-+ *An effective rate of convergence.* Not attempted beyond extending the exact range
-  (@sec:rate).
++ *An effective rate of convergence.* Not attempted in the first three rounds. It is what
+  worked in the fourth (@sec:rate).
 + *Classes, pairings and local moves (third round).* If an injection from losses to wins
   respected some structure of the path, Alice's net count would be $>= 0$ on every class of
   that structure. The natural structures were tested and all fail (@sec:third and
@@ -766,16 +770,21 @@ $n = 20$ and $0.100$ at $n = 120$, on its way up to $2 p_1 - 1 approx 0.1165$.
 
 == An effective rate <sec:rate>
 
-Not attempted. The margins at $n = 120$ are $0.1001$ and $0.0982$ and the limits are
-$0.1165$ and $0.0943$, so a bound on the distance to the limit of about $0.09$ beyond the
-computed range would be enough. Such a bound would have to come from the exact sum over the
-time and height of the maximum, with explicit error terms in the local limit theorems for
-both pieces. This is a longer analytic project than these notes, and it would be hard to
-formalise.
+The margins at $n = 120$ are $0.1001$ and $0.0982$ and the limits are $0.1165$ and $0.0943$, so a
+bound on the distance to the limit of about $0.09$ beyond the computed range is enough. The first
+three rounds did not pursue this, because local limit theorems with explicit error terms for both
+pieces of the path looked like a long project. The fourth round avoids them. There is an exact integral
+formula for the generating functions $sum_n Q_n z^n$ of the losing probabilities. It continues
+analytically beyond the unit circle, and Cauchy's formula on a contour outside the circle gives explicit
+bounds for $|Q_n - lim Q_n|$ at $n >= 2500$ that are small enough. Together with a computation for
+$3 <= n <= 2500$ this proves the conjecture, with every margin at least $1\/16$. The computer estimates the contour integral in
+rigorous disc arithmetic. See Appendix B of the paper, `code/effective_rate/` and
+`data/effective_rate.txt`.
 
 = What remains open
 
-+ Conjecture 5 itself, for both (A) and (B).
++ A proof of Conjecture 5 without a computer, or a formal one. The first three rounds were looking
+  for a combinatorial proof, and none was found.
 + @conj:refined, which is stronger, and by @rem:bij is a precise combinatorial target: a
   Sparre Andersen bijection under which a loss is always followed by a win.
 + $D_n (s) >= 0$ for $s >= 1$ and $n >= 5 s$, which with @prop:moderate implies (A) by

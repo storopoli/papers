@@ -1,10 +1,11 @@
 import ArcsineCycle.Basic
 
 /-!
-# Towards Conjecture 5: a truncation lemma and a refined form of the conjecture
+# The cycle for every `n`: a truncation lemma and a refined form of the statement
 
-Conjecture 5 of the paper (the cycle for every `n ≥ 3`) is **not** proved here.  This file
-contains the parts of the attempt in `notes/conjecture-5-attempt.typ` that are theorems.
+Theorem 5 of the paper (the cycle for every `n ≥ 3`) is **not** proved here.  The paper proves it
+with a computation that is not formalised.  This file contains parts of the search for a
+combinatorial proof in `notes/conjecture-5-attempt.typ` that are theorems.
 
 * **Truncation.**  If the walk ends at a height `≤ 0`, removing the last toss changes neither
   `P⁺` nor `T⁺` (`Ppos_concat_of_finalH_nonpos`, `Tmax_concat_of_finalH_nonpos`).  So the
@@ -16,7 +17,7 @@ contains the parts of the attempt in `notes/conjecture-5-attempt.typ` that are t
   loses" is the same statement as "at least as many losses as wins of `X` jump over `v`".
 * **Refined conjecture.**  `RefinedAB n` and `RefinedBC n` say that this holds for every level
   `v`, for Alice against Bob and for Bob against Carol.  Summing over `v` gives the two
-  inequalities of Conjecture 5 in weak form (`AB_ge_BA_of_refined`, `BC_ge_CB_of_refined`).
+  inequalities of Theorem 5 in weak form (`AB_ge_BA_of_refined`, `BC_ge_CB_of_refined`).
   The refined statements are checked exhaustively for small `n` at the end of the file.
 -/
 
