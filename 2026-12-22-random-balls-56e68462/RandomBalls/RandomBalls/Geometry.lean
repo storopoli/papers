@@ -38,13 +38,6 @@ def Crossing (a b c d : E) : Prop := ¬ Apart a b c d ∧ ¬ Nested a b c d
 /-- Twice the distance between the midpoints of `ab` and `cd`. -/
 def gap (a b c d : E) : ℝ := ‖a + b - (c + d)‖
 
-lemma dball_comm (a b : E) : dball a b = dball b a := by
-  simp only [dball, midpoint_comm (R := ℝ) a b, norm_sub_rev a b]
-
-lemma left_mem_dball (a b : E) : a ∈ dball a b := by
-  rw [dball, mem_closedBall, dist_left_midpoint, dist_eq_norm, Real.norm_ofNat]
-  linarith
-
 lemma dist_midpoints (a b c d : E) :
     dist (midpoint ℝ a b) (midpoint ℝ c d) = gap a b c d / 2 := by
   rw [dist_eq_norm, gap, midpoint_eq_smul_add, midpoint_eq_smul_add, ← smul_sub, norm_smul]
@@ -57,18 +50,21 @@ theorem apart_iff (a b c d : E) : Apart a b c d ↔ ‖a - b‖ + ‖c - d‖ < 
     dist_midpoints]
   constructor <;> intro h <;> linarith
 
+/-- Every vector is a non-negative multiple of a unit vector. -/
+lemma exists_unit [Nontrivial E] (v : E) : ∃ u : E, ‖u‖ = 1 ∧ v = ‖v‖ • u := by
+  by_cases hv : v = 0
+  · obtain ⟨u, hu⟩ := exists_norm_eq E (zero_le_one)
+    exact ⟨u, hu, by simp [hv]⟩
+  · refine ⟨‖v‖⁻¹ • v, ?_, ?_⟩
+    · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv)]
+    · rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.2 hv), one_smul]
+
 /-- A closed ball lies in an open ball iff `dist x y + r < s`. -/
 theorem closedBall_subset_ball_iff' [Nontrivial E] {x y : E} {r s : ℝ} (hr : 0 ≤ r) :
     closedBall x r ⊆ ball y s ↔ dist x y + r < s := by
   constructor
   · intro h
-    obtain ⟨u, hu, hxu⟩ : ∃ u : E, ‖u‖ = 1 ∧ x - y = ‖x - y‖ • u := by
-      by_cases hxy : x - y = 0
-      · obtain ⟨u, hu⟩ := exists_norm_eq E (zero_le_one)
-        exact ⟨u, hu, by simp [hxy]⟩
-      · refine ⟨‖x - y‖⁻¹ • (x - y), ?_, ?_⟩
-        · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hxy)]
-        · rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.2 hxy), one_smul]
+    obtain ⟨u, hu, hxu⟩ := exists_unit (x - y)
     have hz : x + r • u ∈ closedBall x r := by
       simp [norm_smul, hu, abs_of_nonneg hr]
     have := h hz
@@ -118,13 +114,7 @@ theorem crossing_iff_spheres (hE : 1 < Module.rank ℝ E) (a b c d : E) :
   rw [hg, hab, hcd, abs_le]
   constructor
   · rintro ⟨⟨h1, h2⟩, h3⟩
-    obtain ⟨u, hu, hxu⟩ : ∃ u : E, ‖u‖ = 1 ∧ x - y = ‖x - y‖ • u := by
-      by_cases hxy : x - y = 0
-      · obtain ⟨u, hu⟩ := exists_norm_eq E (zero_le_one)
-        exact ⟨u, hu, by simp [hxy]⟩
-      · refine ⟨‖x - y‖⁻¹ • (x - y), ?_, ?_⟩
-        · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hxy)]
-        · rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.2 hxy), one_smul]
+    obtain ⟨u, hu, hxu⟩ := exists_unit (x - y)
     have far : dist (x + r • u) y = dist x y + r := by
       have e : x + r • u - y = (‖x - y‖ + r) • u := by
         rw [add_smul, ← hxu]; abel
@@ -207,7 +197,7 @@ theorem at_most_one_apart (a b c d : E) :
   refine ⟨fun ⟨h, k⟩ => ?_, fun ⟨h, k⟩ => ?_, fun ⟨h, k⟩ => ?_⟩
   · exact lt_asymm (gap_lt_of_apart h).1 (gap_lt_of_apart k).1
   · have := (gap_lt_of_apart k).1
-    exact lt_asymm (gap_lt_of_apart h).2 (by rwa [gap_perm a b d c, ] at this)
+    exact lt_asymm (gap_lt_of_apart h).2 (by rwa [gap_perm a b d c] at this)
   · have h1 := (gap_lt_of_apart h).2
     have h2 := (gap_lt_of_apart k).2
     rw [gap_perm a d c b] at h1

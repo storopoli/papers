@@ -3,6 +3,7 @@ open RandomBalls
 -- the criteria and the four-point lemmas
 #print axioms apart_iff
 #print axioms nested_iff
+#print axioms crossing_iff
 #print axioms crossing_iff_spheres
 #print axioms gap_lt_of_apart
 #print axioms lt_gap_of_nested

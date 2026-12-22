@@ -48,7 +48,8 @@ lemma exchangeable_of_iid [Fintype ι] [IsProbabilityMeasure P] (hX : ∀ i, Mea
 
 /-- Independent points whose laws have no point masses are almost surely distinct. -/
 lemma ae_injective_of_iid [Countable ι] [IsProbabilityMeasure P] {X : ι → Ω → ℝ}
-    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P) (hat : ∀ i, NullSingletonClass (P.map (X i))) :
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hat : ∀ i, NullSingletonClass (P.map (X i))) :
     ∀ᵐ ω ∂P, Function.Injective fun i => X i ω := by
   have h : ∀ i j, i ≠ j → ∀ᵐ ω ∂P, X i ω ≠ X j ω := by
     intro i j hij

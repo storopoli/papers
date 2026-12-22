@@ -2,6 +2,9 @@
 
 Lean 4 / Mathlib proofs for the paper "Two random balls meet at least two thirds of the time".
 
+The appendix of the paper prints the five files in `RandomBalls/`. `paper.typ` reads them from
+here, so recompile the paper after changing them.
+
 Build with `lake exe cache get && lake build` (about two minutes once the Mathlib cache is
 there). `lake env lean Axioms.lean` prints the axioms behind the main statements. They are
 `propext`, `Classical.choice` and `Quot.sound` for all of them. There is no `sorry` and no
