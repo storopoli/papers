@@ -98,9 +98,9 @@
   By a theorem of Sparre Andersen the four have exactly the same distribution, and the arcsine
   law is their common scaling limit. Yet if two of them are compared and the larger one wins,
   they beat each other in a cycle, like rock–paper–scissors, while the two diagonal match-ups
-  are exactly fair. We prove that the cycle is present for every $n >= 3$. The proof is
-  computer-assisted: exact counting settles $3 <= n <= 500$, and for larger $n$ we bound the
-  distance to the Brownian limit by a contour integral. In that limit the two winning probabilities
+  are exactly fair. We prove, with the help of a computer, that this happens for every
+  $n >= 3$. Up to $n = 500$ we count paths exactly, and beyond that we bound the distance to the
+  Brownian limit by a contour integral. In the limit the two winning probabilities
   are explicit double integrals, and we prove #box[$0.5573 < p_1 < 0.5591$] and
   #box[$0.5464 < p_2 < 0.5479$]. The last zero of the walk, a fifth statistic with the arcsine law,
   beats the time spent positive with probability $1 - 1/pi$ and the time of the maximum with
@@ -143,12 +143,12 @@ while the two diagonal games, Alice against Carol and Bob against Dave, are exac
 classical statistics that the arcsine laws declare equal in distribution are thus arranged in a
 rock–paper–scissors cycle (@fig:cycle).
 
-The cycle is not an asymptotic subtlety. With three tosses there are eight sequences, and one
-can check by hand (@tab:three) that Alice beats Bob on two of them and loses on one, while Bob
+Three tosses are enough to see the cycle. There are eight sequences, and one can check by hand
+(@tab:three) that Alice beats Bob on two of them and loses on one, while Bob
 beats Carol on four and loses on three. Our results are as follows.
 
-+ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $n >= 3$ (@thm:all). For $3 <= n <= 500$ we count paths exactly and find a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge (@prop:exact). For $n >= 500$ we prove that the probabilities are so close to their Brownian limits that the order cannot change. That part of the proof is also computer-assisted.
-+ _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$, and not only for coin tossing (@cor:walk).
++ _Finite $n$._ For the simple random walk, @eq:cycle holds for every $n >= 3$ (@thm:all). For $3 <= n <= 500$ we count paths exactly and find a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge (@prop:exact). For $n >= 500$ we prove that the probabilities are close enough to their Brownian limits to have the same order. This second part also needs a computer.
++ _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$, for coin tossing and for every other walk whose steps are symmetric with finite non-zero variance (@cor:walk).
 + _The last zero._ The last zero $g$ of the Brownian motion is also arcsine distributed. It beats all four of the statistics above, and here the probabilities have closed forms: $PP(g > Ap) = 1 - 1/pi$ and $PP(g > tp) = 2 - 2 log 2$ (@thm:zero).
 
 #figure(
@@ -191,14 +191,14 @@ beats Carol on four and loses on three. Our results are as follows.
 *Context.* Nontransitive comparisons of random variables go back to Steinhaus and Trybuła
 @steinhaus1959 and were popularised by Efron's dice @gardner1970; see @vuksanovic2020 for a
 recent account of which cyclic tuples of probabilities can be realised by independent random
-variables. Two features set the present example apart from the dice. First, the four variables
-are not designed: they are the statistics singled out by fluctuation theory. Second, they are
+variables. Our example differs from the dice in two ways. Nobody designed the four variables:
+they are the statistics singled out by fluctuation theory. And they are
 identically distributed, so that no player has an advantage that could be read off from a
-histogram of scores. The four are of course dependent, being functions of the same tosses, and
+histogram of scores. The four are dependent, being functions of the same tosses, and
 for dependent variables a cycle is not hard to manufacture: a uniformly random cyclic rotation
 of $(1,2,3)$ gives three identically distributed variables with
-$PP(X_1 < X_2) = PP(X_2 < X_3) = PP(X_3 < X_1) = 2/3$. What is perhaps unexpected is to find
-such a cycle already present among the arcsine laws.
+$PP(X_1 < X_2) = PP(X_2 < X_3) = PP(X_3 < X_1) = 2/3$. It is more surprising to find
+one among the arcsine laws.
 
 The joint behaviour of the arcsine-distributed times of Brownian motion has been studied
 recently by Hartmann and Majumdar @hartmann2025, who obtained the joint densities of the last
@@ -452,10 +452,9 @@ closes.
   gap between the limits and $1/2$, so the order at $n >= 500$ is that of the limit.
 ]
 
-The proof is computer-assisted in both ranges. For $3 <= n <= 500$ it is an exact count. For
-$n >= 500$ the computer estimates a contour integral with rigorous error bounds in floating-point
-arithmetic. @sec:trust states what this rests on. We have not checked the proof with a proof
-assistant.
+Both halves of the proof need a computer. The first is an exact count. In the second we bound a
+contour integral in floating-point arithmetic, with rigorous bounds for the rounding errors, and
+@sec:trust says what has to be trusted there. We have not checked the proof with a proof assistant.
 
 // ================================================================ 3
 = The Brownian limit <sec:brownian>
@@ -788,8 +787,8 @@ $-x$ in uniformly random order otherwise. This walk has exchangeable steps and t
 as its negative. Bob loses on all $5040$ orderings of $x$, and on the orderings of $-x$ he
 wins $5016$ times and ties $24$ times, so
 $PP(T_7^+ > P_7^-) = 5016\/10080 < 5040\/10080 = PP(T_7^+ < P_7^-)$ and Carol beats Bob.
-A proof that Bob beats Carol must therefore use the independence of the steps, and not only
-their symmetry.
+A proof that Bob beats Carol must therefore use the independence of the steps; their
+symmetry is not enough.
 
 For steps in the domain of attraction of a symmetric
 stable law of index $alpha < 2$ the limits of the two winning probabilities differ from $p_1$
@@ -898,7 +897,7 @@ These are the probabilities that the first-named player loses, with ties counted
 
 Hence $Q_n^A <= 0.4897$ and $Q_n^B <= 0.4852$ for $n >= 500$, which proves @thm:all for these $n$.
 
-The plan is as follows. In @sec:gf we find an exact integral formula for the generating function
+We proceed as follows. In @sec:gf we find an exact integral formula for the generating function
 $Q(z) = sum_n Q_n z^n$ of each game. In @sec:cont we continue it across the unit circle and move the
 circle in
 $ Q_n - c = 1/(2 pi upright(i)) integral.cont (Q(z) - c/(1 - z)) z^(-n-1) dif z $
@@ -1043,7 +1042,7 @@ $overline(z(cal(L)))$ with $arg t = -17.5 degree$.
 The second chart continues $Q$ further. On the arc $|ell| = 1$, $-45 degree < arg ell < 0$, the point $ell' = 1\/ell = overline(ell)$ lies in $cal(L)$, the ray
 $arg t = -17.5 degree$ becomes the ray $arg t' = 17.5 degree$ for $t' = 1\/t$, and the substitution turns the integrals of @prop:gf into those of the second chart. These are analytic in
 $ell'$ on $cal(L)$ by @lem:regular, since they have the same denominators. So they give the continuation of $Q$ across the arc $z in (0, upright(i))$ to $z = -z(ell')$, $ell' in cal(L)$. Together with
-conjugation, $Q$ is continued analytically to the region inside $Gamma$ and up to $Gamma$, except possibly at $plus.minus 1$ and $plus.minus upright(i)$. In the disc the continuation is of course the power series.
+conjugation, $Q$ is continued analytically to the region inside $Gamma$ and up to $Gamma$, except possibly at $plus.minus 1$ and $plus.minus upright(i)$. In the disc the continuation is the power series itself.
 
 #lemma[
   For $n >= 0$ and both games,
@@ -1242,17 +1241,25 @@ $sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over $m > 15\/rho$ this is below 
 
 @tab:sum shows the bounds for the parts of @eq:J at $n = 500$. The totals prove @prop:rate, and with it @thm:all. #h(1fr) $square$
 
-The proof rests on the following, besides the arguments in the text.
+Besides the arguments in the text, a reader has to trust four things.
 
-+ _The arithmetic._ The bounds use discs in the complex plane with double-precision centres and radii, and every operation adds a bound for its own rounding error; see @rump2010 for this kind of
-  computation. For the four basic operations and the square root this uses only the IEEE standard. For the exponential, logarithmic, trigonometric and hyperbolic functions of a real argument we assume a relative error
-  below $2^(-49)$, about eight units in the last place. The library that we used, that of Julia, aims at about one unit, but we have not proved this.
-+ _The code._ The programs are tested, not verified. One test compares the disc operations, the integrands, their $epsilon$-derivatives, the tables of $cal(T)_m$ and the estimates by hand with $60$-digit
-  arithmetic at random points. Another evaluates the contour integral itself in floating point and recovers the exact $Q_n$ for $n = 3, 10, 40, 100, 300, 500$ to within $1.3 dot 10^(-4)$, the size of the part $rho < 5 dot 10^(-4)$
-  that it leaves out.
-+ _The constants $c_A$ and $c_B$._ Their bounds are those of @app:bounds, which are computed in double precision with a safety factor. The totals in @tab:sum leave room for an error of $0.01$ in them.
-+ _The exact counts_ of @prop:exact for $3 <= n <= 500$.
+The first is the arithmetic. We compute with discs in the complex plane whose centres and radii are
+double-precision numbers, and every operation adds a bound for its own rounding error; see @rump2010
+for this kind of computation. For the four basic operations and the square root we use only the IEEE
+standard. For the exponential, logarithmic, trigonometric and hyperbolic functions of a real argument
+we assume a relative error below $2^(-49)$, about eight units in the last place. The library that we
+used, that of Julia, aims at about one unit, but we have not proved this.
 
-Apart from the exact counts, the whole computation takes about $15$ minutes on $11$ processor threads.
+The second is the code, which is tested but not verified. We compared the disc operations, the
+integrands, their $epsilon$-derivatives, the tables of $cal(T)_m$ and the estimates by hand with
+$60$-digit arithmetic at random points. We also evaluated the contour integral itself in floating
+point. For $n = 3, 10, 40, 100, 300, 500$ this recovers the exact $Q_n$ to within
+$1.3 dot 10^(-4)$, the size of the part $rho < 5 dot 10^(-4)$ that we left out in this test.
+
+The third is the bounds for $c_A$ and $c_B$ from @app:bounds, which are computed in double precision with a
+safety factor. The totals in @tab:sum leave room for an error of $0.01$ in them. The fourth is the exact
+count of @prop:exact for $3 <= n <= 500$.
+
+Apart from the exact count, the whole computation takes about $15$ minutes on $11$ processor threads.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
