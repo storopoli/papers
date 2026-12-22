@@ -78,6 +78,8 @@
 #let ind = $bb(1)$
 #let blue = rgb("#1f5fa8")
 #let orange = rgb("#c4501b")
+// where readers find the programs; the address has to be public before submission
+#let code-url = "https://github.com/storopoli/papers"
 
 // ---------------------------------------------------------------- title
 #align(center)[
@@ -99,14 +101,14 @@
   law is their common scaling limit. Yet if two of them are compared and the larger one wins,
   they beat each other in a cycle, like rock–paper–scissors, while the two diagonal match-ups
   are exactly fair. We prove, with the help of a computer, that this happens for every
-  $n >= 3$, and that the winner's probability always exceeds the loser's by at least $1\/16$. For
-  $n <= 2500$ we compute the probabilities, and beyond that we bound the distance to the
-  Brownian limit by a contour integral. In the limit the two winning probabilities
-  are explicit double integrals, and we prove #box[$0.5573 < p_1 < 0.5591$] and
-  #box[$0.5464 < p_2 < 0.5479$]. The last zero of the walk, a fifth statistic with the arcsine law,
-  beats the time spent positive with probability $1 - 1/pi$ and the time of the maximum with
-  probability $2 - 2 log 2$. We ask for a combinatorial proof of the cycle, whether $p_1$ and
-  $p_2$ have closed forms, and which other random walks show the same cycle.
+  $n >= 3$, and that in each match-up of the cycle the favourite's chance of winning exceeds its
+  chance of losing by at least $1\/16$. For $n <= 2500$ we compute the probabilities, and beyond
+  that we bound the distance to the Brownian limit by a contour integral. In the limit the two
+  winning probabilities are explicit double integrals, and we prove
+  #box[$0.5573 < p_1 < 0.5591$] and #box[$0.5464 < p_2 < 0.5479$]. The last zero of the Brownian
+  path also has the arcsine law. It beats the time spent positive with probability $1 - 1\/pi$ and
+  the time of the maximum with probability $2 - 2 log 2$. We do not know a combinatorial proof of
+  the cycle, or closed forms for $p_1$ and $p_2$.
 
   #v(0.4em)
   *Keywords:* arcsine law, random walk, Brownian motion, nontransitivity, fluctuation theory. \
@@ -138,7 +140,7 @@ Suppose now that two of the players compare their numbers, and that the larger n
 Since the two numbers have the same distribution, it is tempting to call this a fair game. It
 is not. For random variables $X$ and $Y$ defined on the same probability space, write
 $ X beats Y quad "if" quad PP(X > Y) > PP(Y > X), $
-and say that $X$ _beats_ $Y$. The purpose of this note is to show that
+and say that $X$ _beats_ $Y$. The purpose of this paper is to show that
 $ Pp beats Tp beats Pm beats Tm beats Pp, $ <eq:cycle>
 while the two diagonal games, Alice against Carol and Bob against Dave, are exactly fair. Four
 classical statistics that the arcsine laws declare equal in distribution are thus arranged in a
@@ -190,9 +192,12 @@ beats Carol on four and loses on three. Our results are as follows.
 ) <fig:cycle>
 
 *Context.* Nontransitive comparisons of random variables go back to Steinhaus and Trybuła
-@steinhaus1959 and were popularised by Efron's dice @gardner1970; see @vuksanovic2020 for a
+@steinhaus1959 and were popularised by Efron's dice @gardner1970; see @vuksanovic2021 for a
 recent account of which cyclic tuples of probabilities can be realised by independent random
-variables. Our example differs from the dice in two ways. Nobody designed the four variables:
+variables. Coin tossing has a nontransitive game of its own, due to Penney @penney1969. Two
+players each choose a pattern of three tosses, and the pattern that appears first wins.
+Whatever the first player chooses, the second has a better reply @gardner1974. Our example
+differs from these in two ways. Nobody designed the four variables:
 they are the statistics singled out by fluctuation theory. And they are
 identically distributed, so that no player has an advantage that could be read off from a
 histogram of scores. The four are dependent, being functions of the same tosses, and
@@ -201,12 +206,20 @@ of $(1,2,3)$ gives three identically distributed variables with
 $PP(X_1 < X_2) = PP(X_2 < X_3) = PP(X_3 < X_1) = 2/3$. It is more surprising to find
 one among the arcsine laws.
 
+A question of Litt about coin tossing, much discussed in 2024, has a similar flavour. Alice scores
+a point for every HH in the sequence, and Bob scores one for every HT. Their expected scores are
+equal, but Bob is more likely to win for every $n >= 3$ @segert2024; see also @grimmett2024, and
+@janson2025 for other patterns. In that game the two scores have the same mean but different
+distributions. Here even the distributions agree.
+
 The joint behaviour of the arcsine-distributed times of Brownian motion has been studied
 recently by Hartmann and Majumdar @hartmann2025, who obtained the joint densities of the last
 zero with the occupation time and with the time of the maximum, and a Laplace transform for the
-pair formed by the occupation time and the time of the maximum; see also @chen2026 for the
-Brownian bridge. Those works are concerned with correlations. We are not aware of any previous
-study of the order comparisons considered here.
+pair formed by the occupation time and the time of the maximum. See also @wang2025 for Brownian
+motion with resetting and @chen2026 for the Brownian bridge. Those works are concerned with
+correlations. The probabilities for the last zero in @thm:zero could in principle be found by integrating
+the joint densities of @hartmann2025, but a direct argument is short. We are not aware of any
+previous study of the order comparisons considered here.
 
 *Organisation.* @sec:discrete treats the coin-tossing game, @sec:brownian the Brownian limit,
 and @sec:zero the last zero. @sec:open collects remarks and open problems. @app:bounds proves
@@ -270,11 +283,11 @@ The next identity explains where the asymmetry comes from. It holds path by path
 
 In words, Alice beats Bob when the walk spends more time positive _after_ its peak than it
 spends non-positive _before_ it, and Bob beats Carol when the walk spends more time
-non-negative before the peak than negative after it. In both games time on the high side,
-adjacent to the peak, competes against time on the low side, on the far side of the peak. The
-peak sits in positive territory, the walk needs time to come down from it and needed time to
-climb to it, and this is the advantage of the first player in each of the two games. The mirror
-image of the same argument, applied at the trough, gives $Pm beats Tm$ and $Tm beats Pp$.
+non-negative before the peak than negative after it. The peak is above the axis, so the walk needs time
+to climb to it and time to come down from it. The time of the descent counts for Alice in the
+first game, and the time of the climb counts for Bob in the second. This is only a heuristic
+reason why the first player is ahead in each game. The mirror image of the argument, applied at
+the trough, suggests $Pm beats Tm$ and $Tm beats Pp$.
 
 #figure(
   placement: auto,
@@ -391,12 +404,12 @@ programme that treats all $n <= N$ together in $O(N^4)$ operations.
     table.hline(stroke: 0.7pt),
     table.header([$n$], [$PP(Pp > Tp)$], [$PP(Pp < Tp)$], [$PP(Tp > Pm)$], [$PP(Tp < Pm)$]),
     table.hline(stroke: 0.4pt),
-    [3], [$2/8$], [$1/8$], [$4/8$], [$3/8$],
-    [4], [$4/16$], [$3/16$], [$8/16$], [$7/16$],
-    [5], [$9/32$], [$7/32$], [$17/32$], [$13/32$],
-    [6], [$18/64$], [$14/64$], [$33/64$], [$27/64$],
-    [8], [$82/256$], [$64/256$], [$136/256$], [$111/256$],
-    [10], [$352/1024$], [$278/1024$], [$547/1024$], [$447/1024$],
+    [3], [$2\/8$], [$1\/8$], [$4\/8$], [$3\/8$],
+    [4], [$4\/16$], [$3\/16$], [$8\/16$], [$7\/16$],
+    [5], [$9\/32$], [$7\/32$], [$17\/32$], [$13\/32$],
+    [6], [$18\/64$], [$14\/64$], [$33\/64$], [$27\/64$],
+    [8], [$82\/256$], [$64\/256$], [$136\/256$], [$111\/256$],
+    [10], [$352\/1024$], [$278\/1024$], [$547\/1024$], [$447\/1024$],
     ..(20, 50, 100, 200, 500).map(n => {
       let r = dp.at(n - 1)
       ([#n], [#f4(r.alice_beats_bob)], [#f4(r.bob_beats_alice)], [#f4(r.bob_beats_carol)], [#f4(r.carol_beats_bob)])
@@ -448,8 +461,8 @@ programme that treats all $n <= N$ together in $O(N^4)$ operations.
     $3 <= n <= 500$, on a logarithmic scale in $n$. Dotted lines mark the Brownian limits.],
 ) <fig:exact>
 
-@tab:exact and @fig:exact show the probabilities. The gap between winning and losing never
-closes.
+@tab:exact and @fig:exact show the probabilities. The gap between winning and losing stays open
+for every $n$.
 
 #theorem[
   For the simple random walk and every $n >= 3$, $Pp beats Tp beats Pm beats Tm beats Pp$, and
@@ -762,9 +775,9 @@ true at every level. Counting paths of length $n$, we found
 $ \#{Tp = v < Pp} & >= \#{Pp = v < Tp}, \
   \#{Pm = v < Tp} & >= \#{Tp = v < Pm} $ <eq:refined>
 for every $v$ and every $n <= 120$, in exact integer arithmetic: among the games in which the
-smaller score is $v$, the first-named player wins at least as often as they lose. Summing
-over $v$ would give @thm:all with weak inequalities and without a computer. Is
-@eq:refined true for every $n$? The first inequality in @eq:refined holds
+smaller score is $v$, the first-named player wins at least as often as they lose. Is
+@eq:refined true for every $n$? A proof would give, after summation over $v$, the weak form
+$PP(X > Y) >= PP(Y > X)$ of @thm:all without a computer. The first inequality in @eq:refined holds
 for every $v$ if and only if there is a bijection $f$ of the set of paths with
 $T_n^+ compose f = Pp$ that maps every path on which Alice loses to a path on which she wins:
 such an $f$ maps ${Pp = v < Tp}$ into ${Tp = v < Pp}$, and conversely a bijection from
@@ -786,7 +799,7 @@ walk, while Alice and Bob are evenly matched. For $n >= 3$ the probabilities dep
 distribution, and @tab:universal reports a simulation for four step distributions, two of them
 with infinite variance. In every case the first-named player wins more often than they lose,
 so the cycle is present. Is @eq:cycle true for every $n >= 3$
-and every symmetric step distribution?
+and every symmetric step distribution other than the constant $0$?
 
 The two games react differently when the hypotheses are weakened. For Alice against Bob
 neither the symmetry nor the independence of the steps seems to matter. We drew $3000$
@@ -806,7 +819,7 @@ symmetry is not enough.
 For steps in the domain of attraction of a symmetric
 stable law of index $alpha < 2$ the limits of the two winning probabilities differ from $p_1$
 and $p_2$; for Cauchy steps the simulation gives shares of approximately $0.527$ and $0.568$ at
-$n = 10^4$. It would be interesting to compute these limits as functions of $alpha$.
+$n = 10^4$. We do not know these limits as functions of $alpha$.
 
 #figure(
   placement: auto,
@@ -834,8 +847,10 @@ $n = 10^4$. It would be interesting to compute these limits as functions of $alp
 maximum $M_1$ of the Brownian motion on $[0,1]$, its local time $L_1$ at zero and its final
 absolute value $|B_1|$ all have the law of $|B_1|$. The reflection principle gives
 $PP(M_1 > |B_1|) = 2/3$, and Lévy's identity $(M - B, M) =^d (|B|, L)$ gives
-$PP(L_1 > |B_1|) = PP(B_1 > 0) = 1/2$, while numerically $PP(L_1 > M_1) approx 0.572$. So
-$L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
+$PP(L_1 > |B_1|) = PP(B_1 > 0) = 1/2$. At an independent exponential time the excursions of $B$
+away from $0$ form a Poisson process in the local time (Chapter XII of @revuzyor1999), and this gives
+$ PP(L_1 > M_1) = 1/2 integral_0^oo (1 + tanh l/2) e^(-l (1 + coth l) \/ 2) dif l = 0.5720 dots . $
+So $L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
 
 // ================================================================ appendices
 #counter(heading).update(0)
@@ -919,8 +934,7 @@ $ Q_n - c = 1/(2 pi upright(i)) integral.cont (Q(z) - c/(1 - z)) z^(-n-1) dif z 
 to a contour $Gamma$ on which $|z| >= 1$, with $|z| = 1$ only at $plus.minus 1$ and
 $plus.minus upright(i)$. There we take absolute values. The resulting bound decreases in $n$, so one
 evaluation at $n = 2500$ covers all $n >= 2500$. Sections @sec:one[] to @sec:far[] estimate the parts of
-the contour, and @sec:trust adds them up and lists what the proof rests on. The programs behind the
-numerical bounds accompany this paper.
+the contour, and @sec:trust adds them up and lists what the proof rests on.
 
 Letters are reused: in this appendix $theta$, $x$, $m$, $F$, $G$ and $K$ do not have the
 meaning they had in @sec:brownian, except for the functions $K_j$ and $R_j$.
@@ -1324,6 +1338,13 @@ The third is the computation of the bounds for $c_A$ and $c_B$ in @app:bounds, w
 about the library. The fourth is the computation of @prop:exact for $n <= 2500$, which uses only integers and
 the IEEE standard.
 
-The computation for this appendix takes about $15$ minutes on $11$ processor threads.
+The computation for this appendix takes about $15$ minutes on $11$ processor threads, and the one for
+$500 < n <= 2500$ in @prop:exact about $45$ minutes on $8$ threads.
+
+#heading(numbering: none, outlined: false)[Code and data]
+
+The programs, their output and the exact counts are available at #link(code-url). We used
+version 1.13.4 of Julia. The same place has proofs in Lean 4 of @lem:sym and @lem:peak, and of the cycle for
+$3 <= n <= 18$. @thm:all itself has not been checked in Lean.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
