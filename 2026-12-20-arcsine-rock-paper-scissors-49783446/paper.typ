@@ -634,7 +634,7 @@ $N_2$.
 #proof[
   Let $G(t)$ be the right-hand side of the first formula. It is continuous and decreases to
   $0$, so $-upright(d) G$ is a positive measure on $(0, oo)$. For $b >= 0$ and $sigma = sqrt(1 + 2b)$,
-  since $(1 + v^2)/2 + b = (v^2 + sigma^2)/2$,
+  since #box[$(1 + v^2)/2 + b$] $= (v^2 + sigma^2)/2$,
   $ integral_0^oo e^(-b t) (-upright(d) G(t))
     = 2/pi e^x integral_0^oo (v^2 sinh x) / ((cosh^2 x + v^2 sinh^2 x)(v^2 + sigma^2)) dif v
     = e^x / (cosh x + sigma sinh x), $
@@ -678,7 +678,7 @@ $f |-> inf{t : f(t) = sup f}$ are continuous at every continuous $f$ whose zero 
 Lebesgue measure zero and whose maximum is attained at a unique time, and almost every Brownian
 path has these properties; this is the standard route from Brownian motion to the arcsine laws
 for random walks (see Chapter 5 of @morters2010). For the step function $B^((n))$ these three
-functionals equal $(Pp - ind{S_n > 0})/n$, $(Pm - ind{S_n < 0})/n$ and $Tp / n$. Hence
+functionals equal $(Pp - ind{S_n > 0})/n$, $(Pm - ind{S_n < 0})/n$ and #box[$Tp / n$]. Hence
 $(Pp, Tp, Pm) / n$ converges in distribution to $(Ap, tp, Am)$. Since
 $PP(Ap = tp) = PP(tp = Am) = 0$ by @thm:limit, the portmanteau theorem gives the four limits.
 The argument uses only Donsker's theorem, so it applies to every random walk with centred
@@ -892,7 +892,7 @@ and at least the expression obtained by exchanging the indices $0$ and $1$.
 
 *Tails.* The lower bounds simply discard the part of the domain outside the grid. For the
 upper bounds we use $R_1 <= 1$, so that the integrand of $I_1$ is at most
-$1/((1 + w^2) cosh x)$, and $K_2 <= 1/(1 + v^2)$ together with
+#box[$1/((1 + w^2) cosh x)$], and $K_2 <= 1/(1 + v^2)$ together with
 $R_2 <= 2 e^(-omega x)$ and $omega >= max(v, sqrt(2))$. With a grid covering
 $[x_min, x_max] times [w_min, w_max]$, respectively $[x_min, x_max] times [v_min, v_max]$, the
 neglected parts are at most
@@ -986,7 +986,8 @@ $ w = sqrt((2 ell^2 + t^2 (1 + ell^4)) / (1 + ell^4 + 2 ell^2 t^2)), quad
     G(x) &= (cosh omega)/(sinh omega/2) dot (Omega sinh omega m + cosh omega m + E)/(Omega cosh omega (m + 1/2) + sinh omega (m + 1/2)), $
   where $cosh omega = 1/(z x)$, $Omega = ell^(-1) tanh(omega\/2)$ and $E = (1 - x)/(x (1 - z))$. In game B
   the first passage has the transform
-  $sinh(omega/2)(1 + 1/ell) \/ [Omega cosh omega (m + 1/2) + sinh omega (m + 1/2)]$. With $b = 1/(1 - z)$ and
+  $ (sinh omega/2 (1 + 1/ell))/(Omega cosh omega (m + 1/2) + sinh omega (m + 1/2)) . $
+  With $b = 1/(1 - z)$ and
   $b + b' = y/(1 - z y)$ the second piece has the transform
   $ 2 sinh lambda/2 dot (b (ell sinh lambda (m + 1) + tau cosh lambda (m + 1)) + b' tau)/(ell cosh Y_m + tau sinh Y_m) . $
 
@@ -1005,7 +1006,7 @@ $ w = sqrt((2 ell^2 + t^2 (1 + ell^4)) / (1 + ell^4 + 2 ell^2 t^2)), quad
 
 *Second chart.* To reach the neighbourhood of $z = -1$ we use the same formulas in other
 coordinates. They keep their form under $ell -> 1/ell$, $t -> 1/t$, which maps
-$z$ to $-z$, $V$ to $1/V$, $w$ to $1/w$ and $p$ to $-p$, and shifts $lambda$ by $plus.minus upright(i) pi$.
+$z$ to $-z$, $V$ to #box[$1/V$], $w$ to $1/w$ and $p$ to $-p$, and shifts $lambda$ by $plus.minus upright(i) pi$.
 In the new variables, again called $ell$, $t$, $V$ and $w$, so that $z(ell) = (1 - ell^2)/(1 + ell^2)$,
 $ Q^A (-z(ell)) &= (1 + ell^2)/(2 (1 + ell)) + sum_(m >= 1) (-1)^m tilde(Q)_m^A, \
   Q^B (-z(ell)) &= (1 + ell^2)/(1 + ell) - 1/2 + sum_(m >= 1) (-1)^m tilde(Q)_m^B, \
@@ -1032,7 +1033,7 @@ $"Re" z >= 0 >= "Im" z$. It sends $gamma$ to a curve from $1$ to $-upright(i)$ o
 $|z|^2 = 1 - 4 "Re" ell^2 \/ |1 + ell^2|^2$. Let $Gamma$ consist of $z(gamma)$, $-z(gamma)$ and their complex conjugates.
 
 #lemma[
-  Let $ell in cal(L)$ and let $t = ell V$ run through the ray $arg t = 17.5 degree$. Then, for all $m >= 1$,
+  Let $ell in cal(L)$, $ell != 1$, and let $t = ell V$ run through the ray $arg t = 17.5 degree$. Then, for all $m >= 1$,
   $"Re" w > 0$, $|p| < 1$, $D_m != 0$, $Delta(X_m) != 0$, $Delta(Y_m) != 0$ and $1 + V^2 != 0$. For
   $theta = 0$ the same holds on every ray $0 <= arg t <= 17.5 degree$.
 ] <lem:regular>
@@ -1125,13 +1126,16 @@ $ Q - c/(1 - z) = c (2/lambda^2 - 1/(1 - z)) &+ [Q_0 - 2/lambda integral_0^1 f(l
    &+ 2/lambda sum_(m >= 1) [F_m - integral_m^(m+1) f(lambda y) dif y], $ <eq:split>
 where $Q_0$ is the term outside the sum in @prop:gf. Put
 $cal(T)_m = nu |F_m - integral_m^(m+1) f(lambda y) dif y|$. Since $|lambda| = 2 rho |"artanh"(ell)\/ell|$,
-$rho$ times the last sum is at most $|ell\/"artanh" ell| sum_m cal(T)_m\/nu$. The bounds for $cal(T)_m$ come from four sources.
+the last term, multiplied by $rho$, is at most $|ell\/"artanh" ell| sum_m cal(T)_m\/nu$ in modulus. The bounds for $cal(T)_m$ come from four sources.
 
 - _The integrand._ With $s = x V$ and $u = log |s|$ write $F_m = integral I(x, epsilon, s) dif u$ and
   $f(mu) = integral I_0(x, epsilon, s) dif u$; the second integrand depends on $epsilon$ only through $mu$. The two agree at
-  $epsilon = 0$, so $I - I_0 = integral_0^epsilon partial_epsilon (I - I_0)$. The derivative is analytic and bounded down to $epsilon = 0$. We
-  enclosed it on a grid of $721$ cells in $x in [0.002, 30]$, $111$ cells in $epsilon in [0, 2\/3]$ and all nodes $u in 0.1 ZZ$ with $|t| <= 3$. For
-  $m <= 12$ we enclosed the difference $I - I_0$ directly at $epsilon = 1\/(m + 1/2)$.
+  $epsilon = 0$, so $I - I_0 = integral_0^epsilon partial_epsilon (I - I_0)$. Between the values $1\/(m + 1/2)$ of $epsilon$ the exponents of $p$ are not
+  integers, and we put $p^k = exp(-2 k "artanh" w)$. The principal branch is analytic there, because $"Im" w > 0$ at all nodes that
+  we use. The derivative is analytic and bounded down to $epsilon = 0$. We
+  enclosed it on a grid of $721$ cells in $x in [0.002, 30]$, $111$ cells in $epsilon in [0, 2\/3]$ and all nodes $u in 0.1 ZZ$ with
+  $|s| >= x e^(-9)$ and $|t| <= 3$. The integrands vanish at $s = 0$, and Schwarz's lemma covers the nodes with smaller $|s|$. For
+  $m <= 12$ we enclosed the difference $I - I_0$ directly at $epsilon = 1\/(m + 1/2)$, for $|t| <= 12$.
 - _The trapezoid rule._ For a function that is analytic in $|"Im" u| <= a$, the trapezoid sum with step $h$ differs from the integral by at most the
   sum of the $L^1$ norms on the two edges, divided by $e^(2 pi a \/ h) - 1$ @trefethen2014. With $a = 12 degree$ and $h = 0.1$ the factor is $1.93 dot 10^(-6)$. The norms were bounded
   on the same grid.
@@ -1143,9 +1147,9 @@ $rho$ times the last sum is at most $|ell\/"artanh" ell| sum_m cal(T)_m\/nu$. Th
   Let $theta = 55 degree$, $rho <= 0.2$, $|t| = r >= 2.8$, $5.5 degree <= arg t <= 29.5 degree$ and $m >= 1$. Put
   $q = 1\/w$, $s_k = 1.084 thin r k (sinh y_k)/y_k$ with $y_k = 0.542 x k$, $d(s) = 0.992 s^2 - epsilon^2$ and $a = "Re" Y_m$. Then
   $|q| <= 0.362$, $|arg q| <= 55.4 degree$, $|D_m| >= 1.41 |q|$, and the integrands with respect to $u$ satisfy
-  $ abs(I^A)\/epsilon &<= 0.336 dot (s_(1-epsilon) (1 + rho) + r epsilon)/d(s_(1 - epsilon)) dot (1 + rho^2 r^2)/(1 + 1.03 r^2 + r^4) (6.7 rho + 5.55), \
+  $ abs(I^A)\/epsilon &<= 0.335 dot (s_(1-epsilon) (1 + rho) + r epsilon)/d(s_(1 - epsilon)) dot (1 + rho^2 r^2)/(1 + 1.03 r^2 + r^4) (6.7 rho + 5.55), \
     abs(I^A_0)\/epsilon &<= 0.6425 dot s_1/d(s_1) (1.02 rho/r + 2.25 P), quad quad P = e^(-1.65 r\/epsilon), \
-    abs(I^B)\/epsilon &<= 1.735 dot rho/(r epsilon) dot (1 + rho^2 r^2)/(r^4 - 1) dot (3.24 thin s_(1+epsilon)^2/(1 + cosh a) + epsilon^2 (1 + r^2) cosh a)/d(s_(1+epsilon)), \
+    abs(I^B)\/epsilon &<= 1.73 dot rho/(r epsilon) dot (1 + rho^2 r^2)/(r^4 - 1) dot (3.24 thin s_(1+epsilon)^2/(1 + cosh a) + epsilon^2 (1 + r^2) cosh a)/d(s_(1+epsilon)), \
     abs(I^B_0)\/epsilon &<= 4.34 rho/(r epsilon) P . $
   The bounds for $q$ and $D_m$ also hold for $44 degree <= theta <= 55 degree$ and $arg t = 17.5 degree$.
 ] <lem:tail>
@@ -1162,12 +1166,12 @@ $rho$ times the last sum is at most $|ell\/"artanh" ell| sum_m cal(T)_m\/nu$. Th
   _The integrand $I^A$._ Let $N$ be the last numerator in $Q_m^A$. With $eta = |1 - hat(p)^(2m+1)| >= 1.81 omega$,
   $ frac(abs(1 - p^(2m)), abs(D_m)) <= (eta + 2 omega)/(eta - 0.4 omega) <= 2.71, quad quad frac(abs(kappa) abs(1 + p^(2m)), abs(D_m)) <= (2 rho)/1.41, \
     frac(2 abs(lambda kappa E), abs(D_m)) <= (2 dot 2.03 dot 1.16)/1.41 <= 3.4, $
-  so $|lambda N\/D_m| <= 2.03 rho (2.71 + 0.29) + 3.4 <= 6.7 rho + 5.55$. Next, $"Re" lambda >= 1.084 rho$, so
+  so $|lambda N\/D_m| <= 2.03 rho (2.71 + 0.29) + 3.4 <= 6.1 rho + 3.4$, which is less than the $6.7 rho + 5.55$ in the lemma. Next, $"Re" lambda >= 1.084 rho$, so
   $epsilon |V sinh X| >= s_k$ for $X = lambda k nu$, and $|Delta(X)| >= |1 + V^2| |sinh X|^2 - 1$, that is $epsilon^2 |Delta(X)| >= d(s_k)$ because $|V|^(-2) <= 0.0052$. Also
   $|sinh lambda m| <= |sinh X_m| (1 + rho) + rho$, since $|1 - ell^2| >= 1$. Finally $|1 + t^2|^2 >= 1 + 1.03 r^2 + r^4$,
   $abs(1 + w^2) \/ abs(w(1 + w)) = abs(1 + q^2)\/abs(1 + q) <= 1$, $|z| <= 1.0435$ and $|V^2\/(1 + V^2)| <= 1.009$. All bounds decrease in $|V sinh X|$, which may therefore be replaced by its lower bound.
 
-  _The integrand $I^B$._ The factor $2 (1 + ell) p^m\/((1 + w) D_m)$ is at most $2 dot 1.13\/1.41 <= 2.6$ in modulus. For $arg X = phi <= 56.2 degree$ we have
+  _The integrand $I^B$._ The factor $2 (1 + ell) p^m\/((1 + w) D_m)$ is at most $2 dot 1.13\/1.41 <= 1.61$ in modulus; the constant in the lemma leaves room for $2.6$. For $arg X = phi <= 56.2 degree$ we have
   $|sinh X| <= sec phi thin sinh "Re" X$, and integration along the ray from $lambda\/2$ to $Y_m$ gives
   $|cosh Y_m - cosh lambda\/2| <= sec^2 phi thin (cosh a - 1) <= 3.24 thin (sinh^2 a)/(1 + cosh a)$. The rest of the last bracket divided by $1 + V^2$ is at most
   $rho^2 cosh a + 1.009 rho^2\/r^2$.
@@ -1193,9 +1197,10 @@ $ sum_(m >= 1) (-1)^m H_m = z [ -(1 + ell)/2 + sinh lambda/2 sum_(m >= 1) (-1)^m
 The last sum is at most the total variation of $psi$ along the ray from $X_1 = lambda\/2$, hence
 at most $sup |X^2 psi'(X)| \/ |X_1|$, and the supremum is at most $1.06$. For the remainder $tilde(Q)_m^A - H_m$, whose integrand is that of $H_m$ times
 $ (1 + ell^2 t^2)/(1 + t^2)^2 dot (1 + w^2)/(1 + w) dot N_m/D_m - 1, $
-and for $tilde(Q)_m^B$ absolute values suffice. For $|t| = r >= 3$ and
+and for $tilde(Q)_m^B$ absolute values suffice. We bounded them over discs that cover the ray for
+$|t| <= 3$, and for $|t| <= 12$ if $m <= 20$; the part $|s| < x e^(-9)$ is again covered by Schwarz's lemma. For $|t| = r >= 3$ and
 $arg t = 17.5 degree$ the argument of @lem:tail gives for the two integrands $A_m$ and $B_m$ with respect to $u$, with $g = (1 + rho^2 r^2)/(1 + 1.638 r^2 + r^4)$,
-$ |A_m| &<= 0.662 thin epsilon thin (s_(1-epsilon) (1 + rho) + r epsilon)/d(s_(1-epsilon)) (1 + 4.69 g |w|^2), \
+$ |A_m| &<= 0.66 thin epsilon thin (s_(1-epsilon) (1 + rho) + r epsilon)/d(s_(1-epsilon)) (1 + 4.69 g |w|^2), \
   |B_m| &<= 1.81 thin g epsilon thin ((r^2 + 0.04) s_(1+epsilon) + r epsilon)/d(s_(1+epsilon)), $
 since $|N_m| <= 4.2$, $|D_m| >= 1.41\/|w|$, $|(1 + w^2)/(1 + w)| <= |w|$ and $|(ell^2 + t^2)/(1 + t^2)| <= 1$. Here
 $|w|^2 <= (r^2 (1 + rho^4) + 2 rho^2)\/|1 + ell^4 + 2 ell^2 t^2|$, and the denominator is at least $max(0.5735, 2 rho^2 r^2 - 1) - 1.1 rho^4$. The result for
@@ -1293,8 +1298,11 @@ _The range $rho <= 10^(-12)$._ Near $z = 1$ the terms with $x <= 30$ are covered
 
 For $rho <= 10^(-12)$ the first claim contributes to @eq:J at most
 $ 4/pi integral_0^(10^(-12)) sum_(m > 15\/rho - 1\/2) 10^4 rho^(1\/2) e^(-rho nu\/2) dif rho <= 3 dot 10^(-5), $
-and the second at most $(4\/pi) dot 10^(-12) dot 2.1 dot 10^6 <= 3 dot 10^(-6)$. The difference between $f(mu)$ and the average of $f$ in @eq:split is at most $1/(24 (nu - 1\/2)^2) sup |mu^2 f''|$ with
-$sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over these $m$ this is below $rho$, and its contribution is far below $10^(-10)$. We allow $10^(-4)$ for all three.
+and the second at most $(4\/pi) dot 10^(-12) dot 2.1 dot 10^6 <= 3 dot 10^(-6)$. The difference between $f(mu)$ and the average of $f$ in @eq:split is at most $1/(24 (nu - 1\/2)^2) sup |mu^2 f''|$. For
+$|mu| >= 28$ and $53 degree <= arg mu <= 58.3 degree$ the estimates that led to @eq:tiny still hold at $k = 0$, and integration over $u$ gives
+$|f(mu)| <= 20 e^(-"Re" mu)$. By Cauchy's estimate on discs of radius $1$, $|mu^2 f''(mu)| <= 110 |mu|^2 e^(-"Re" mu) <= 0.01$ on our ray for
+$|mu| >= 29$. Summed over these $m$ the difference is below $rho$, and its contribution is far below $10^(-10)$. The first two terms of @eq:split and, near
+$z = -1$, the terms outside the sum contribute a small multiple of $10^(-12)$. We allow $10^(-4)$ for everything in the range $rho <= 10^(-12)$.
 
 == The total, and what the proof rests on <sec:trust>
 
