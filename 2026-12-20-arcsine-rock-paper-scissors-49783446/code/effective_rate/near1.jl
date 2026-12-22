@@ -24,7 +24,7 @@ function dT(xa,xb,ea,eb,S::Disk,sig::Float64,depth=0)
         return reduce(union2,first.(r)),reduce(union2,last.(r))
     end
 end
-# Tail lemma: |t|=r>=2.8, |alpha-17.5 deg|<=12 deg, rho<=0.25(1+..), integer m>=1, nu=m+1/2=1/eps in the cell.
+# Tail lemma: |t|=r>=2.8, |alpha-17.5 deg|<=12 deg, rho<=0.2, integer m>=1, nu=m+1/2=1/eps in the cell.
 # Bounds for (|I_A|+|I0_A|)/eps and (|I_B|+|I0_B|)/eps.  Re(lambda)>=1.084 rho, 55<=arg lambda<=56.2 deg.
 function tail(r,xa,xb,ea,eb)
     rho=min(xb*eb/2,RHO0*1.07)*UP; amp(k)=(y=0.542*xa*k; y<1e-6 ? 1.0 : sinh(min(y,500.0))/y)

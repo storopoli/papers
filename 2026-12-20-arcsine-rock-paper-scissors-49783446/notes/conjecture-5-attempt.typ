@@ -47,9 +47,9 @@
 #block(inset: (x: 1.6em))[
   #set par(first-line-indent: 0em)
   #set text(size: 10pt)
-  *Update.* A fourth round found a computer-assisted proof by the route of @sec:rate. It is
-  written up separately in `conjecture-5-proof.typ`. The present notes are kept as the record of
-  the first three rounds; the combinatorial questions in them are still open.
+  *Update.* A fourth round found a computer-assisted proof by the route of @sec:rate. Conjecture 5
+  is now Theorem 5 of the paper, and the proof is in its Appendix B. The present notes are kept as the
+  record of the first three rounds; the combinatorial questions in them are still open.
 
   *Status after the third round.* Conjecture 5 is *not* proved here. Neither inequality
   (A) nor (B) is proved for all $n$. These notes record the approaches that were tried, the
@@ -778,7 +778,7 @@ formula for the generating functions $sum_n Q_n z^n$ of the losing probabilities
 analytically beyond the unit circle, and Cauchy's formula on a contour outside the circle gives explicit
 bounds for $|Q_n - lim Q_n|$ at $n >= 500$ that are small enough. Together with exact counts for
 $3 <= n <= 500$ this proves the conjecture, with the computer estimating the contour integral in
-rigorous disc arithmetic. See `conjecture-5-proof.typ`, `code/effective_rate/` and
+rigorous disc arithmetic. See Appendix B of the paper, `code/effective_rate/` and
 `data/effective_rate.txt`.
 
 = What remains open
