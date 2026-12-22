@@ -79,7 +79,7 @@
   #text(size: 12pt)[Jose Storopoli]\
   #link("mailto:jose@storopoli.com")[`jose@storopoli.com`]
   #v(0.3em)
-  December 2026
+  January 2027
 ]
 #v(1.2em)
 
@@ -97,7 +97,8 @@
   on matchings. For Gaussian points in the plane the two circles meet with probability exactly
   $pi\/(4 sqrt(2))$. For $n$ random intervals, some interval meets all the others with
   probability $2\/3$, whatever $n$ is. We show that this does not extend to discs, already for
-  $n = 3$. The bounds and the sharpness on the line are formalised in Lean 4.
+  $n = 3$. The bounds and the sharpness on the line are formalised in Lean 4, and the
+  code is in the appendix.
 
   #v(0.4em)
   *Keywords:* random balls, random intervals, distribution-free inequality, matching. \
@@ -410,15 +411,65 @@ the $n$ discs on $2n$ independent points meets all the others with probability a
 = What has been checked by computer <sec:check>
 
 We formalised @lem:criteria, @lem:four, @thm:main, @prop:dim (a), @cor:pairs and @prop:six (a) in Lean 4 with
-the library Mathlib. The proofs use only the standard axioms of Lean.
+the library Mathlib. The proofs use only the standard axioms of Lean. @app:lean contains the complete code.
 
-The remarks on equality in @sec:four, @prop:dim (b) and @prop:gauss are proved on paper only. The
+The criterion for equality in @sec:four is formalised too, but the examples after it, @prop:dim (b) and
+@prop:gauss are proved on paper only. The
 formulas of @prop:gauss agree with a simulation of $10^7$ samples up to sampling error. @prop:six (b) rests on
 a Julia program that uses exact integer arithmetic. It agrees with direct enumeration for three laws on
 five or six points, and with a simulation for the law on $64$ points, but it is not
 formally verified.
 
+// the appendix comes after the references; see the end of the file
 // the bibliography style drops URLs, so link the arXiv numbers
 #show regex("arXiv:\d{4}\.\d{5}"): it => link("https://arxiv.org/abs/" + it.text.slice(6), it)
 #show regex("arXiv:\d{4}\.\d{4}\b"): it => link("https://arxiv.org/abs/" + it.text.slice(6), it)
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
+
+// ================================================================ A
+#counter(heading).update(0)
+#set heading(numbering: "A.1", supplement: [Appendix])
+
+= The Lean code <app:lean>
+
+#show table: set par(justify: false)
+
+This is the complete code. It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. There are four
+files. @tab:lean says where to find the results of the paper. In the code, four points are a function `x`
+on $0, 1, 2, 3$. `Apart x`, `Nested x` and `Crossing x` are the three relations between the balls on
+`x 0, x 1` and `x 2, x 3`, and `gap x` is the number $g$. The three pairings of four points `y` are
+`y ∘ pairing i` for $i = 0, 1, 2$. Some statements are for `NullSingletonClass`, which means that single points have probability
+zero.
+
+#v(0.6em)
+#figure(
+  table(
+    columns: (auto, 1fr, auto), align: left,
+    table.hline(stroke: 0.7pt),
+    table.header([result], [name in Lean], [file]),
+    table.hline(stroke: 0.4pt),
+    [@lem:criteria], [`apart_iff`, `nested_iff`, `crossing_iff`, `crossing_iff_spheres`], [`Geometry`],
+    [@lem:four], [`gap_lt_of_apart`, `lt_gap_of_nested`, `at_most_one_apart`, `at_most_one_nested`, `exists_crossing`], [`Geometry`],
+    [@thm:main (a)], [`prob_apart_le`, `iid_le`], [`Probability`],
+    [@thm:main (b)], [`prob_nested_le`, `prob_crossing_ge`, `prob_spheres_ge`, `iid_le`], [`Probability`],
+    [@thm:main (c)], [`prob_line`, `iid_line`], [`Probability`],
+    [equality in (a), (b)], [`prob_apart_eq_iff`, `prob_nested_eq_iff`], [`Probability`],
+    [@prop:dim (a)], [`prob_boxes_meet`], [`Boxes`],
+    [@cor:pairs], [`expected_numApart_le`, `expected_numApart_line`], [`Probability`],
+    [@prop:six (a)], [`six_points`], [`SixPoints`],
+    table.hline(stroke: 0.7pt),
+  ),
+  caption: [The results of the paper and their names in the code.],
+) <tab:lean>
+
+// The listings are read from the Lean project, so they cannot differ from what was compiled.
+#let listing(file) = {
+  heading(level: 2, raw(file + ".lean"))
+  set par(justify: false, leading: 0.4em, first-line-indent: 0em)
+  show raw: set text(font: "DejaVu Sans Mono", size: 6.6pt)
+  raw(read("RandomBalls/RandomBalls/" + file + ".lean").trim(), lang: "lean", block: true)
+}
+#listing("Geometry")
+#listing("Probability")
+#listing("Boxes")
+#listing("SixPoints")
