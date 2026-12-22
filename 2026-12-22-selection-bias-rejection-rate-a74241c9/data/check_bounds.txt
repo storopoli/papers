@@ -2,6 +2,7 @@ Theorem 1: 91475 cases, 0 violations of R2 <= 1 - alpha/beta
 Theorem 2: R2 = 1 - alpha in 2347 of them, 0 not given by an or-rule
 Theorem 1, two traits in Y: 10093 cases, 0 violations
 Theorem 3: 32308 cases, 0 violations, largest ratio to the bound 1.0000
+Lemma and identities behind Theorem 3: 0 failures in 40000 rules
 or-rule s=1/10, t=1/10: rejected 1/100, corr^2 = 1/100, sign -
 or-rule s=1/50, t=1/2: rejected 1/100, corr^2 = 1/100, sign -
 admit iff X = Y, frequency 1/100: rejected 99/5000, corr^2 = 1

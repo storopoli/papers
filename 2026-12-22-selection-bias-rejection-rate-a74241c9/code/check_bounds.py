@@ -110,8 +110,13 @@ def theorem1_vector(trials):
     return cases, bad
 
 
+def mean(p, v):
+    return sum(x * y for x, y in zip(p, v))
+
+
 def theorem3(trials):
-    cases = bad = 0
+    """Also checks the lemma behind the proof and the identities for W in terms of p and q."""
+    cases = bad = wrong = 0
     top = F(0)
     for _ in range(trials):
         nx, ny = RNG.randint(2, 3), RNG.randint(2, 3)
@@ -121,13 +126,26 @@ def theorem3(trials):
         g = [F(RNG.randint(-3, 3)) for _ in range(ny)]
         a, vf1, vg1, c1 = moments(admitted(px, py, w), f, g)
         _, vf0, vg0, c0 = moments(admitted(px, py, [[1 - v for v in r] for r in w]), f, g)
-        if a in (0, 1) or vf1 + vf0 == 0 or vg1 + vg0 == 0:
+        rows, cols = [mean(py, r) for r in w], [mean(px, c) for c in zip(*w)]
+        big, rs, cs = (a, rows, cols) if a >= F(1, 2) else (1 - a, [1 - v for v in rows], [1 - v for v in cols])
+        wrong += mean(px, [v * v for v in rs]) * mean(py, [v * v for v in cs]) > big**3
+        if a in (0, 1):
+            continue
+        s = a * (1 - a)
+        mf, mg = mean(px, f), mean(py, g)
+        p, q = mean(px, [x * v for x, v in zip(f, rows)]) - mf * a, mean(py, [y * v for y, v in zip(g, cols)]) - mg * a
+        wrong += (c1 + c0, vf1 + vf0, vg1 + vg0) != (
+            -p * q / s,
+            mean(px, [x * x for x in f]) - mf**2 - p * p / s,
+            mean(py, [y * y for y in g]) - mg**2 - q * q / s,
+        )
+        if vf1 + vf0 == 0 or vg1 + vg0 == 0:
             continue
         cases += 1
         ratio = (c1 + c0) ** 2 / ((vf1 + vf0) * (vg1 + vg0)) / max(a, 1 - a)
         bad += ratio > 1
         top = max(top, ratio)
-    return cases, bad, top
+    return cases, bad, top, wrong
 
 
 def examples():
@@ -159,4 +177,5 @@ if __name__ == "__main__":
     print(f"Theorem 1, two traits in Y: {vec[0]} cases, {vec[1]} violations")
     print(f"Theorem 3: {t3a[0] + t3b[0]} cases, {t3a[1] + t3b[1]} violations, "
           f"largest ratio to the bound {float(max(t3a[2], t3b[2])):.4f}")
+    print(f"Lemma and identities behind Theorem 3: {t3a[3] + t3b[3]} failures in 40000 rules")
     examples()
