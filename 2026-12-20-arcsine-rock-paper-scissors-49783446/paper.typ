@@ -30,6 +30,8 @@
 
 // number only the displayed equations that carry a label
 #set math.equation(numbering: "(1)")
+// fractions in running text are written with a slash
+#show math.equation.where(block: false): set math.frac(style: "horizontal")
 #show math.equation.where(block: true): it => {
   if it.numbering != none and not it.has("label") {
     counter(math.equation).update(v => v - 1)
@@ -128,8 +130,8 @@ players watch the same sequence of tosses, and each of them records one number.
 - _Carol_ records $Pm = \#{1 <= k <= n : S_k < 0}$, the number of tosses after which tails is ahead.
 - _Dave_ records $Tm = min{0 <= k <= n : S_k = min_(0 <= j <= n) S_j}$, the toss at which the lead of tails first reaches its maximum.
 
-It is a classical and still surprising fact that these four numbers have exactly the same
-distribution, for every $n$. Sparre Andersen @sparre1953 proved that $Pp$ and $Tp$ are equal in
+For every $n$ these four numbers have exactly the same distribution. This is classical, and
+still surprising. Sparre Andersen @sparre1953 proved that $Pp$ and $Tp$ are equal in
 law for every random walk, and Carol and Dave are the mirror images of Alice and Bob. Divided
 by $n$, the common law converges to the arcsine distribution with density
 $1 / (pi sqrt(x(1-x)))$ on $(0,1)$. These are the discrete forms of Lévy's arcsine laws for the
@@ -514,7 +516,7 @@ $ I_j = integral_0^oo integral_0^oo K_j (x, v) thin R_j (x, sqrt(2 + v^2)) dif v
 Numerical quadrature gives $p_1 = 0.558226 dots$ and $p_2 = 0.547154 dots$, inside the
 intervals @eq:enclosure. We do not know whether $p_1$ and $p_2$ have closed forms.
 
-#corollary[
+#corollary(breakable: false)[
   For the simple random walk, as $n -> oo$,
   $ PP(Pp > Tp) &-> p_1, & quad PP(Pp < Tp) &-> 1 - p_1, \
     PP(Tp > Pm) &-> p_2, & quad PP(Tp < Pm) &-> 1 - p_2 . $
@@ -563,7 +565,7 @@ after $tau$, the second piece being read backwards from time $theta$.
   after $T_a$ and the remaining lifetime $theta - T_a$ are a fresh Brownian motion and a fresh
   exponential time, independent of the path up to $T_a$. Hence, for $epsilon > 0$, an integer
   $k >= 0$ and a bounded functional $F$ of the path stopped at $T_(k epsilon)$,
-  $ EE[F; k epsilon <= M < (k+1) epsilon] = EE[F e^(-T_(k epsilon) / 2)] thin PP(T_epsilon > theta)
+  $ EE[F; k epsilon <= M < (k+1) epsilon] = EE[F e^(-T_(k epsilon) \/ 2)] thin PP(T_epsilon > theta)
     = e^(-k epsilon)(1 - e^(-epsilon)) thin EE^((1))[F], $
   where $EE^((1))$ refers to Brownian motion with drift $1$. The last step is the
   Cameron–Martin formula: on paths stopped at $T_a$, the law of Brownian motion with drift $1$
@@ -595,14 +597,14 @@ $N_2$.
   $(0, oo)$ and in $(-oo, 0)$. For $a, b >= 0$ put $omega = sqrt(1 + 2a)$,
   $sigma = sqrt(1 + 2b)$ and $D = cosh omega x + (sigma / omega) sinh omega x$. Then
   $ EE_z [e^(-a P - b N)] = cases(
-      e^x e^((sigma - 1) z) / D & "if" z <= 0,
-      e^(x - z) (cosh omega z + (sigma / omega) sinh omega z) / D quad & "if" 0 <= z <= x. ) $
+      e^x e^((sigma - 1) z) \/ D & "if" z <= 0,
+      e^(x - z) (cosh omega z + (sigma \/ omega) sinh omega z) \/ D quad & "if" 0 <= z <= x. ) $
 ] <lem:fk>
 
 #proof[
   Call the right-hand side $u(z)$. It is bounded on $(-oo, x]$, continuously differentiable,
-  equal to $1$ at $z = x$, and it solves $1/2 u'' + u' = a u$ on $(0, x)$ and
-  $1/2 u'' + u' = b u$ on $(-oo, 0)$. By Itô's formula
+  equal to $1$ at $z = x$, and it solves $u''\/2 + u' = a u$ on $(0, x)$ and
+  $u''\/2 + u' = b u$ on $(-oo, 0)$. By Itô's formula
   $u(Y_t) exp(-integral_0^t (a ind{Y_s > 0} + b ind{Y_s < 0}) dif s)$ is a bounded martingale up
   to $T_x$, which is finite almost surely, and the claim follows by optional stopping.
 ]
@@ -621,29 +623,29 @@ $N_2$.
 
 == The negative times are mixtures of exponentials
 
-#lemma[
+#lemma(breakable: false)[
   Conditionally on $xi = x$, for every $t >= 0$,
-  $ PP(N_1 > t) &= 2/pi e^x integral_0^oo K_1(x, v) thin e^(-(1 + v^2) t / 2) dif v, \
-    PP(N_2 > t) &= 2/pi integral_0^oo K_2(x, v) thin e^(-(1 + v^2) t / 2) dif v . $
+  $ PP(N_1 > t) &= 2/pi e^x integral_0^oo K_1(x, v) thin e^(-(1 + v^2) t \/ 2) dif v, \
+    PP(N_2 > t) &= 2/pi integral_0^oo K_2(x, v) thin e^(-(1 + v^2) t \/ 2) dif v . $
   In particular the conditional law of $N_1$ has no atoms, and that of $N_2$ has no atoms other
   than at $0$.
 ] <lem:mix>
 
 #proof[
   Let $G(t)$ be the right-hand side of the first formula. It is continuous and decreases to
-  $0$, so $-dif G$ is a positive measure on $(0, oo)$. For $b >= 0$ and $sigma = sqrt(1 + 2b)$,
+  $0$, so $-upright(d) G$ is a positive measure on $(0, oo)$. For $b >= 0$ and $sigma = sqrt(1 + 2b)$,
   since $(1 + v^2)/2 + b = (v^2 + sigma^2)/2$,
-  $ integral_0^oo e^(-b t) (-dif G(t))
+  $ integral_0^oo e^(-b t) (-upright(d) G(t))
     = 2/pi e^x integral_0^oo (v^2 sinh x) / ((cosh^2 x + v^2 sinh^2 x)(v^2 + sigma^2)) dif v
     = e^x / (cosh x + sigma sinh x), $
   by the elementary integral
   $integral_0^oo v^2 dif v / ((v^2 + alpha^2)(v^2 + beta^2)) = pi / (2 (alpha + beta))$ with
   $alpha = coth x$ and $beta = sigma$. By @cor:transforms this is the Laplace transform of
-  $N_1$, so $-dif G$ is the law of $N_1$ and $G(t) = PP(N_1 > t)$. For $N_2$ the same
+  $N_1$, so $-upright(d) G$ is the law of $N_1$ and $G(t) = PP(N_1 > t)$. For $N_2$ the same
   computation, using also
   $integral_0^oo dif v / ((v^2 + alpha^2)(v^2 + beta^2)) = pi / (2 alpha beta (alpha + beta))$,
   gives the transform
-  $ ((cosh x - 1) / sinh x + 1/sigma) / (cosh x + sigma sinh x)
+  $ ((cosh x - 1) / (sinh x) + 1/sigma) / (cosh x + sigma sinh x)
     = EE[e^(-b N_2)] - tanh(x/2), $
   and $tanh(x/2) = lim_(b -> oo) EE[e^(-b N_2)] = PP(N_2 = 0)$.
 ]
@@ -653,7 +655,7 @@ $N_2$.
 By @eq:exptime and @eq:peakcont, $1 - p_1 = PP(N_1 >= P_2)$. Condition on $xi = x$. Then $N_1$
 and $P_2$ are independent and $N_1$ has no atoms, so by @lem:mix, Fubini's theorem and
 @cor:transforms with $a = (1 + v^2)/2$, that is $omega = sqrt(2 + v^2)$,
-$ PP(N_1 >= P_2 | xi = x) &= 2/pi e^x integral_0^oo K_1(x, v) thin EE[e^(-(1 + v^2) P_2 / 2) | xi = x] dif v \
+$ PP(N_1 >= P_2 | xi = x) &= 2/pi e^x integral_0^oo K_1(x, v) thin EE[e^(-(1 + v^2) P_2 \/ 2) | xi = x] dif v \
   &= 2/pi e^x integral_0^oo K_1(x, v) thin R_1(x, sqrt(2 + v^2)) dif v . $
 Integrating against the density $e^(-x)$ of $xi$ gives $1 - p_1 = (2/pi) I_1$. In the same
 way $1 - p_2 = PP(N_2 >= P_1)$; here $P_1 > 0$ almost surely and $N_2$ has no atoms in
@@ -709,7 +711,7 @@ two variables is a deterministic function of the first.
   uniform and independent of $(g, "sgn" B_1)$. On ${B_1 < 0}$ we get $Ap = g V < g$. On
   ${B_1 > 0}$, $Ap > g$ if and only if $V > 2 - 1/g$, which has conditional probability $1$
   if $g <= 1/2$ and $1/g - 1$ otherwise. Since $g$ has density $1/(pi sqrt(s(1-s)))$,
-  $ PP(Ap > g | B_1 > 0) = 1/2 + 1/pi integral_(1/2)^1 (1 - s)^(1/2) s^(-3/2) dif s
+  $ PP(Ap > g | B_1 > 0) = 1/2 + 1/pi integral_(1\/2)^1 (1 - s)^(1\/2) s^(-3\/2) dif s
     = 1/2 + 1/pi (2 - pi/2) = 2/pi, $
   where the integral is evaluated with $s = cos^2 phi$. Therefore $PP(Ap > g) = 1/pi$. The
   statement for $Am$ follows from $B |-> -B$, which leaves $g$ unchanged. Finally
@@ -769,9 +771,9 @@ For $n = 5$ Alice loses on the path with the steps $-+++-$, where $P_5^+ = 3 < T
 its image $-++-+$ has $P_5^+ = 2 < T_5^+ = 3$, so she loses there too.
 
 Since $Pp$ and $Tp$ have the same law, they have the same mean. So wherever Alice beats Bob,
-her average margin when she wins is smaller than her average margin when she loses: she wins
-often and by little, and loses rarely and by a lot. The computations suggest that this is
-true at every level. Counting paths of length $n$, we found
+her average margin when she wins is smaller than her average margin when she loses: she wins more
+often, but by less. The computations suggest that the wins outnumber the losses even when the
+smaller of the two scores is fixed. Counting paths of length $n$, we found
 $ \#{Tp = v < Pp} & >= \#{Pp = v < Tp}, \
   \#{Pm = v < Tp} & >= \#{Tp = v < Pm} $ <eq:refined>
 for every $v$ and every $n <= 120$, in exact integer arithmetic: among the games in which the
@@ -849,7 +851,7 @@ absolute value $|B_1|$ all have the law of $|B_1|$. The reflection principle giv
 $PP(M_1 > |B_1|) = 2/3$, and Lévy's identity $(M - B, M) =^d (|B|, L)$ gives
 $PP(L_1 > |B_1|) = PP(B_1 > 0) = 1/2$. At an independent exponential time the excursions of $B$
 away from $0$ form a Poisson process in the local time (Chapter XII of @revuzyor1999), and this gives
-$ PP(L_1 > M_1) = 1/2 integral_0^oo (1 + tanh l/2) e^(-l (1 + coth l) \/ 2) dif l = 0.5720 dots . $
+$ PP(L_1 > M_1) = 1/2 integral_0^oo (1 + tanh l/2) e^(-l (1 + coth l) \/ 2) dif l approx 0.5721 . $
 So $L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
 
 // ================================================================ appendices
@@ -874,18 +876,18 @@ and at least the same expression with the indices $0$ and $1$ exchanged.
 *The integral $I_1$.* Here we first substitute $w = v tanh x$, which removes a boundary layer
 near $x = 0$:
 $ I_1 = integral_0^oo integral_0^oo w^2 / ((tanh^2 x + w^2)(1 + w^2) cosh x) thin
-  R_1(x, sqrt(2 + w^2 / tanh^2 x)) dif w dif x . $
+  R_1(x, sqrt(2 + w^2 / (tanh^2 x))) dif w dif x . $
 The factor $w^2 / (tanh^2 x + w^2)$ is increasing in $w$ and decreasing in $x$, and
-$1/(1 + w^2)$ and $1/cosh x$ are decreasing. By @cor:transforms, $R_1(x, omega)$ is a Laplace
+$1/(1 + w^2)$ and $1\/cosh x$ are decreasing. By @cor:transforms, $R_1(x, omega)$ is a Laplace
 transform evaluated at $a = (omega^2 - 1)/2$, so it is decreasing in $omega$ and at most $1$.
 It is also decreasing in $x$: writing $X = omega x$ and $R_1 = cal(N) / cal(D)$ with
 $cal(N) = omega sinh X + cosh X - 1 + omega^2$ and $cal(D) = omega(omega cosh X + sinh X)$, one
 finds
 $ cal(N)' cal(D) - cal(N) cal(D)' = omega (omega^2 - 1)(1 - omega sinh X - cosh X) <= 0 . $
-Since $omega = sqrt(2 + w^2 / tanh^2 x)$ is increasing in $w$ and decreasing in $x$, on a cell
+Since $omega = sqrt(2 + w^2 / (tanh^2 x))$ is increasing in $w$ and decreasing in $x$, on a cell
 $[x_0, x_1] times [w_0, w_1]$ the integrand is at most
 $ w_1^2 / (tanh^2 x_0 + w_1^2) dot 1 / (1 + w_0^2) dot 1 / (cosh x_0) dot
-  R_1(x_0, sqrt(2 + w_0^2 / tanh^2 x_1)), $
+  R_1(x_0, sqrt(2 + w_0^2 / (tanh^2 x_1))), $
 and at least the expression obtained by exchanging the indices $0$ and $1$.
 
 *Tails.* The lower bounds simply discard the part of the domain outside the grid. For the
@@ -970,19 +972,19 @@ $ w = sqrt((2 ell^2 + t^2 (1 + ell^4)) / (1 + ell^4 + 2 ell^2 t^2)), quad
   function $(1 - e^(-lambda))/(1 - z) = (1 + ell^2)/(ell (1 + ell))$, which gives the terms outside the sums.
 
   _The kernel._ For $1 < |y| < 1/z$ let $K(y) = (y + 1)/(2 y (y - 1))
-  = 1/2 y^(-1) + sum_(k >= 1) y^(-k-1)$. Then $1/(2 pi upright(i)) integral.cont y^k K(y) dif y$ is $1$,
+  = y^(-1)\/2 + sum_(k >= 1) y^(-k-1)$. Then $1/(2 pi upright(i)) integral.cont y^k K(y) dif y$ is $1$,
   $1/2$ or $0$ according to whether $k > 0$, $k = 0$ or $k < 0$. In game A, Alice loses when $j > i$. So
   $Q_m^A = 1/(2 pi upright(i)) integral.cont K(y) F(y) G(1/y) dif y$, where $F$ and $G$ are the generating functions of
   the two pieces: each step carries the weight $z/2$, and in addition $F(y)$ has a weight $y$ for each $k$ counted by $j$ and
   $G(1/y)$ a weight $1/y$ for each $k$ counted by $i$. In game B the roles of $i$ and $j$ are exchanged.
 
   _The two pieces._ Both are solutions of a recursion
-  $H(s) = h(s) [delta + z/2 (H(s - 1) + H(s + 1))]$ in the starting height $s$, with $delta in {0, 1}$ and a
-  weight $h$ that is constant on each side of the axis. With $cosh rho = 1/(z y)$ and $tau = tanh rho/2$,
+  $H(s) = h(s) [delta + (z\/2) (H(s - 1) + H(s + 1))]$ in the starting height $s$, with $delta in {0, 1}$ and a
+  weight $h$ that is constant on each side of the axis. With $cosh rho = 1/(z y)$ and $tau = tanh(rho\/2)$,
   solving on both sides and matching at two neighbouring heights gives, for $m >= 1$,
   $ F(y) &= 1/y dot ((1 - tau) cosh lambda/2)/(cosh X_m + tau/ell sinh X_m), \
     G(x) &= (cosh omega)/(sinh omega/2) dot (Omega sinh omega m + cosh omega m + E)/(Omega cosh omega (m + 1/2) + sinh omega (m + 1/2)), $
-  where $cosh omega = 1/(z x)$, $Omega = ell^(-1) tanh omega/2$ and $E = (1 - x)/(x (1 - z))$. In game B
+  where $cosh omega = 1/(z x)$, $Omega = ell^(-1) tanh(omega\/2)$ and $E = (1 - x)/(x (1 - z))$. In game B
   the first passage has the transform
   $sinh(omega/2)(1 + 1/ell) \/ [Omega cosh omega (m + 1/2) + sinh omega (m + 1/2)]$. With $b = 1/(1 - z)$ and
   $b + b' = y/(1 - z y)$ the second piece has the transform
@@ -993,10 +995,10 @@ $ w = sqrt((2 ell^2 + t^2 (1 + ell^4)) / (1 + ell^4 + 2 ell^2 t^2)), quad
   $coth X > 0$ for real $X > 0$. The factor $G(1/y)$ is analytic for $|y| >= 1$, and so is the
   first-passage factor in game B. The integrand is $O(|y|^(-2))$ at infinity, so the circle can be moved out
   until it surrounds the cut. On the cut put $y = cosh lambda \/ cos v$, $0 < v < pi$, and
-  $t = tan v/2 = ell V$. On the two sides $tau = minus.plus upright(i) t$, and the jumps of the two factors with a cut are
+  $t = tan(v\/2) = ell V$. On the two sides $tau = minus.plus upright(i) t$, and the jumps of the two factors with a cut are
   $ (2 upright(i) V)/y dot (sinh lambda m)/(Delta(X_m)) quad "and" quad
     -2 upright(i) V dot 2 sinh lambda/2 dot (b cosh lambda/2 + b' cosh Y_m)/(Delta(Y_m)), quad quad b'/b = - (1 + V^2)/((1 - ell^2) V^2) . $
-  Finally $(y + 1)/(y - 1) = (1 + ell^2 t^2)/(ell^2 + t^2)$, $tanh^2 omega/2 = w^2$ and $e^(-omega) = p$ at $x = 1/y$, and
+  Finally $(y + 1)/(y - 1) = (1 + ell^2 t^2)/(ell^2 + t^2)$, $tanh^2 (omega\/2) = w^2$ and $e^(-omega) = p$ at $x = 1/y$, and
   $E$ takes the form in @eq:notation. Collecting factors gives the two formulas. At $t = 1$ the factors $1/(1 - t^2)$ are
   compensated by $p^m$, see @eq:regular below.
 ]
@@ -1045,17 +1047,17 @@ $|z|^2 = 1 - 4 "Re" ell^2 \/ |1 + ell^2|^2$. Let $Gamma$ consist of $z(gamma)$, 
   $Delta(X) = 0$ would require $ell coth X = plus.minus upright(i) t$, with argument $107.5 degree$ or $-72.5 degree$. Similarly $1 + V^2 = 0$
   would require $ell^2 = -t^2$, with argument $-145 degree$ or $215 degree$.
 
-  _The number $w$._ With $C = (ell^2 + ell^(-2))\/2$ we have $w^2 = (1 + C t^2)\/(C + t^2)$. Let $R = |ell|$, $arg C = -gamma$ and $sigma = arg t^2$, so
-  $0 <= sigma <= 35 degree$. If $theta <= 45 degree$, then $"Re" C >= 0 >= "Im" C$ and $0 <= gamma <= 90 degree$. If $theta >= 45 degree$, then $90 degree <= gamma <= 136 degree$. Indeed,
-  $ tan(gamma - 90 degree) = (1 + R^4)/(1 - R^4) tan(2 theta - 90 degree) $
-  gives $gamma <= 113 degree$, $121 degree$, $131 degree$ for $R <= 0.5$, $0.7$, $0.8$. For $R >= 0.8$ let $u = e^(-upright(i) pi\/4) ell$. Then $0 <= arg u <= 10 degree$ and
-  $-33.3 degree <= arg(1 - u) <= 0$, and in $C = -upright(i)/2 (1 - u) (1 + 1\/u) (u + 1\/u)$ the last two factors have arguments in $[-10 degree, 0]$ and $[-2.3 degree, 0]$.
+  _The number $w$._ With $C = (ell^2 + ell^(-2))\/2$ we have $w^2 = (1 + C t^2)\/(C + t^2)$. Let $R = |ell|$, $arg C = -chi$ and $sigma = arg t^2$, so
+  $0 <= sigma <= 35 degree$. If $theta <= 45 degree$, then $"Re" C >= 0 >= "Im" C$ and $0 <= chi <= 90 degree$. If $theta >= 45 degree$, then $90 degree <= chi <= 136 degree$. Indeed,
+  $ tan(chi - 90 degree) = (1 + R^4)/(1 - R^4) tan(2 theta - 90 degree) $
+  gives $chi <= 113 degree$, $121 degree$, $131 degree$ for $R <= 0.5$, $0.7$, $0.8$. For $R >= 0.8$ let $u = e^(-upright(i) pi\/4) ell$. Then $0 <= arg u <= 10 degree$ and
+  $-33.3 degree <= arg(1 - u) <= 0$, and in $C = -(upright(i)\/2) (1 - u) (1 + 1\/u) (u + 1\/u)$ the last two factors have arguments in $[-10 degree, 0]$ and $[-2.3 degree, 0]$.
 
-  The argument of $C + t^2$ lies between $-gamma$ and $sigma$, and that of $1 + C t^2$ between $0$ and $sigma - gamma$. So $|arg w^2| <= max(gamma, sigma)$. This gives
-  $"Re" w > 0$ and $|p| < 1$, with $|arg w| <= 45 degree$ for $theta <= 45 degree$ and $|arg w| <= gamma\/2 <= 68 degree$ for $theta >= 45 degree$.
+  The argument of $C + t^2$ lies between $-chi$ and $sigma$, and that of $1 + C t^2$ between $0$ and $sigma - chi$. So $|arg w^2| <= max(chi, sigma)$. This gives
+  $"Re" w > 0$ and $|p| < 1$, with $|arg w| <= 45 degree$ for $theta <= 45 degree$ and $|arg w| <= chi\/2 <= 68 degree$ for $theta >= 45 degree$.
 
   _The factor $D_m$._ We have $D_m = (1 + kappa) + p^(2m+1) (1 - kappa)$. If $"Re" kappa >= 0$, then $|1 - kappa| <= |1 + kappa|$ and $D_m != 0$. This is the case for
-  $theta <= 45 degree$. Now let $theta >= 45 degree$ and $"Re" kappa < 0$. Then $arg w = -v$ with $35 degree <= v <= gamma\/2$. Let $W = |w|$ and
+  $theta <= 45 degree$. Now let $theta >= 45 degree$ and $"Re" kappa < 0$. Then $arg w = -v$ with $35 degree <= v <= chi\/2$. Let $W = |w|$ and
   $ x = (2 "Re" w)/(1 + W^2), quad y = -(2 "Re"(w overline(ell)))/(R^2 + W^2), quad "so" quad |p|^2 = (1 - x)/(1 + x), quad abs((w - ell)/(w + ell))^2 = (1 + y)/(1 - y) $
   and $0 < y < 1$. Since $w D_m = (w + ell) + (w - ell) p^(2m+1)$ and $2m + 1 >= 3$, it is enough to show $|p|^3 |w - ell| < |w + ell|$. This is the same as
   $y < x (3 + x^2)\/(1 + 3 x^2)$. As $x <= cos v$ and $theta <= 55 degree$,
@@ -1066,7 +1068,7 @@ $|z|^2 = 1 - 4 "Re" ell^2 \/ |1 + ell^2|^2$. Let $Gamma$ consist of $z(gamma)$, 
 
   The case $R <= 0.5$, $W < 0.5$ does not occur. There $|C| >= 1.875$. The arguments of $1$ and $C t^2$ differ by less than $90 degree$, so $|1 + C t^2| >= max(1, |C t^2|)$, and
   $W^2 < 1\/4$ gives $|C| + |t|^2 > 4 |C| |t|^2$. Hence $|t|^2 <= 0.29$ and $|t^2\/C| <= 0.16$. In
-  $w^2 = C^(-1) (1 + C t^2)\/(1 + t^2\/C)$ the first factor has argument $gamma$, the second at least $sigma - gamma$, and the division changes the argument by at most $10 degree$. So $arg w > 0$, a contradiction.
+  $w^2 = C^(-1) (1 + C t^2)\/(1 + t^2\/C)$ the first factor has argument $chi$, the second at least $sigma - chi$, and the division changes the argument by at most $10 degree$. So $arg w > 0$, a contradiction.
 
   For $theta = 0$ everything is real except $t$, and the arguments above apply.
 ]
@@ -1289,8 +1291,9 @@ _The range $rho <= 10^(-12)$._ Near $z = 1$ the terms with $x <= 30$ are covered
   the other factors were bounded in the proof of the second claim. Integration over $u$ gives the first claim.
 ]
 
-For $rho <= 10^(-12)$ the first claim contributes at most $4/pi integral_0^(10^(-12)) sum_(m > 15\/rho - 1\/2) 10^4 rho^(1\/2) e^(-rho nu\/2) dif rho <= 3 dot 10^(-5)$ to @eq:J, and the second at most
-$4/pi dot 10^(-12) dot 2.1 dot 10^6 <= 3 dot 10^(-6)$. The difference between $f(mu)$ and the average of $f$ in @eq:split is at most $1/(24 (nu - 1\/2)^2) sup |mu^2 f''|$ with
+For $rho <= 10^(-12)$ the first claim contributes to @eq:J at most
+$ 4/pi integral_0^(10^(-12)) sum_(m > 15\/rho - 1\/2) 10^4 rho^(1\/2) e^(-rho nu\/2) dif rho <= 3 dot 10^(-5), $
+and the second at most $(4\/pi) dot 10^(-12) dot 2.1 dot 10^6 <= 3 dot 10^(-6)$. The difference between $f(mu)$ and the average of $f$ in @eq:split is at most $1/(24 (nu - 1\/2)^2) sup |mu^2 f''|$ with
 $sup |mu^2 f''| <= 1$ for $|mu| >= 29$; summed over these $m$ this is below $rho$, and its contribution is far below $10^(-10)$. We allow $10^(-4)$ for all three.
 
 == The total, and what the proof rests on <sec:trust>
