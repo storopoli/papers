@@ -1,0 +1,30 @@
+import RandomBalls
+open RandomBalls
+-- the criteria and the four-point lemmas
+#print axioms apart_iff
+#print axioms nested_iff
+#print axioms crossing_iff_spheres
+#print axioms gap_lt_of_apart
+#print axioms lt_gap_of_nested
+#print axioms length_lt_of_apart
+#print axioms at_most_one_apart
+#print axioms at_most_one_nested
+#print axioms exists_crossing
+-- the theorem, for exchangeable points
+#print axioms prob_apart_le
+#print axioms prob_nested_le
+#print axioms prob_crossing_ge
+#print axioms prob_spheres_ge
+#print axioms prob_line
+#print axioms law_apart_lt
+-- the theorem, for independent points
+#print axioms exchangeable_of_iid
+#print axioms ae_injective_of_iid
+#print axioms iid_apart_le
+#print axioms iid_nested_le
+#print axioms iid_line
+-- many balls, boxes, six points
+#print axioms expected_numApart_le
+#print axioms expected_numApart_line
+#print axioms prob_boxes_meet
+#print axioms six_points

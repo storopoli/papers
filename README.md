@@ -9,6 +9,7 @@ results.
 |---|---|---|
 | 2026-12-18 | Sharp tail bounds for adapted sums in terms of their compensators | [`2026-12-20-adaptive-rare-event-probability-bounds-9b7386d7`](2026-12-20-adaptive-rare-event-probability-bounds-9b7386d7) |
 | 2026-12-20 | The arcsine laws play rock–paper–scissors | [`2026-12-20-arcsine-rock-paper-scissors-49783446`](2026-12-20-arcsine-rock-paper-scissors-49783446) |
+| 2026-12-22 | Two random balls meet at least two thirds of the time | [`2026-12-22-random-balls-56e68462`](2026-12-22-random-balls-56e68462) |
 
 ## Building
 
