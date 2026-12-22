@@ -21,6 +21,7 @@
 })
 #set enum(indent: 0.6em)
 #set list(indent: 0.6em)
+#show enum: set block(above: 0.9em, below: 0.9em)
 #show link: set text(fill: rgb("#1d4f91"))
 #show figure.caption: set text(size: 9.5pt)
 #set figure.caption(separator: [. ])
@@ -85,7 +86,7 @@
   #text(size: 12pt)[Jose Storopoli]\
   #link("mailto:jose@storopoli.com")[`jose@storopoli.com`]
   #v(0.3em)
-  December 2026
+  January 2027
 ]
 #v(1.2em)
 
@@ -103,7 +104,7 @@
   qualities". If nobody is admitted at a rate above $beta$, the bound improves to
   $1 - alpha\/beta$. For a rule with no monotonicity at all, the partial correlation of the two
   traits given admission is at most $sqrt(max(alpha, 1 - alpha))$, and this is sharp too. All
-  the theorems are checked in Lean 4.
+  the theorems are checked in Lean 4, and the complete program is printed in the appendix.
 
   #v(0.4em)
   *Keywords:* selection bias, Berkson's paradox, collider bias, maximal correlation, association
@@ -239,27 +240,29 @@ give $-0.1$ just as well.
 #proof[
   One direction is @eq:or, because correlations do not change under affine maps, up to the sign.
   For the other, take $beta = 1$ and suppose that every inequality of the last section is an
-  equality. We leave out "almost every" where no confusion can arise.
+  equality. Let $H = {y : b(y) = 1}$, which is an upper set because $b$ is nondecreasing. We leave out
+  "almost every" where no confusion can arise. The equalities say three things.
 
-  Equality in @eq:within means that $f$ is constant among the admitted with $Y = y$ whenever
-  $b(y) < 1$. Equality in @eq:assoc is needed whenever $f(x) != f(x')$. Two nondecreasing functions
-  of $Y$ are uncorrelated only if one of them is constant: otherwise each of them has a cut that
-  separates low from high values of $Y$, and with positive probability $Y$ lies above both cuts
-  and $Y'$ below both, so that the product before @eq:assoc is not zero. So let $Z$ be the set of
-  all $x$ for which $w(x, dot)$ is constant. Outside $Z$, $f$ takes a single value $c_2$.
+  + By @eq:within, if $y in.not H$ then $f$ takes a single value on the people $x$ with $w(x, y) > 0$.
+  + By @eq:assoc, if $f(x) != f(x')$ then $upright(E)[w(x, Y) w(x', Y)] = a(x) a(x')$.
+  + By @eq:cs, $g(Y)$ is an affine function of $Es [f(X) | Y]$.
 
-  Since $alpha < 1$, there are $y$ with $b(y) < 1$. For such $y$, everybody in $Z$ who has any chance
-  at all is admitted with positive probability, so $f$ takes a single value $c_1$ on this group, the
-  same one for all these $y$. As $f(X)$ is not constant among the admitted, $c_1 != c_2$ and both
-  groups have positive probability. Because $f$ is constant among the admitted with $Y = y$, and
-  members of $Z$ are among them, nobody outside $Z$ is admitted at a $y$ with $b(y) < 1$.
+  Take $x$ and $x'$ with $f(x) != f(x')$. By the first point, $w(x, y) w(x', y) = 0$ for $y in.not H$. The
+  sets where $w(x, dot)$ and $w(x', dot)$ are positive are upper sets of the line, so one of them
+  contains the other. Therefore one of the two functions, say $w(x, dot)$, vanishes off $H$. On $H$
+  both are $1$. So $w(x, dot) = ind_H$ and $w(x, dot) w(x', dot) = w(x, dot)$, and the second point becomes
+  $a(x) = a(x) a(x')$ with $a(x) = P(Y in H)$. In words: of two people with different $f$, one is
+  admitted exactly on $H$, and the other always, unless $P(Y in H) = 0$.
 
-  Let $H = {y : b(y) = 1}$. It is an upper set, since $b$ is nondecreasing, and everybody with
-  $Y in H$ is admitted. If $H$ had probability zero, then $w(x, dot)$ would vanish for all $x$ outside
-  $Z$ and would be constant, a contradiction. So $H$ has positive probability, and for $x in Z$ the
-  constant $w(x, dot)$ is $1$. We have shown that $w(x, y) = ind{x in Z "or" y in H}$, and that $f$ is
-  $c_1$ on $Z$ and $c_2$ elsewhere. Finally, equality in @eq:cs makes $g(Y)$ an affine function of
-  $Es [f(X) | Y]$, and this takes one value on $H$ and another one off $H$.
+  If $P(Y in H)$ were zero, then of any two people with different $f$ one would have no chance
+  of admission, and $f(X)$ would be constant among the admitted. So $P(Y in H) > 0$. It is also less
+  than $1$, since $alpha < 1$. Let $G = {x : a(x) = 1}$. Two members of $G$ have the same $f$, because
+  otherwise one of them would be admitted only on $H$. Two people outside $G$ have the same $f$ too,
+  because otherwise one of them would be in $G$. So $f$ equals some $c_1$ on $G$ and some $c_2$ off $G$. Both
+  groups have positive probability and $c_1 != c_2$, because $f(X)$ is not constant among the
+  admitted. Comparing somebody outside $G$ with a member of $G$, we see that everybody outside $G$ is
+  admitted exactly on $H$, which means that $w(x, y) = ind{x in G "or" y in H}$. Finally, $Es [f(X) | Y]$ is $upright(E) f(X)$ on $H$ and $c_1$ off $H$, and by
+  the third point $g$ has one value on $H$ and one off $H$.
 ]
 
 The bound $1 - alpha\/beta$ is attained as well. Take an or-rule and keep each person that it
@@ -294,36 +297,53 @@ collider bias: adjusting for a common effect of $X$ and $Y$ creates a correlatio
   rule and a pair $f, g$ with equality.
 ] <thm:partial>
 
+The proof does not use @thm:main. It rests on the following inequality for the two admission
+rates.
+
+#lemma[
+  If $alpha >= 1\/2$, then $upright(E) [a(X)^2] dot upright(E) [b(Y)^2] <= alpha^3$.
+] <lem:cube>
+
 #proof[
-  Subtract constants so that $f(X)$ and $g(Y)$ have mean zero in the population, and let
-  $p = upright(E) [f(X) w(X, Y)]$ and $q = upright(E) [g(Y) w(X, Y)]$. The group means of $f(X)$ are $p\/alpha$ and
-  $-p\/(1 - alpha)$, and similarly for $g(Y)$. Since the covariance in the population is zero, a short
-  computation gives
+  Let $a$, $a'$, $a''$ be three independent copies of $a(X)$ and let $m = min(a, a')$. Since $w <= 1$, we
+  have $w(x, y) w(x', y) <= w(x, y)$, and the same with $x'$. Averaging over $y$ gives
+  $upright(E) [w(x, Y) w(x', Y)] <= min(a(x), a(x'))$, and therefore $upright(E) [b(Y)^2] <= upright(E) thin m$. It
+  remains to show that $upright(E) [a^2] thin upright(E) thin m <= alpha^3$. Put
+  $ T = a a' a'' - m thin a''^2 - (a'' - 1/2) (a a' - m^2), $
+  so that
+  $ upright(E) thin T = alpha^3 - upright(E) [a^2] thin upright(E) thin m - (alpha - 1/2) (alpha^2 - upright(E) [m^2]). $
+  The last product is not negative, because $alpha >= 1\/2$ and $m^2 <= a a'$. So it is enough that
+  $upright(E) thin T >= 0$. Rotate the three copies and add up the three versions of $T$. If the values of the
+  copies are $x <= y <= z$ in some order, the sum is
+  $ 1/2 (y - x) (z - y) + x (z - x) (1 - z) >= 0. $
+]
+
+#proof(of: [@thm:partial])[
+  Put $s = alpha (1 - alpha)$, $p = op("Cov")(f(X), a(X))$ and $q = op("Cov")(g(Y), b(Y))$. If
+  $mu$ is the mean of $f(X)$ in the population, then the means in the two groups are $mu + p\/alpha$
+  and $mu - p\/(1 - alpha)$, and similarly for $g(Y)$. Since $f(X)$ and $g(Y)$ are uncorrelated in
+  the population, a short computation gives
   $
-    W(f, g) = - (p q) / (alpha (1 - alpha)), quad
-    W(g, g) = op("Var") g(Y) - q^2 / (alpha (1 - alpha)).
+    W(f, g) = - (p q) / s, quad
+    W(f, f) = op("Var") f(X) - p^2 / s, quad
+    W(g, g) = op("Var") g(Y) - q^2 / s.
   $ <eq:pq>
-  We may assume $q >= 0$, otherwise replace $g$ by $-g$.
-
-  Now we make the rule monotone. Write $g(Y) = Q(U)$ in law, where $U$ is uniform on $(0, 1)$ and
-  independent of $X$, and $Q$ is the quantile function of $g(Y)$. Let the new rule admit $(x, u)$ if
-  $u > 1 - a(x)$. For every $x$ it admits the same share $a(x)$ as before, but now it takes those with
-  the largest value of $Q(u)$. So $alpha$, $p$ and $W(f, f)$ stay the same, while $q$ can only
-  increase. By @eq:pq this makes $|W(f, g)|$ larger and $W(g, g)$ smaller. It is therefore enough to
-  prove the inequality for the new rule.
-
-  The new rule is nondecreasing in $u$ and admits a share $alpha$. Its opposite, which admits the
-  rejected, is nonincreasing in $u$ and admits a share $1 - alpha$. @thm:main applies to both, and with
-  $M = max(alpha, 1 - alpha)$ it gives
+  If the admitted and the rejected change places, then $alpha$, $a$ and $b$ become $1 - alpha$, $1 - a$ and
+  $1 - b$, while $W$ stays the same. So we may assume $alpha >= 1\/2$. Let $A = op("Var") a(X)$ and
+  $B = op("Var") b(Y)$. The lemma says that $(A + alpha^2) (B + alpha^2) <= alpha^3$. Multiplying by
+  $1 - alpha$ and rearranging, we get
+  $ A B <= alpha (s - A) (s - B), $
+  where $s - A = alpha - upright(E) [a(X)^2] >= 0$ and also $s - B >= 0$. By the Cauchy--Schwarz inequality
+  $p^2 <= A op("Var") f(X)$ and $q^2 <= B op("Var") g(Y)$. Together with @eq:pq this gives
   $
-    |W(f, g)| <= sqrt(M) thin (alpha sqrt(Vs f dot Vs g) + (1 - alpha) sqrt(Vo f dot Vo g))
-      <= sqrt(M thin W(f, f) thin W(g, g)),
+    s^2 W(f, g)^2 = p^2 q^2 &<= A B op("Var") f(X) op("Var") g(Y) \
+      &<= alpha thin (s - A) op("Var") f(X) dot (s - B) op("Var") g(Y)
+      <= alpha thin s^2 thin W(f, f) thin W(g, g).
   $
-  where the last step is the Cauchy--Schwarz inequality.
 
   For equality with $alpha <= 1\/2$ take an or-rule and the two indicators. Among the rejected both are
   zero, so $rho = Rs (ind_G (X), ind_H (Y)) = -sqrt(1 - alpha)$. For $alpha >= 1\/2$ exchange the names of the
-  admitted and the rejected, which does not change $W$.
+  admitted and the rejected.
 ]
 
 At best, when half of the people are admitted, the bound is $sqrt(1\/2) approx 0.71$. If almost
@@ -365,7 +385,7 @@ $-0.47$, against bounds of $0.10$, $0.32$ and $0.71$.
   caption: [Absolute correlation among the admitted. Blue: the bound of @thm:main with
     $beta = 1$, attained by or-rules. Orange: independent standard normal traits, admitted
     when their sum exceeds a threshold.],
-  placement: auto,
+  placement: bottom,
 ) <fig:curves>
 
 Many samples contain only a small part of the population, and then
@@ -427,18 +447,57 @@ analyst has to specify. We did not find a bound by the selection rate alone in t
 // ================================================================ 7
 = Formal proofs and checks
 
-All three theorems are proved in Lean 4 with Mathlib. That includes the version with $beta$, the
-explained variances as variances of conditional expectations, the "if and only if" in
-@thm:equality, the equality in @thm:partial for every or-rule, and Harris's inequality for any
-finite number of independent real traits. The proofs use only the three standard axioms of Lean.
-Some smaller things are not formalized: that the bound with $beta$ is attained, the example
-with $X = Y$, the numbers for UK Biobank, and the argument in @sec:related that part of @thm:main
-follows from the theorem of Fei and Ferreira Pinto. The formula for normal traits behind
-@fig:curves is not formalized either; we compared it with a simulation.
+All three theorems are proved in Lean 4 with Mathlib. The complete program is printed in
+@app:lean. It covers the version with $beta$, the explained variances as variances of
+conditional expectations, the "if and only if" in @thm:equality, and the equality in
+@thm:partial for or-rules. It uses only the three standard axioms of Lean.
+
+The Lean statements differ from ours in two places. @thm:main is proved under the hypothesis
+@eq:assoc, and a separate lemma derives this hypothesis for monotone rules when $Y$ is real or takes values in
+any other linear order. @thm:partial is stated in terms of $p$ and $q$, as the inequality
+$ (p q)^2 <= max(alpha, 1 - alpha) thin (s op("Var") f(X) - p^2) (s op("Var") g(Y) - q^2), $
+which is the same by @eq:pq. The identities @eq:pq themselves are not formalized. Neither are
+Harris's inequality for several traits, the claim that the bound with $beta$ is attained, the
+example with $X = Y$, the numbers for UK Biobank, and the argument in @sec:related that part of
+@thm:main follows from the theorem of Fei and Ferreira Pinto. The formula for normal traits
+behind @fig:curves is not formalized either; we compared it with a simulation.
 
 We also tested the inequalities on random small populations in exact rational arithmetic. There
 was no violation of @thm:main in more than $100000$ cases or of @thm:partial in more than
-$32000$, and each of the $2347$ cases with equality in the first test came from an or-rule. The Lean
-project, the scripts and their output accompany the paper.
+$32000$, and each of the $2347$ cases with equality in the first test came from an or-rule.
+@lem:cube and the identities @eq:pq held for all of $40000$ random rules. The Lean project, the
+scripts and their output accompany the paper.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
+
+// ================================================================ A
+#set page(margin: (x: 1.3in, y: 1in))
+#counter(heading).update(0)
+#set heading(numbering: "A", supplement: [Appendix])
+= The Lean program <app:lean>
+
+// The listing is read from the Lean project, so what is printed here is what Lean checks.
+#let parts = read("SelectionBias/SelectionBias.lean").split(regex("/-! ### [^\n]* -/\n"))
+#let listing(k) = block(above: 0.8em, below: 1.1em, {
+  set par(leading: 0.42em, justify: false, first-line-indent: 0em)
+  raw(parts.at(k).trim(), lang: "lean", block: true)
+})
+#show raw.where(block: true): set text(size: 6.5pt)
+
+This is the whole program, for Lean 4.37.1 and Mathlib v4.37.1. It is the file
+`SelectionBias.lean` of the accompanying project. First come the setting and the notation: `row` is $a(x)$, `col` is $b(y)$, and `P` is the
+law of the admitted. `f₁` and `g₂` stand for $f(X)$ and $g(Y)$.
+#listing(0)
+#listing(1)
+The next part collects small facts about integrals, variances and admission rates.
+#listing(2)
+For @thm:main, the lemma `pair` is the computation with two independent copies, `R` and `Q` are what is
+lost in @eq:within and @eq:assoc, and `slack` adds up the losses exactly. `Rule.assoc` is
+Chebyshev's inequality.
+#listing(3)
+For @thm:equality, a squared correlation of $1 - alpha$ means that nothing is lost, so `R` and `Q`
+vanish. The rest follows the proof in the text.
+#listing(4)
+For @thm:partial, `cube` is @lem:cube, and `poly` is the inequality for three numbers at the end
+of its proof.
+#listing(5)
