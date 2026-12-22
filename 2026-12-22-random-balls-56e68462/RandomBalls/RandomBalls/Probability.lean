@@ -3,227 +3,207 @@ import RandomBalls.Geometry
 /-!
 # Random balls
 
-Let `X : ι → Ω → E` be exchangeable random points in a separable real normed space.
-The balls on `X i X j` and `X k X l` are disjoint with probability at most `1/3` and nested with
-probability at most `1/3`. On the line, for points that are almost surely distinct, both
-probabilities, and that of a crossing, are exactly `1/3`.
+For exchangeable random points the two balls are disjoint with probability at most `1/3` and
+nested with probability at most `1/3`. On the line, if the points are almost surely distinct, they
+are disjoint, nested and crossing with probability exactly `1/3` each.
 -/
 
 open MeasureTheory ProbabilityTheory Set
-open scoped ENNReal
 
 namespace RandomBalls
 
-/-- A law on `ι → E` is exchangeable if permuting the coordinates does not change it. -/
-def ExchangeableLaw {ι E : Type*} [MeasurableSpace E] (μ : Measure (ι → E)) : Prop :=
-  ∀ σ : Equiv.Perm ι, μ.map (fun x => x ∘ σ) = μ
+variable {ι Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω} [MeasurableSpace E]
 
-/-- The random points `X i` are exchangeable under `P`. -/
-def Exchangeable {ι Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] (X : ι → Ω → E)
-    (P : Measure Ω) : Prop :=
-  ∀ σ : Equiv.Perm ι, P.map (fun ω i => X (σ i) ω) = P.map (fun ω i => X i ω)
+/-- Permuting the random points `X i` does not change their joint law. -/
+def Exchangeable (X : ι → Ω → E) (P : Measure Ω) : Prop :=
+  ∀ σ : Equiv.Perm ι, IdentDistrib (fun ω i => X (σ i) ω) (fun ω i => X i ω) P P
 
-section General
+/-- Independent points with a common law are exchangeable. -/
+lemma exchangeable_of_iid [Countable ι] {X : ι → Ω → E} (hind : iIndepFun X P)
+    (hid : ∀ i j, IdentDistrib (X i) (X j) P P) : Exchangeable X P :=
+  fun σ => .pi (fun i => hid (σ i) i) (hind.precomp σ.injective) hind
 
-variable {ι E : Type*} [MeasurableSpace E]
+/-- A subfamily of an exchangeable family is exchangeable. -/
+lemma Exchangeable.comp {κ : Type*} {X : ι → Ω → E} (h : Exchangeable X P) (e : κ ↪ ι) :
+    Exchangeable (fun k => X (e k)) P := by
+  classical
+  intro σ
+  simpa [Function.comp_def, Equiv.Perm.viaEmbedding_apply] using
+    (h (σ.viaEmbedding e)).comp (u := fun x k => x (e k)) (by fun_prop)
 
-lemma measurable_comp_perm (σ : Equiv.Perm ι) : Measurable (fun x : ι → E => x ∘ σ) :=
-  Measurable.of_eval fun i => measurable_pi_apply (σ i)
+/-- Independent points whose laws have no point masses are almost surely distinct. -/
+lemma ae_injective_of_iid [Countable ι] [IsProbabilityMeasure P] {X : ι → Ω → ℝ}
+    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hat : ∀ i, NullSingletonClass (P.map (X i))) :
+    ∀ᵐ ω ∂P, Function.Injective fun i => X i ω := by
+  have h (i j) (hij : i ≠ j) : ∀ᵐ ω ∂P, X i ω ≠ X j ω := by
+    refine ae_of_ae_map (p := fun q : ℝ × ℝ => q.1 ≠ q.2) ((hX i).prodMk (hX j)).aemeasurable ?_
+    rw [(indepFun_iff_map_prod_eq_prod_map_map (hX i).aemeasurable (hX j).aemeasurable).1
+      (hind.indepFun hij)]
+    exact (Measure.ae_prod_iff_ae_ae (p := fun q : ℝ × ℝ => q.1 ≠ q.2)
+      (measurableSet_eq_fun measurable_fst measurable_snd).compl).2
+      (.of_forall fun a => (Measure.ae_ne _ a).mono fun _ => Ne.symm)
+  simp only [← ae_all_iff] at h
+  exact h.mono fun ω hω i j => not_imp_not.1 (hω i j)
 
-/-- The three pairings of four points, as permutations: `01|23`, `02|13`, `03|21`. -/
-def pairing : Fin 3 → Equiv.Perm (Fin 4) := ![1, Equiv.swap 1 2, Equiv.swap 1 3]
+/-- **The counting argument.** If at most one of the three pairings can have the property `A`, then
+`A` has probability at most `1/3`, with equality iff almost surely one of the pairings has it. -/
+lemma third [IsProbabilityMeasure P] {X : Fin 4 → Ω → E} (hX : ∀ i, Measurable (X i))
+    (h : Exchangeable X P) {A : (Fin 4 → E) → Prop} (hA : MeasurableSet {x | A x})
+    (hd : ∀ y, {i | A (y ∘ pairing i)}.Subsingleton) :
+    P.real {ω | A (X · ω)} ≤ 1 / 3 ∧
+      (P.real {ω | A (X · ω)} = 1 / 3 ↔ ∀ᵐ ω ∂P, ∃ i, A ((X · ω) ∘ pairing i)) := by
+  have hm (i) : MeasurableSet {ω | A ((X · ω) ∘ pairing i)} :=
+    (show Measurable fun ω => (X · ω) ∘ pairing i by unfold Function.comp; fun_prop) hA
+  have key : P.real {ω | ∃ i, A ((X · ω) ∘ pairing i)} = 3 * P.real {ω | A (X · ω)} := by
+    have he (i) : P.real {ω | A ((X · ω) ∘ pairing i)} = P.real {ω | A (X · ω)} :=
+      congrArg ENNReal.toReal ((h (pairing i)).measure_mem_eq hA)
+    rw [ofPred_exists, measureReal_iUnion_fintype
+      (fun i j hij => disjoint_left.2 fun ω hi hj => hij (hd (X · ω) hi hj)) hm]
+    simp [he]
+  have hone : P.real {ω | ∃ i, A ((X · ω) ∘ pairing i)} = 1 ↔
+      ∀ᵐ ω ∂P, ∃ i, A ((X · ω) ∘ pairing i) := by
+    rw [Measure.real, ENNReal.toReal_eq_one_iff, ← mem_ae_iff_prob_eq_one]
+    · rfl
+    · rw [ofPred_exists]; exact .iUnion hm
+  rw [← hone, key]
+  have := key ▸ measureReal_le_one (μ := P) (s := {ω | ∃ i, A ((X · ω) ∘ pairing i)})
+  exact ⟨by linarith, by constructor <;> intro <;> linarith⟩
 
-variable {μ : Measure (Fin 4 → E)}
+section Main
 
-lemma ExchangeableLaw.measure_pairing (hμ : ExchangeableLaw μ) {A : Set (Fin 4 → E)}
-    (hA : MeasurableSet A) (i : Fin 3) :
-    μ ((fun x => x ∘ pairing i) ⁻¹' A) = μ A := by
-  conv_rhs => rw [← hμ (pairing i)]
-  rw [Measure.map_apply (measurable_comp_perm _) hA]
+variable [IsProbabilityMeasure P] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [MeasurableSpace F] [BorelSpace F] [SecondCountableTopology F] {X : Fin 4 → Ω → F}
 
-/-- An event that at most one pairing can satisfy has probability at most `1/3`. -/
-lemma measure_le_third [IsProbabilityMeasure μ] (hμ : ExchangeableLaw μ) {A : Set (Fin 4 → E)}
-    (hA : MeasurableSet A)
-    (hd : ∀ x i j, i ≠ j → x ∘ pairing i ∈ A → x ∘ pairing j ∉ A) : μ A ≤ 1 / 3 := by
-  have hsum : ∑ i, μ ((fun x => x ∘ pairing i) ⁻¹' A) ≤ 1 := by
-    rw [← measure_biUnion_finset, ← measure_univ (μ := μ)]
-    · exact measure_mono (subset_univ _)
-    · intro i _ j _ hij
-      exact Set.disjoint_left.2 fun x hx => hd x i j hij hx
-    · exact fun i _ => measurable_comp_perm _ hA
-  simp only [hμ.measure_pairing hA, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul] at hsum
-  rw [ENNReal.le_div_iff_mul_le (by simp) (by simp), mul_comm]
-  exact_mod_cast hsum
-
-/-- An event that almost surely exactly one pairing satisfies has probability `1/3`. -/
-lemma measure_eq_third [IsProbabilityMeasure μ] (hμ : ExchangeableLaw μ) {A : Set (Fin 4 → E)}
-    (hA : MeasurableSet A)
-    (hd : ∀ x i j, i ≠ j → x ∘ pairing i ∈ A → x ∘ pairing j ∉ A)
-    (hc : ∀ᵐ x ∂μ, ∃ i, x ∘ pairing i ∈ A) : μ A = 1 / 3 := by
-  have hsum : ∑ i, μ ((fun x => x ∘ pairing i) ⁻¹' A) = 1 := by
-    rw [← measure_biUnion_finset]
-    · rw [prob_compl_eq_zero_iff (Finset.measurableSet_biUnion _
-        fun i _ => measurable_comp_perm _ hA) |>.1]
-      rw [← mem_ae_iff]
-      filter_upwards [hc] with x hx
-      simpa using hx
-    · intro i _ j _ hij
-      exact Set.disjoint_left.2 fun x hx => hd x i j hij hx
-    · exact fun i _ => measurable_comp_perm _ hA
-  simp only [hμ.measure_pairing hA, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul] at hsum
-  rw [ENNReal.eq_div_iff (by simp) (by simp)]
-  exact_mod_cast hsum
-
-end General
-
-section Balls
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The balls on `x₀x₁` and `x₂x₃` are disjoint. -/
-def apartSet (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Set (Fin 4 → E) :=
-  {x | Apart (x 0) (x 1) (x 2) (x 3)}
-
-/-- One of the balls on `x₀x₁` and `x₂x₃` lies inside the other. -/
-def nestedSet (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Set (Fin 4 → E) :=
-  {x | Nested (x 0) (x 1) (x 2) (x 3)}
-
-/-- The balls on `x₀x₁` and `x₂x₃` cross. -/
-def crossingSet (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Set (Fin 4 → E) :=
-  {x | Crossing (x 0) (x 1) (x 2) (x 3)}
-
-lemma apart_swap (a b c d : E) : Apart a d c b ↔ Apart a d b c := by
-  rw [apart_iff, apart_iff, gap_perm, norm_sub_rev c b]
-
-lemma nested_swap [Nontrivial E] (a b c d : E) : Nested a d c b ↔ Nested a d b c := by
-  rw [nested_iff, nested_iff, gap_perm, norm_sub_rev c b]
-
-lemma apart_pairing (x : Fin 4 → E) (i j : Fin 3) (hij : i ≠ j)
-    (hi : x ∘ pairing i ∈ apartSet E) : x ∘ pairing j ∉ apartSet E := by
-  obtain ⟨p, q, r⟩ := at_most_one_apart (x 0) (x 1) (x 2) (x 3)
-  have e := apart_swap (x 0) (x 1) (x 2) (x 3)
-  fin_cases i <;> fin_cases j <;>
-    simp_all [pairing, apartSet, Equiv.swap_apply_def]
-
-lemma nested_pairing [Nontrivial E] (x : Fin 4 → E) (i j : Fin 3) (hij : i ≠ j)
-    (hi : x ∘ pairing i ∈ nestedSet E) : x ∘ pairing j ∉ nestedSet E := by
-  obtain ⟨p, q, r⟩ := at_most_one_nested (x 0) (x 1) (x 2) (x 3)
-  have e := nested_swap (x 0) (x 1) (x 2) (x 3)
-  fin_cases i <;> fin_cases j <;>
-    simp_all [pairing, nestedSet, Equiv.swap_apply_def]
-
-variable [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-
-lemma measurableSet_apartSet : MeasurableSet (apartSet E) := by
-  simp only [apartSet, apart_iff, gap]
+lemma measurableSet_apart : MeasurableSet {x : Fin 4 → F | Apart x} := by
+  simp only [apart_iff, gap]
   exact measurableSet_lt (by fun_prop) (by fun_prop)
 
-lemma measurableSet_nestedSet [Nontrivial E] : MeasurableSet (nestedSet E) := by
-  simp only [nestedSet, nested_iff, gap]
+lemma measurableSet_nested [Nontrivial F] : MeasurableSet {x : Fin 4 → F | Nested x} := by
+  simp only [nested_iff, gap]
   exact measurableSet_lt (by fun_prop) (by fun_prop)
 
-omit [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] in
-lemma crossingSet_eq : crossingSet E = (apartSet E)ᶜ ∩ (nestedSet E)ᶜ := rfl
+/-- **Theorem, part (a).** The balls are disjoint with probability at most `1/3`. -/
+theorem prob_apart_le (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P) :
+    P.real {ω | Apart (X · ω)} ≤ 1 / 3 :=
+  (third hX h measurableSet_apart at_most_one_apart).1
 
-lemma measurableSet_crossingSet [Nontrivial E] : MeasurableSet (crossingSet E) :=
-  measurableSet_apartSet.compl.inter measurableSet_nestedSet.compl
+/-- Equality holds iff almost surely one of the three pairings is disjoint. -/
+theorem prob_apart_eq_iff (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P) :
+    P.real {ω | Apart (X · ω)} = 1 / 3 ↔ ∀ᵐ ω ∂P, ∃ i, Apart ((X · ω) ∘ pairing i) :=
+  (third hX h measurableSet_apart at_most_one_apart).2
 
-omit [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] in
-lemma apart_not_nested [Nontrivial E] {a b c d : E} (h : Apart a b c d) : ¬ Nested a b c d := by
-  rw [apart_iff] at h
-  rw [nested_iff, not_lt]
-  refine le_trans ?_ h.le
-  rw [abs_le]
-  constructor <;> linarith [norm_nonneg (a - b), norm_nonneg (c - d)]
+/-- **Theorem, part (b).** The balls are nested with probability at most `1/3`. -/
+theorem prob_nested_le [Nontrivial F] (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P) :
+    P.real {ω | Nested (X · ω)} ≤ 1 / 3 :=
+  (third hX h measurableSet_nested at_most_one_nested).1
 
-variable {μ : Measure (Fin 4 → E)} [IsProbabilityMeasure μ]
+/-- Equality holds iff almost surely one of the three pairings is nested. -/
+theorem prob_nested_eq_iff [Nontrivial F] (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P) :
+    P.real {ω | Nested (X · ω)} = 1 / 3 ↔ ∀ᵐ ω ∂P, ∃ i, Nested ((X · ω) ∘ pairing i) :=
+  (third hX h measurableSet_nested at_most_one_nested).2
 
-theorem law_apart_le (hμ : ExchangeableLaw μ) : μ (apartSet E) ≤ 1 / 3 :=
-  measure_le_third hμ measurableSet_apartSet apart_pairing
+lemma prob_crossing_eq [Nontrivial F] (hX : ∀ i, Measurable (X i)) :
+    P.real {ω | Crossing (X · ω)} =
+      1 - P.real {ω | Apart (X · ω)} - P.real {ω | Nested (X · ω)} := by
+  have hm : Measurable fun ω => (X · ω) := by fun_prop
+  have ha : MeasurableSet {ω | Apart (X · ω)} := hm measurableSet_apart
+  have hn : MeasurableSet {ω | Nested (X · ω)} := hm measurableSet_nested
+  have hd : Disjoint {ω | Apart (X · ω)} {ω | Nested (X · ω)} :=
+    disjoint_left.2 fun ω => not_nested_of_apart (x := (X · ω))
+  have hc : {ω | Crossing (X · ω)} = ({ω | Apart (X · ω)} ∪ {ω | Nested (X · ω)})ᶜ := by
+    ext ω
+    exact not_or.symm
+  rw [hc, probReal_compl_eq_one_sub (ha.union hn), measureReal_union hd hn, sub_sub]
 
-theorem law_nested_le [Nontrivial E] (hμ : ExchangeableLaw μ) : μ (nestedSet E) ≤ 1 / 3 :=
-  measure_le_third hμ measurableSet_nestedSet nested_pairing
+/-- The balls cross with probability at least `1/3`. -/
+theorem prob_crossing_ge [Nontrivial F] (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P) :
+    1 / 3 ≤ P.real {ω | Crossing (X · ω)} := by
+  linarith [prob_crossing_eq (P := P) hX, prob_apart_le hX h, prob_nested_le hX h]
 
-lemma law_crossing_add [Nontrivial E] :
-    μ (crossingSet E) + (μ (apartSet E) + μ (nestedSet E)) = 1 := by
-  have h : crossingSet E = (apartSet E ∪ nestedSet E)ᶜ := by rw [crossingSet_eq, compl_union]
-  rw [← measure_union (Set.disjoint_left.2 fun x hx => apart_not_nested hx)
-    measurableSet_nestedSet, h, add_comm]
-  exact prob_add_prob_compl (measurableSet_apartSet.union measurableSet_nestedSet)
+/-- In dimension at least two the spheres meet with probability at least `1/3`. -/
+theorem prob_spheres_ge (hF : 1 < Module.rank ℝ F) (hX : ∀ i, Measurable (X i))
+    (h : Exchangeable X P) :
+    1 / 3 ≤ P.real {ω | (dsphere (X 0 ω) (X 1 ω) ∩ dsphere (X 2 ω) (X 3 ω)).Nonempty} := by
+  have : Nontrivial F := (rank_pos_iff_nontrivial (R := ℝ)).1 (zero_lt_one.trans hF)
+  simpa only [crossing_iff_spheres hF] using prob_crossing_ge hX h
 
-lemma third_add_third : (1 / 3 + 1 / 3 : ℝ≥0∞) = 2 / 3 := by
-  rw [← ENNReal.add_div]; norm_num
+/-- **Theorem, part (c).** On the line, for almost surely distinct points, the balls are disjoint,
+nested and crossing with probability exactly `1/3` each. -/
+theorem prob_line {X : Fin 4 → Ω → ℝ} (hX : ∀ i, Measurable (X i)) (h : Exchangeable X P)
+    (hinj : ∀ᵐ ω ∂P, Function.Injective (X · ω)) :
+    P.real {ω | Apart (X · ω)} = 1 / 3 ∧ P.real {ω | Nested (X · ω)} = 1 / 3 ∧
+      P.real {ω | Crossing (X · ω)} = 1 / 3 := by
+  have ha := (prob_apart_eq_iff hX h).2 (hinj.mono fun ω hω => (line_pairings hω).1)
+  have hn := (prob_nested_eq_iff hX h).2 (hinj.mono fun ω hω => (line_pairings hω).2)
+  exact ⟨ha, hn, by linarith [prob_crossing_eq (P := P) hX]⟩
 
-lemma third_add_two_thirds : (1 / 3 + 2 / 3 : ℝ≥0∞) = 1 := by
-  rw [← ENNReal.add_div]; norm_num
-  exact ENNReal.div_self (by simp) (by simp)
+/-- Parts (a) and (b) for four independent points with a common law, with the definitions of
+`Apart` and `Nested` written out. -/
+theorem iid_le [Nontrivial F] (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hid : ∀ i j, IdentDistrib (X i) (X j) P P) :
+    P.real {ω | Disjoint (dball (X 0 ω) (X 1 ω)) (dball (X 2 ω) (X 3 ω))} ≤ 1 / 3 ∧
+      P.real {ω | dball (X 0 ω) (X 1 ω) ⊆ oball (X 2 ω) (X 3 ω) ∨
+        dball (X 2 ω) (X 3 ω) ⊆ oball (X 0 ω) (X 1 ω)} ≤ 1 / 3 :=
+  have h := exchangeable_of_iid hind hid
+  ⟨prob_apart_le hX h, prob_nested_le hX h⟩
 
-theorem law_crossing_ge [Nontrivial E] (hμ : ExchangeableLaw μ) :
-    1 / 3 ≤ μ (crossingSet E) := by
-  have h := law_crossing_add (μ := μ)
-  have h2 : μ (apartSet E) + μ (nestedSet E) ≤ 2 / 3 := by
-    rw [← third_add_third]; exact add_le_add (law_apart_le hμ) (law_nested_le hμ)
-  have h3 : 1 / 3 + 2 / 3 ≤ μ (crossingSet E) + 2 / 3 := by
-    rw [third_add_two_thirds, ← h]; gcongr
-  exact (ENNReal.add_le_add_iff_right (ENNReal.div_ne_top (by simp) (by simp))).1 h3
+/-- Part (c) for four independent points with a common law without point masses. -/
+theorem iid_line {X : Fin 4 → Ω → ℝ} (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hid : ∀ i j, IdentDistrib (X i) (X j) P P) (hat : ∀ i, NullSingletonClass (P.map (X i))) :
+    P.real {ω | Apart (X · ω)} = 1 / 3 ∧ P.real {ω | Nested (X · ω)} = 1 / 3 ∧
+      P.real {ω | Crossing (X · ω)} = 1 / 3 :=
+  prob_line hX (exchangeable_of_iid hind hid) (ae_injective_of_iid hX hind hat)
 
-/-- If with positive probability no pairing is disjoint, the bound `1/3` is strict. -/
-theorem law_apart_lt (hμ : ExchangeableLaw μ)
-    (h : ¬ ∀ᵐ x ∂μ, ∃ i, x ∘ pairing i ∈ apartSet E) : μ (apartSet E) < 1 / 3 := by
-  refine lt_of_le_of_ne (law_apart_le hμ) fun he => h ?_
-  have hsum : ∑ i, μ ((fun x => x ∘ pairing i) ⁻¹' apartSet E) = 1 := by
-    simp only [hμ.measure_pairing measurableSet_apartSet, he, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, one_div, Nat.cast_ofNat]
-    exact ENNReal.mul_inv_cancel (by simp) (by simp)
-  have hm : ∀ i ∈ (Finset.univ : Finset (Fin 3)),
-      MeasurableSet ((fun x : Fin 4 → E => x ∘ pairing i) ⁻¹' apartSet E) :=
-    fun i _ => measurable_comp_perm _ measurableSet_apartSet
-  have hdis : (↑(Finset.univ : Finset (Fin 3)) : Set (Fin 3)).PairwiseDisjoint
-      fun i => (fun x : Fin 4 → E => x ∘ pairing i) ⁻¹' apartSet E :=
-    fun i _ j _ hij => Set.disjoint_left.2 fun x hx => apart_pairing x i j hij hx
-  rw [← measure_biUnion_finset hdis hm] at hsum
-  have h0 := (prob_compl_eq_zero_iff (Finset.measurableSet_biUnion _ hm)).2 hsum
-  rw [← mem_ae_iff] at h0
-  filter_upwards [h0] with x hx
-  simpa using hx
+/-! ### Many balls -/
 
-end Balls
+/-- The four endpoints of the balls `i ≠ j`, where ball `i` has the endpoints `(i, 0)`, `(i, 1)`. -/
+def fourOf {n : ℕ} (p : Fin n × Fin n) : Fin 4 → Fin n × Fin 2 :=
+  ![(p.1, 0), (p.1, 1), (p.2, 0), (p.2, 1)]
 
-section Line
+open Classical in
+/-- The number of pairs `i < j` of disjoint balls. -/
+noncomputable def numApart {n : ℕ} (x : Fin n × Fin 2 → F) : ℕ :=
+  Finset.card {p : Fin n × Fin n | p.1 < p.2 ∧ Apart (x ∘ fourOf p)}
 
-variable {μ : Measure (Fin 4 → ℝ)} [IsProbabilityMeasure μ]
+/-- The expected number of disjoint pairs is the sum of the probabilities. -/
+lemma integral_numApart {n : ℕ} {X : Fin n × Fin 2 → Ω → F} (hX : ∀ i, Measurable (X i)) :
+    ∫ ω, (numApart (X · ω) : ℝ) ∂P =
+      ∑ p : Fin n × Fin n with p.1 < p.2, P.real {ω | Apart ((X · ω) ∘ fourOf p)} := by
+  classical
+  have hm (p : Fin n × Fin n) : MeasurableSet {ω | Apart ((X · ω) ∘ fourOf p)} :=
+    (show Measurable fun ω => (X · ω) ∘ fourOf p by unfold Function.comp; fun_prop)
+      measurableSet_apart
+  simp_rw [← integral_indicator_one (hm _)]
+  rw [← integral_finsetSum _ fun p _ => show Integrable (indicator _ 1) P from
+    (integrable_const (1 : ℝ)).indicator (hm p)]
+  congr with ω
+  simp [numApart, indicator_apply, Finset.filter_filter]
 
-theorem law_line_apart (hμ : ExchangeableLaw μ) (hinj : ∀ᵐ x ∂μ, Function.Injective x) :
-    μ (apartSet ℝ) = 1 / 3 := by
-  refine measure_eq_third hμ measurableSet_apartSet apart_pairing ?_
-  filter_upwards [hinj] with x hx
-  have ne : ∀ i j, i ≠ j → x i ≠ x j := fun i j h => hx.ne h
-  rcases line_apart (ne 0 1 (by decide)) (ne 0 2 (by decide)) (ne 0 3 (by decide))
-    (ne 1 2 (by decide)) (ne 1 3 (by decide)) (ne 2 3 (by decide)) with h | h | h
-  · exact ⟨0, by simpa [pairing, apartSet] using h⟩
-  · exact ⟨1, by simpa [pairing, apartSet, Equiv.swap_apply_def] using h⟩
-  · exact ⟨2, by simpa [pairing, apartSet, Equiv.swap_apply_def] using (apart_swap _ _ _ _).2 h⟩
+lemma fourOf_injective {n : ℕ} {p : Fin n × Fin n} (hp : p.1 ≠ p.2) : (fourOf p).Injective := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [fourOf, hp, hp.symm]
 
-theorem law_line_nested (hμ : ExchangeableLaw μ) (hinj : ∀ᵐ x ∂μ, Function.Injective x) :
-    μ (nestedSet ℝ) = 1 / 3 := by
-  refine measure_eq_third hμ measurableSet_nestedSet nested_pairing ?_
-  filter_upwards [hinj] with x hx
-  have ne : ∀ i j, i ≠ j → x i ≠ x j := fun i j h => hx.ne h
-  rcases line_nested (ne 0 1 (by decide)) (ne 0 2 (by decide)) (ne 0 3 (by decide))
-    (ne 1 2 (by decide)) (ne 1 3 (by decide)) (ne 2 3 (by decide)) with h | h | h
-  · exact ⟨0, by simpa [pairing, nestedSet] using h⟩
-  · exact ⟨1, by simpa [pairing, nestedSet, Equiv.swap_apply_def] using h⟩
-  · exact ⟨2, by simpa [pairing, nestedSet, Equiv.swap_apply_def] using (nested_swap _ _ _ _).2 h⟩
+/-- **Corollary.** Among `n` random balls the expected number of disjoint pairs is at most
+a third of the number of pairs. -/
+theorem expected_numApart_le {n : ℕ} {X : Fin n × Fin 2 → Ω → F} (hX : ∀ i, Measurable (X i))
+    (h : Exchangeable X P) : ∫ ω, (numApart (X · ω) : ℝ) ∂P ≤ n.choose 2 / 3 := by
+  rw [integral_numApart hX]
+  refine (Finset.sum_le_card_nsmul _ _ (1 / 3) fun p hp => ?_).trans_eq ?_
+  · exact prob_apart_le (fun k => hX _)
+      (h.comp ⟨fourOf p, fourOf_injective (Finset.mem_filter.1 hp).2.ne⟩)
+  · simp [Fintype.card_product_filter_lt, div_eq_mul_inv]
 
-theorem law_line_crossing (hμ : ExchangeableLaw μ) (hinj : ∀ᵐ x ∂μ, Function.Injective x) :
-    μ (crossingSet ℝ) = 1 / 3 := by
-  have h := law_crossing_add (μ := μ)
-  rw [law_line_apart hμ hinj, law_line_nested hμ hinj, third_add_third,
-    ← third_add_two_thirds] at h
-  exact (ENNReal.add_left_inj (ENNReal.div_ne_top (by simp) (by simp))).1 h
+/-- On the line, for almost surely distinct points, it is exactly a third. -/
+theorem expected_numApart_line {n : ℕ} {X : Fin n × Fin 2 → Ω → ℝ} (hX : ∀ i, Measurable (X i))
+    (h : Exchangeable X P) (hinj : ∀ᵐ ω ∂P, Function.Injective (X · ω)) :
+    ∫ ω, (numApart (X · ω) : ℝ) ∂P = n.choose 2 / 3 := by
+  rw [integral_numApart hX, Finset.sum_eq_card_nsmul (b := 1 / 3) fun p hp => ?_]
+  · simp [Fintype.card_product_filter_lt, div_eq_mul_inv]
+  · have hp := fourOf_injective (Finset.mem_filter.1 hp).2.ne
+    exact (prob_line (fun k => hX _) (h.comp ⟨fourOf p, hp⟩)
+      (hinj.mono fun ω hω => hω.comp hp)).1
 
-end Line
+end Main
 
 end RandomBalls

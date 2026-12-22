@@ -413,7 +413,8 @@ the $n$ discs on $2n$ independent points meets all the others with probability a
 We formalised @lem:criteria, @lem:four, @thm:main, @prop:dim (a), @cor:pairs and @prop:six (a) in Lean 4 with
 the library Mathlib. The proofs use only the standard axioms of Lean. @app:lean contains the complete code.
 
-The remarks on equality in @sec:four, @prop:dim (b) and @prop:gauss are proved on paper only. The
+The criterion for equality in @sec:four is formalised too, but the examples after it, @prop:dim (b) and
+@prop:gauss are proved on paper only. The
 formulas of @prop:gauss agree with a simulation of $10^7$ samples up to sampling error. @prop:six (b) rests on
 a Julia program that uses exact integer arithmetic. It agrees with direct enumeration for three laws on
 five or six points, and with a simulation for the law on $64$ points, but it is not
@@ -433,10 +434,11 @@ formally verified.
 
 #show table: set par(justify: false)
 
-This is the complete code. It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. There are five
-files, and each one imports earlier ones. @tab:lean says where to find the results of the paper. In the code,
-`Apart`, `Nested` and `Crossing` are the three relations between the balls on $a b$ and $c d$, and `gap` is the
-number $g$. Some statements are for `NullSingletonClass`, which means that single points have probability
+This is the complete code. It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. There are four
+files. @tab:lean says where to find the results of the paper. In the code, four points are a function `x`
+on $0, 1, 2, 3$. `Apart x`, `Nested x` and `Crossing x` are the three relations between the balls on
+`x 0, x 1` and `x 2, x 3`, and `gap x` is the number $g$. The three pairings of four points `y` are
+`y ∘ pairing i` for $i = 0, 1, 2$. Some statements are for `NullSingletonClass`, which means that single points have probability
 zero.
 
 #v(0.6em)
@@ -448,11 +450,12 @@ zero.
     table.hline(stroke: 0.4pt),
     [@lem:criteria], [`apart_iff`, `nested_iff`, `crossing_iff`, `crossing_iff_spheres`], [`Geometry`],
     [@lem:four], [`gap_lt_of_apart`, `lt_gap_of_nested`, `at_most_one_apart`, `at_most_one_nested`, `exists_crossing`], [`Geometry`],
-    [@thm:main (a)], [`prob_apart_le`, `iid_apart_le`], [`Main`],
-    [@thm:main (b)], [`prob_nested_le`, `prob_crossing_ge`, `prob_spheres_ge`, `iid_nested_le`], [`Main`],
-    [@thm:main (c)], [`prob_line`, `iid_line`], [`Main`],
+    [@thm:main (a)], [`prob_apart_le`, `iid_le`], [`Probability`],
+    [@thm:main (b)], [`prob_nested_le`, `prob_crossing_ge`, `prob_spheres_ge`, `iid_le`], [`Probability`],
+    [@thm:main (c)], [`prob_line`, `iid_line`], [`Probability`],
+    [equality in (a), (b)], [`prob_apart_eq_iff`, `prob_nested_eq_iff`], [`Probability`],
     [@prop:dim (a)], [`prob_boxes_meet`], [`Boxes`],
-    [@cor:pairs], [`expected_numApart_le`, `expected_numApart_line`], [`Main`],
+    [@cor:pairs], [`expected_numApart_le`, `expected_numApart_line`], [`Probability`],
     [@prop:six (a)], [`six_points`], [`SixPoints`],
     table.hline(stroke: 0.7pt),
   ),
@@ -468,6 +471,5 @@ zero.
 }
 #listing("Geometry")
 #listing("Probability")
-#listing("Main")
 #listing("Boxes")
 #listing("SixPoints")

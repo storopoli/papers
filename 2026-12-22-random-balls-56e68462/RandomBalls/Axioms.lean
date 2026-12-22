@@ -11,18 +11,19 @@ open RandomBalls
 #print axioms at_most_one_apart
 #print axioms at_most_one_nested
 #print axioms exists_crossing
+#print axioms line_pairings
 -- the theorem, for exchangeable points
 #print axioms prob_apart_le
 #print axioms prob_nested_le
 #print axioms prob_crossing_ge
 #print axioms prob_spheres_ge
 #print axioms prob_line
-#print axioms law_apart_lt
+#print axioms prob_apart_eq_iff
+#print axioms prob_nested_eq_iff
 -- the theorem, for independent points
 #print axioms exchangeable_of_iid
 #print axioms ae_injective_of_iid
-#print axioms iid_apart_le
-#print axioms iid_nested_le
+#print axioms iid_le
 #print axioms iid_line
 -- many balls, boxes, six points
 #print axioms expected_numApart_le
