@@ -44,8 +44,11 @@ axioms behind the main statements.
   so Carol wins more often than Bob for the mixture of the two walks (`carol_beats_bob`).
 
 `ArcsineCycle/Refined.lean`, partial results towards Conjecture 5 (the cycle for every
-`n ≥ 3`), which is **not** proved. The paper proofs and the failed approaches are in
-`../notes/conjecture-5-attempt.typ`.
+`n ≥ 3`), which is **not** proved in Lean. There is a computer-assisted proof on paper, in
+`../notes/conjecture-5-proof.typ` with the code in `../code/effective_rate/`. It is not
+formalised: it bounds a contour integral with about 45 minutes of compiled floating-point
+disc arithmetic, and it uses contour shifts and a Phragmén–Lindelöf argument. The combinatorial
+partial results and the failed approaches are in `../notes/conjecture-5-attempt.typ`.
 
 - Truncation, for every sequence: if the walk ends at a height `≤ 0`, dropping the last toss
   changes neither `P⁺` nor `T⁺` (`Ppos_concat_of_finalH_nonpos`,
