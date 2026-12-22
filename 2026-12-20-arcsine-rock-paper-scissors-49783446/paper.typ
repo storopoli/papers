@@ -80,8 +80,6 @@
 #let ind = $bb(1)$
 #let blue = rgb("#1f5fa8")
 #let orange = rgb("#c4501b")
-// where readers find the programs; the address has to be public before submission
-#let code-url = "https://github.com/storopoli/papers"
 
 // ---------------------------------------------------------------- title
 #align(center)[
@@ -1352,10 +1350,7 @@ the IEEE standard.
 The computation for this appendix takes about $15$ minutes on $11$ processor threads, and the one for
 $500 < n <= 2500$ in @prop:exact about $45$ minutes on $8$ threads.
 
-#heading(numbering: none, outlined: false)[Code and data]
-
-The programs, their output and the exact counts are available at #link(code-url). We used
-version 1.13.4 of Julia. The same place has proofs in Lean 4 of @lem:sym and @lem:peak, and of the cycle for
-$3 <= n <= 18$. @thm:all itself has not been checked in Lean.
+We used version 1.13.4 of Julia. We have also proved @lem:sym and @lem:peak, and the cycle for
+$3 <= n <= 18$, in Lean 4. @thm:all itself has not been checked in Lean.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
