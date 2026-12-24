@@ -1,0 +1,371 @@
+% Short version for Statistics & Probability Letters.
+% Build: pdflatex manuscript; bibtex manuscript; pdflatex manuscript (twice)
+\documentclass[review,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Statistics \& Probability Letters}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Pro}{\mathrm{P}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Corr}{Corr}
+\newcommand{\Es}{\E_*}
+\newcommand{\Ps}{\Pro_*}
+\newcommand{\Vs}{\Var_*}
+\newcommand{\Cs}{\Cov_*}
+\newcommand{\Rs}{\Corr_*}
+\newcommand{\eps}{\varepsilon}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Selection explains no more than it rejects}
+
+\author{Jose Storopoli\corref{cor1}}
+\ead{jose@storopoli.com}
+\cortext[cor1]{Corresponding author.}
+\affiliation{organization={Universidade Nove de Julho},
+  city={S\~ao Paulo},
+  state={SP},
+  country={Brazil}}
+
+\begin{abstract}
+Two traits that are independent in a population can be correlated among the people selected from
+it. This is Berkson's paradox. We show that the share of people turned away limits the effect. If
+a fraction $1-\alpha$ is rejected, and a higher value of one trait never lowers the chance of
+admission, then among the admitted neither trait explains more than a fraction $1-\alpha$ of the
+variance of the other. Rejecting one person in a hundred can therefore create a correlation of
+$0.1$, and no more. We describe all cases of equality, bound the partial correlation given
+admission for arbitrary rules, and treat traits that are associated in the population.
+\end{abstract}
+
+\begin{keyword}
+Berkson's paradox \sep selection bias \sep collider bias \sep maximal correlation \sep
+association inequalities
+\MSC[2020] 62H20 \sep 60E15 \sep 62D05
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+A school turns away one applicant in a hundred. In the whole pool of applicants two qualities are
+independent. How strongly can they be correlated among the ninety-nine who get in?
+
+Some correlation is to be expected. This is Berkson's paradox; \citet{snoep2014} tell its history.
+Suppose that each quality is missing in $10\%$ of the applicants, independently, and that the
+school rejects only those who lack both. That is $1\%$ of them, and among the admitted the
+correlation of the two qualities is exactly $-0.1$. We show that this is the worst that can happen.
+It does not matter how the traits are distributed or how they are turned into numbers, as long as a
+higher value of one of them never hurts an applicant.
+
+Let $X$ and $Y$ be independent. $X$ takes values in any measurable space and $Y$ is real. A person
+with $X=x$ and $Y=y$ is admitted with probability $w(x,y)\in[0,1]$, where $w$ is measurable. The
+averages
+\[
+  a(x)=\E\,w(x,Y),\qquad b(y)=\E\,w(X,y),\qquad \alpha=\E\,w(X,Y)
+\]
+are the admission rates of the people with $X=x$, of the people with $Y=y$, and of everybody. We
+assume $\alpha>0$. A star marks quantities computed among the admitted, whose law has density
+$w/\alpha$ with respect to the law of $(X,Y)$. Let $\beta\le 1$ be any number with $b(Y)\le\beta$
+almost surely. We can always take $\beta=1$.
+
+\begin{theorem}\label{thm:main}
+Suppose that $w(x,y)$ is nondecreasing in $y$ for every $x$. Let $f$ and $g$ be measurable functions
+such that $f(X)$ and $g(Y)$ have finite variance among the admitted. Then
+\begin{align*}
+  \Vs(\Es[f(X)\mid Y]) &\le \Bigl(1-\frac{\alpha}{\beta}\Bigr)\Vs f(X), \\
+  \Vs(\Es[g(Y)\mid X]) &\le \Bigl(1-\frac{\alpha}{\beta}\Bigr)\Vs g(Y), \\
+  \Rs(f(X),g(Y))^2 &\le 1-\frac{\alpha}{\beta},
+\end{align*}
+the last one when neither variance is zero. In particular all three hold with the rejected share
+$1-\alpha$ on the right.
+\end{theorem}
+
+The first line bounds the variance explained by the best prediction of $f(X)$ from $Y$, linear or
+not. The theorem can also be read backwards. If two traits are independent in the population and
+have correlation $r$ in a sample selected by a monotone rule, then the rule rejected at least a
+share $r^2$ of the population.
+
+Part of Theorem~\ref{thm:main} is known. \citet{fei2025} study random walks on monotone subsets of
+the hypercube and prove an inequality, quoted as Lemma~\ref{lem:fei} below, that gives the third
+line when $g$ is nondecreasing; see Section~\ref{sec:assoc}. As far as we know the rest is new:
+arbitrary $g$, and with it the statements about explained variance, since the best predictor of
+$f(X)$ need not be monotone in $Y$; the case of equality (Theorem~\ref{thm:equality}); and the bound
+for arbitrary rules (Theorem~\ref{thm:partial}). In the language of maximal correlation, see
+\citet{peyre2010}, Theorem~\ref{thm:main} says that the maximal correlation of the two traits among
+the admitted is at most $\sqrt{1-\alpha/\beta}$.
+
+Section~\ref{sec:assoc} uses the inequality of Fei and Ferreira Pinto for traits that already go
+together in the population. If both of them help with admission, selection cannot push their
+correlation below $-\sqrt{1-\alpha}$, but it can raise it from almost $0$ to $1$.
+
+In epidemiology, \citet{jiang2017} determine the direction of selection bias for a binary exposure
+and a binary outcome, \citet{munafo2018} simulate its size, and \citet{zetterstrom2025} study sharp
+bounds for causal effects in terms of sensitivity parameters that the analyst has to specify. We
+did not find a bound by the selection rate alone in this literature.
+
+\section{Proof of the bound}
+
+Let $V=\Vs f(X)$ and let $R=\Es[\Vs(f(X)\mid Y)]$ be the part of it that $Y$ does not explain. Let
+$X'$ be an independent copy of $X$, independent of $Y$, and write $D=(f(X)-f(X'))^2$. The variance
+of a random variable is half the mean squared difference of two independent copies. Among the
+admitted, $X$ has density $a(x)/\alpha$ with respect to its original law, so
+\begin{equation}\label{eq:total}
+  2\alpha^2V=\E[D\,a(X)a(X')].
+\end{equation}
+Among the admitted with $Y=y$, it has density $w(x,y)/b(y)$, and $Y$ itself has density
+$b(y)/\alpha$. So
+\begin{equation}\label{eq:within}
+  2\alpha R=\E\Bigl[D\,\frac{w(X,Y)w(X',Y)}{b(Y)}\Bigr]\ge\frac1\beta\,\E[D\,w(X,Y)w(X',Y)].
+\end{equation}
+For fixed $x$ and $x'$ the functions $w(x,\cdot)$ and $w(x',\cdot)$ are both nondecreasing. By
+Chebyshev's association inequality,
+\begin{equation}\label{eq:assoc}
+  \E[w(x,Y)w(x',Y)]\ge a(x)a(x').
+\end{equation}
+Together, $2\alpha R\ge(1/\beta)\,\E[D\,a(X)a(X')]=(2\alpha^2/\beta)V$, that is,
+$R\ge(\alpha/\beta)V$. Since $\Vs(\Es[f(X)\mid Y])=V-R$, this is the first line of
+Theorem~\ref{thm:main}.
+
+Put $h(Y)=\Es[f(X)\mid Y]$. Then $\Cs(f(X),g(Y))=\Cs(h(Y),g(Y))$, and by the Cauchy--Schwarz
+inequality
+\begin{equation}\label{eq:cs}
+\begin{split}
+  \Cs(f(X),g(Y))^2&\le\Vs h(Y)\,\Vs g(Y)\\
+  &\le\Bigl(1-\frac\alpha\beta\Bigr)\Vs f(X)\,\Vs g(Y).
+\end{split}
+\end{equation}
+This is the third line. For $f(X)=\Es[g(Y)\mid X]$ the covariance on the left is $\Vs f(X)$, and
+dividing by it gives the second line. \qed
+
+\medskip
+Monotonicity was used only for \eqref{eq:assoc}. So the theorem also holds if $w$ is nonincreasing
+in $y$ for every $x$, or if $Y$ is a vector of independent real traits and $w$ is nondecreasing in
+each of them. In the last case \eqref{eq:assoc} is Harris's inequality.
+
+\section{The case of equality}
+
+Fix a set $G$ of values of $X$ and a set $H$ of values of $Y$, and admit everybody with $X\in G$ or
+$Y\in H$. We call this an \emph{or-rule}. Let $s=\Pro(X\notin G)$ and $t=\Pro(Y\notin H)$. The
+rejected share is $1-\alpha=st$. Among the admitted the covariance of the two indicators is
+$-st(1-s)(1-t)/(1-st)^2$, and their variances are $s(1-s)(1-t)/(1-st)^2$ and
+$t(1-s)(1-t)/(1-st)^2$. Hence
+\begin{equation}\label{eq:or}
+  \Rs(\ind_G(X),\ind_H(Y))=-\sqrt{st}=-\sqrt{1-\alpha}.
+\end{equation}
+
+\begin{theorem}\label{thm:equality}
+Let $0<\alpha<1$, let $w(x,y)$ be nondecreasing in $y$ for every $x$, and suppose that $f(X)$ and
+$g(Y)$ have finite and positive variance among the admitted. Then $\Rs(f(X),g(Y))^2=1-\alpha$ if and
+only if the following holds up to null sets: $w$ is an or-rule, $w(x,y)=\ind\{x\in G\text{ or }y\in
+H\}$, where $H$ is an upper set; $f$ is constant on $G$ and constant on its complement; and $g$ is
+constant on $H$ and constant on its complement.
+\end{theorem}
+
+\begin{proof}
+One direction is \eqref{eq:or}. For the other, take $\beta=1$ and suppose that every inequality of
+the last section is an equality. Let $H=\{y:b(y)=1\}$, which is an upper set because $b$ is
+nondecreasing. We leave out ``almost every''. The equalities say three things.
+\begin{enumerate}
+\item By \eqref{eq:within}, if $f(x)\ne f(x')$ and $y\notin H$ then $w(x,y)w(x',y)=0$.
+\item By \eqref{eq:assoc}, if $f(x)\ne f(x')$ then $\E[w(x,Y)w(x',Y)]=a(x)a(x')$.
+\item By \eqref{eq:cs}, $g(Y)$ is an affine function of $\Es[f(X)\mid Y]$.
+\end{enumerate}
+Take $x$ and $x'$ with $f(x)\ne f(x')$. The sets where $w(x,\cdot)$ and $w(x',\cdot)$ are positive
+are upper sets of the line, so one of them contains the other. By the first point, one of the two
+functions, say $w(x,\cdot)$, vanishes off $H$. On $H$ both are $1$. So $w(x,\cdot)=\ind_H$, and the
+second point becomes $a(x)=a(x)a(x')$ with $a(x)=\Pro(Y\in H)$. In words: of two people with
+different $f$, one is admitted exactly on $H$, and the other always, unless $\Pro(Y\in H)=0$.
+
+If $\Pro(Y\in H)$ were zero, then of any two people with different $f$ one would never be admitted,
+and $f(X)$ would be constant among the admitted. So $\Pro(Y\in H)>0$, and it is less than $1$ since
+$\alpha<1$. Let $G=\{x:a(x)=1\}$. Two members of $G$ have the same $f$, because otherwise one of them
+would be admitted only on $H$. Two people outside $G$ have the same $f$, because otherwise one of
+them would be in $G$. Since $f(X)$ is not constant among the admitted, both groups have positive
+probability, and $f$ takes different values $c_1$ on $G$ and $c_2$ off $G$. Comparing somebody
+outside $G$ with a member of $G$, we see that everybody outside $G$ is admitted exactly on $H$. So $w$
+is the or-rule. Finally, $\Es[f(X)\mid Y]$ is $\E f(X)$ on $H$ and $c_1$ off $H$, and by the third
+point $g$ has one value on $H$ and one off $H$.
+\end{proof}
+
+The bound $1-\alpha/\beta$ is attained as well: take an or-rule and keep each person that it admits
+with probability $\beta$, independently.
+
+\section{Arbitrary rules}
+
+Without monotonicity Theorem~\ref{thm:main} fails badly. Let $X$ and $Y$ be independent, each equal
+to $1$ with probability $1\%$ and to $0$ otherwise, and admit whoever has $X=Y$. This rejects less
+than $2\%$ of the people, and among the admitted the correlation is $1$. Something survives if the
+rejected are observed too, and one controls for admission instead of dropping them. Mark quantities
+computed among the rejected by a circle, and put
+\[
+  W(f,g)=\alpha\Cs(f(X),g(Y))+(1-\alpha)\Cov_\circ(f(X),g(Y)),
+\]
+with $W(f,f)$ and $W(g,g)$ defined in the same way from the variances. The partial correlation $\rho$
+of $f(X)$ and $g(Y)$ given admission satisfies $\rho^2=W(f,g)^2/(W(f,f)W(g,g))$ and has the sign of
+$W(f,g)$. This is the setting of collider bias.
+
+\begin{theorem}\label{thm:partial}
+Let $0<\alpha<1$ and let $w$ be any measurable rule. If $f(X)$ and $g(Y)$ have finite variance in the
+population, then
+\[
+  W(f,g)^2\le\max(\alpha,1-\alpha)\,W(f,f)\,W(g,g),
+\]
+so that $|\rho|\le\sqrt{\max(\alpha,1-\alpha)}$ when $\rho$ is defined. For every $\alpha$ there are a
+rule and a pair $f,g$ with equality.
+\end{theorem}
+
+\begin{lemma}\label{lem:cube}
+If $\alpha\ge1/2$, then $\E[a(X)^2]\,\E[b(Y)^2]\le\alpha^3$.
+\end{lemma}
+
+\begin{proof}
+Let $a$, $a'$ and $a''$ be independent copies of $a(X)$ and let $m=\min(a,a')$. Since $w\le1$, the
+mean of $w(x,Y)w(x',Y)$ is at most $\min(a(x),a(x'))$, and therefore $\E[b(Y)^2]\le\E\,m$. It remains
+to show that
+$\E[a^2]\,\E\,m\le\alpha^3$. Put
+\[
+  T=aa'a''-m\,a''^2-\bigl(a''-\tfrac12\bigr)(aa'-m^2),
+\]
+so that $\E\,T=\alpha^3-\E[a^2]\,\E\,m-(\alpha-\frac12)(\alpha^2-\E[m^2])$. The last product is not
+negative, because $\alpha\ge1/2$ and $m^2\le aa'$. So it is enough that $\E\,T\ge0$. Rotate the three
+copies and add up the three versions of $T$. If the values of the copies are $x\le y\le z$ in some
+order, the sum is
+\[
+  \tfrac12(y-x)(z-y)+x(z-x)(1-z)\ge0. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:partial}]
+Put $s=\alpha(1-\alpha)$, $p=\Cov(f(X),a(X))$ and $q=\Cov(g(Y),b(Y))$. If $\mu$ is the mean of $f(X)$
+in the population, then the means in the two groups are $\mu+p/\alpha$ and $\mu-p/(1-\alpha)$, and
+similarly for $g(Y)$. Since $f(X)$ and $g(Y)$ are uncorrelated in the population, it follows that
+\begin{equation}\label{eq:pq}
+  W(f,g)=-\frac{pq}s,\;\; W(f,f)=\Var f(X)-\frac{p^2}s,\;\; W(g,g)=\Var g(Y)-\frac{q^2}s.
+\end{equation}
+If the admitted and the rejected change places, then $\alpha$, $a$ and $b$ become $1-\alpha$, $1-a$
+and $1-b$, while $W$ stays the same. So we may assume $\alpha\ge1/2$. Let $A=\Var a(X)$ and
+$B=\Var b(Y)$. The lemma says that $(A+\alpha^2)(B+\alpha^2)\le\alpha^3$. Multiplying by $1-\alpha$ and
+rearranging, we get $AB\le\alpha(s-A)(s-B)$, where $s-A=\alpha-\E[a(X)^2]\ge0$ and also $s-B\ge0$. By
+the Cauchy--Schwarz inequality $p^2\le A\Var f(X)$ and $q^2\le B\Var g(Y)$. Together with
+\eqref{eq:pq} this gives
+\begin{align*}
+  s^2W(f,g)^2=p^2q^2&\le AB\,\Var f(X)\Var g(Y)\\
+  &\le\alpha\,(s-A)\Var f(X)\,(s-B)\Var g(Y)\\
+  &\le\alpha\,s^2\,W(f,f)\,W(g,g).
+\end{align*}
+For equality with $\alpha\le1/2$ take an or-rule and the two indicators. Among the rejected both are
+zero, so $\rho=-\sqrt{1-\alpha}$ by \eqref{eq:or}. For $\alpha\ge1/2$ exchange the admitted and the
+rejected.
+\end{proof}
+
+\section{Traits that are associated in the population}\label{sec:assoc}
+
+Often the traits are not independent before the selection. Two real traits $X$ and $Y$ are called
+\emph{associated} if $\varphi(X,Y)$ and $\psi(X,Y)$ are nonnegatively correlated for all bounded
+functions $\varphi$ and $\psi$ that are nondecreasing in both arguments. Independent traits are
+associated. Jointly normal traits are associated if and only if their correlation is not negative;
+this is a theorem of Pitt, see \citet{koldobsky1995}.
+
+\begin{lemma}[{\citealp[Theorem 2.2]{fei2025}}]\label{lem:fei}
+Let $\xi$ and $\eta$ be real random variables with finite variance and let $0<c\le1$. If
+\begin{equation}\label{eq:fei}
+  \Pro(\xi\ge s,\eta\ge t)\ge c\,\Pro(\xi\ge s)\,\Pro(\eta\ge t)\quad\text{for all }s,t,
+\end{equation}
+then $\Cov(\xi,\eta)\ge-\sqrt{(1-c)\Var\xi\,\Var\eta}$.
+\end{lemma}
+
+If $X$ and $Y$ are independent, \eqref{eq:assoc} with $\ind\{g\ge t\}$ in place of $w(x',\cdot)$ gives
+\eqref{eq:fei} for $f(X)$ and nondecreasing $g(Y)$ among the admitted, with $c=\alpha/\beta$.
+Applied to $f$ and to $-f$, the lemma gives the known part of Theorem~\ref{thm:main}. It also covers
+associated traits.
+
+\begin{theorem}\label{thm:assoc}
+Let $X$ and $Y$ be associated, let $w(x,y)$ be nondecreasing in $x$ and in $y$, and suppose that
+$w\le\beta\le1$. Let $f$ and $g$ be nondecreasing functions such that $f(X)$ and $g(Y)$ have finite and
+positive variance among the admitted. Then
+\[
+  \Rs(f(X),g(Y))\ge-\sqrt{1-\alpha/\beta}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $s$ and $t$. The functions $\varphi=w\ind\{f\ge s\}$ and $\psi=w\ind\{g\ge t\}$ are nondecreasing,
+and $w\ge w^2/\beta$. Therefore
+\begin{align*}
+  \alpha\,\Ps(f(X)\ge s,g(Y)\ge t)&\ge\frac1\beta\,\E[\varphi\psi]\ge\frac1\beta\,\E\varphi\,\E\psi\\
+  &=\frac{\alpha^2}\beta\,\Ps(f(X)\ge s)\,\Ps(g(Y)\ge t).
+\end{align*}
+This is \eqref{eq:fei} for the law of the admitted with $c=\alpha/\beta$.
+\end{proof}
+
+The bound does not depend on the correlation in the population, and it cannot. Take an or-rule for
+two independent qualities, missing with probabilities $s$ and $t$. Let $X=1$ if the first quality is
+there, $X=0$ if only the second one is there, and $X=-M$ if both are missing. Define $Y$ in the same
+way with the qualities exchanged. Then $X$ and $Y$ are nondecreasing functions of independent
+variables, so they are associated. Turn away the people with $X=Y=-M$. By \eqref{eq:or} the
+correlation among the admitted is $-\sqrt{1-\alpha}$. For $s=t=1/10$ and $M=100$ it is $0.999$ in the
+population and $-0.1$ after $1\%$ was rejected. This example depends on outliers: the rejected people
+alone carry the positive correlation.
+
+There is no bound in the other direction. Let $Z$ be a fair coin with values $0$ and $1$, let $D$ and
+$D'$ be equal to $1$ with probability $\eps$ and to $0$ otherwise, all three independent, and put
+$X=Z-MD$ and $Y=Z-MD'$ with $M>1$. These traits are associated too. Admit the people with $X\ge0$ and
+$Y\ge0$. This rejects less than $2\eps$ of the population, and among the admitted $X=Y$. The
+correlation goes from $1/(1+4M^2\eps(1-\eps))$, which is close to $0$ if $M$ is large, to $1$.
+
+\section{The bound in practice}
+
+The bound is a worst case. If $X$ and $Y$ are independent standard normal and people are admitted when
+$X+Y$ exceeds a threshold, then the formulas for the truncated normal distribution give correlations
+of $-0.03$, $-0.17$ and $-0.47$ when $1\%$, $10\%$ and $50\%$ are rejected, against bounds of $0.10$,
+$0.32$ and $0.71$ for the absolute value.
+
+Many samples contain only a small part of the population, and then $1-\alpha$ is close to $1$. The
+ratio $\alpha/\beta$ can still help, because it does not change if all admission probabilities are
+multiplied by the same constant. UK Biobank invited about $9.2$ million people and $5.45\%$ of them
+took part. By area deprivation in three groups, the rate was $8.3\%$ in the least deprived group and
+$3.1\%$ in the most deprived one \citep{fry2017}. Let $Y$ be the deprivation group, let $X$ be any
+trait that is independent of it among those invited, and suppose that, for every value of $X$,
+participation does not increase with deprivation. Then $1-\alpha/\beta=1-5.45/8.3\approx0.34$. Among
+the participants, the deprivation group explains at most $34\%$ of the variance of any function of
+$X$, and the correlation is at most $0.59$. This is a weak statement, but it uses only two published
+rates and the monotonicity assumption, and it covers every such $X$ at once.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial, or
+not-for-profit sectors.
+
+\section*{Declaration of competing interest}
+
+The author declares no competing interests.
+
+\section*{Data availability}
+
+No data was used for the research described in the article.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation
+process}
+
+During the preparation of this work the author used Claude Opus 5.6 (Anthropic), through Claude Code,
+to search the literature, to find, write and check the proofs, and to draft the text. After using
+this tool, the author reviewed and edited the content as needed and takes full responsibility for the
+content of the published article.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

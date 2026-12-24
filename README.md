@@ -14,5 +14,7 @@ results.
 ## Building
 
 Run `typst compile` on the `.typ` file in a paper's folder to rebuild its PDF.
+A `journal/` folder holds the version sent to a journal. If the journal wants
+LaTeX, rebuild it there with `pdflatex` and `bibtex`.
 If a paper has a Lean project, that project's README lists what's proved and
 how to build it.
