@@ -2,9 +2,8 @@
 
 Lean 4 / Mathlib proofs for the paper "Selection explains no more than it rejects".
 
-Everything is in one file, `SelectionBias.lean`. The supplement of the paper prints this file, and
-`supplement.typ` reads it when it is compiled, so the two cannot drift apart. The listing is split
-at the `/-! ### ... -/` headings. Keep all seven of them, and keep lines to 100 columns.
+Everything is in one file, `SelectionBias.lean`. Theorems, lemmas and formulas are numbered as in the
+paper.
 
 Build with `lake exe cache get && lake build` (about a minute after the cache download).
 `lake env lean Axioms.lean` lists the axioms behind each theorem. They are `propext`,
@@ -42,6 +41,19 @@ Correlations are written without division, as `cov² ≤ c · Var · Var` in The
 conditional expectation. `W μ ν w F G` is the paper's `W(f, g)`, the average of the covariances among
 the admitted and among the rejected. `Assoc` tests association with measurable functions that have
 values in `[0, 1]`, which is the same as all bounded measurable ones after rescaling.
+
+## How the proofs are organized
+
+- **Theorem 1.** `pair` is the computation with two independent copies. `R` is what is lost in (2) and in
+  the Cauchy-Schwarz step (4), `Q` is what is lost in (3), and `slack` adds up the losses exactly.
+- **Theorem 2.** A squared correlation of `1 - α` means that nothing is lost, so `R` and `Q` vanish. The
+  rest follows the paper.
+- **Theorem 3.** `poly` is the inequality for three numbers at the end of the proof of Lemma 4.
+  `pq_bound` is the theorem in terms of `p` and `q`, and `formula6` translates it.
+- **Lemma 6.** `hoeffding` is Hoeffding's formula, and `quantile` gives a nonincreasing function on
+  `(0, 1)` with a given law. `V` computes the paper's `V` from `u` and from a number in `(0, 1)` that plays
+  the role of `c W`. `worst` and `draws` are (8) and (9), and `model` puts the worst pair together.
+- **Theorem 5.** The proof checks the hypothesis of Lemma 6.
 
 ## What is not proved
 
