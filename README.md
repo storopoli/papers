@@ -23,8 +23,9 @@ the latest Typst, and builds the Lean projects that changed with the latest
 stable Lean. A Lean project fails on any error, `sorry` or hand-written axiom;
 `native_decide` is allowed. All Lean projects are checked again every Monday.
 
-PDFs are not committed. Each CI run on a pull request or on `main` keeps them as
-an artifact for two weeks. Pushing a tag creates a release with every PDF
+PDFs are not committed. Each CI run on a pull request or on `main` keeps
+each one as its own artifact for two weeks, so you can download a single PDF
+from the run's page. Pushing a tag creates a release with every PDF
 attached as its own file:
 
 ```sh
