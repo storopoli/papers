@@ -8,7 +8,7 @@ Table 1, the exact rows of Table 2, the equality in law of `P⁺` and `T⁺` for
 
 Statements proved with `decide +kernel` are checked by the Lean kernel alone.  Statements
 proved with `native_decide` are evaluated by compiled code and additionally trust the Lean
-compiler (they need `set_option trustEvalAsAxioms true` and show up in `#print axioms`);
+compiler (they show up in `#print axioms`; see `trustEvalAsAxioms` in `lakefile.toml`);
 the two kinds are kept apart below.
 -/
 
@@ -78,7 +78,6 @@ theorem margin_n4_eq : 2 ^ 4 + 16 * BA 4 = 16 * AB 4 ∧ 2 ^ 4 + 16 * CB 4 = 16 
 /-- Kernel-checked: the margin for `3 ≤ n ≤ 12`. -/
 theorem margin_kernel : ∀ n ∈ List.range' 3 10, Margin n := by decide +kernel
 
-set_option trustEvalAsAxioms true in
 /-- Compiled evaluation: the margin for `13 ≤ n ≤ 18`. -/
 theorem margin_native : ∀ n ∈ List.range' 13 6, Margin n := by native_decide
 
@@ -119,7 +118,6 @@ abbrev SameLaw (n : Nat) : Prop :=
 /-- Kernel-checked for `n ≤ 10`. -/
 theorem sameLaw_kernel : ∀ n ∈ List.range 11, SameLaw n := by decide +kernel
 
-set_option trustEvalAsAxioms true in
 /-- Compiled evaluation for `11 ≤ n ≤ 14`. -/
 theorem sameLaw_native : ∀ n ∈ List.range' 11 4, SameLaw n := by native_decide
 

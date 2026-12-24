@@ -67,8 +67,8 @@ combinatorial partial results and the failed approaches are in
   `s` with `3s > n` for `n ≤ 12` (`driftSymmetric_native`).
 
 The theorems `cycle`, `same_law`, `refined`, `refinedHeads_native` and
-`driftSymmetric_native` depend on one `native_decide` axiom each (compiled evaluation, marked
-with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choice` and
+`driftSymmetric_native` depend on one `native_decide` axiom each (compiled evaluation, allowed
+by `trustEvalAsAxioms` in `lakefile.toml`). Everything else uses only `propext`, `Classical.choice` and
 `Quot.sound`.
 
 ## What is not proved
