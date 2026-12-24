@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import Mathlib.MeasureTheory.Integral.Prod
 import Squirrel.Reference
 
 /-!

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Reference densities and the solution of the Stein equation

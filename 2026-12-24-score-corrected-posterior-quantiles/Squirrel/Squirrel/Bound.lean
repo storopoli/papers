@@ -1,3 +1,5 @@
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Probability.Moments.Variance
 import Squirrel.Gaussian
 
 /-!

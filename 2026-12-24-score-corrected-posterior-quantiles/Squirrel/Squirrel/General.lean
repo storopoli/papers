@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Squirrel.Fit
 
 /-!

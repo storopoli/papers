@@ -1,3 +1,4 @@
+import Mathlib.Probability.Independence.Integration
 import Squirrel.General
 import Squirrel.Bound
 
