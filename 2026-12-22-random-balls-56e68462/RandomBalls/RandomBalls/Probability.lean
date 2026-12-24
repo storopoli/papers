@@ -1,3 +1,5 @@
+import Mathlib.GroupTheory.Perm.ViaEmbedding
+import Mathlib.Probability.IdentDistribIndep
 import RandomBalls.Geometry
 
 /-!

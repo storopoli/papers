@@ -1,3 +1,7 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.Probability.UniformOn
+import Mathlib.Tactic.NormNum.RealSqrt
 import RandomBalls.Probability
 
 /-!

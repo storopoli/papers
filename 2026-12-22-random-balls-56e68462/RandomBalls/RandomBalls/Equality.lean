@@ -1,3 +1,7 @@
+import Mathlib.Analysis.Convex.StrictConvexBetween
+import Mathlib.Analysis.InnerProductSpace.Convex
+import Mathlib.Analysis.Normed.Module.HahnBanach
+import Mathlib.MeasureTheory.Measure.Support
 import RandomBalls.Probability
 
 /-!
