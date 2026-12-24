@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
 # Machine-checked instances of "Sharp tail bounds for adapted sums in terms of their compensators"
