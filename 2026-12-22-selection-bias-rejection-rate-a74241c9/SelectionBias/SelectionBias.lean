@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.MeasureTheory.Function.FactorsThrough
+import Mathlib.Probability.CDF
+import Mathlib.Probability.CondVar
 open MeasureTheory ProbabilityTheory Set Filter Function
 noncomputable section
 variable {X Y Z : Type*} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z] {μ : Measure X}
