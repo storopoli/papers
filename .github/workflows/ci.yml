@@ -92,3 +92,16 @@ jobs:
           key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**/*.lean', matrix.project)) }}
           restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
       - run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
+
+  # The one check that the rules on main require, since the Lean job names change with the
+  # projects. A skipped Lean job is fine: it means that no Lean project was touched.
+  passed:
+    name: CI passed
+    needs: [typst, lean-projects, lean]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "All checks passed"
