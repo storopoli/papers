@@ -27,31 +27,37 @@ the admitted.
 | Chebyshev's inequality, for the hypothesis `ha` of `theorem1` | `Rule.assoc` |
 | Theorem 2, both directions | `theorem2` |
 | Lemma 4 | `cube` |
+| Formula (6) | `formula6` |
 | Theorem 3 | `theorem3` |
-| Theorem 3, equality for or-rules when `α ≤ 1/2` | `theorem3_sharp` |
-| Lemma 6 (Fei and Ferreira Pinto), with the new proof | `cov_ge` |
+| Theorem 3, equality for every `α` in `(0, 1)` | `theorem3_attained` |
+| Lemma 6 (Fei and Ferreira Pinto), with essentially the proof in the paper | `cov_ge` |
 | Theorem 5, for any number of associated traits | `theorem5` |
 | Independent traits are associated (Harris's inequality) | `Assoc.one`, `Assoc.prod` |
 
-Correlations are written without division, as `cov² ≤ c · Var · Var`. The best prediction in
-`theorem1` is Mathlib's conditional expectation. `theorem3` is stated with the covariances
-`p = Cov(f(X), a(X))` and `q = Cov(g(Y), b(Y))`; formula (6) of the paper turns it into the
-statement about the partial correlation.
+Correlations are written without division, as `cov² ≤ c · Var · Var` in Theorems 1 to 3 and as
+`-√(c · Var · Var) ≤ cov` in Lemma 6 and Theorem 5. The best prediction in `theorem1` is Mathlib's
+conditional expectation. `W μ ν w F G` is the paper's `W(f, g)`, the average of the covariances among
+the admitted and among the rejected. `Assoc` tests association with measurable functions that have
+values in `[0, 1]`, which is the same as all bounded measurable ones after rescaling.
 
 ## What is not proved
 
-- Formula (6), which writes the within-group covariance and variances in terms of `p` and `q`.
-  `../code/check_bounds.py` checks it exactly on random rules.
+- The remarks after the proof of Theorem 1: Doeblin's condition, the list of extensions, and the
+  exchange of the two traits.
+- The minus sign in formula (5). `theorem2` is about the square of the correlation.
+- The closed formula at the end of the proof of Lemma 4. `poly` shows directly that the sum of the
+  three terms is not negative.
 - The bound on the mutual information in Section 4.
-- The two examples in Section 5: that the bound of Theorem 5 is attained whatever the correlation in
-  the population is, and that there is no bound upwards. `../code/check_bounds.py` computes them
-  exactly for some values.
+- The examples in Section 5: that the bound of Theorem 5 is attained whatever the correlation in the
+  population is, that there is no bound upwards, and that both assumptions are needed.
+  `../code/check_bounds.py` computes them exactly for some values.
+- The upper bound for traits `X` and `-Y` that are associated (end of Section 5).
 - Pitt's theorem that normal traits with a nonnegative correlation are associated. It is only quoted.
-- That the bound `1 - α/β` is attained, by an or-rule followed by a coin toss (end of Section 3).
-- That an or-rule exists for every `α`. This is clear, take uniform traits, but Lean only has the
-  equality for each given or-rule. The case `α ≥ 1/2` of equality in Theorem 3, where the admitted
-  and the rejected change places, is not stated separately either.
+- The claims after the proof of Theorem 2: equality in the first two lines of Theorem 1, that the
+  bound `1 - α/β` is attained by an or-rule followed by a coin toss, and the other example of equality.
 - The example with `X = Y` in Section 4. `../code/check_bounds.py` computes it exactly.
 - The formula for normal traits and the numbers in Section 6. `../code/gaussian.py` compares the
   formula with a simulation.
-- That part of Theorem 1 follows from the theorem of Fei and Ferreira Pinto (Section 7).
+- The comparison with Fei and Ferreira Pinto in Section 7: that part of Theorem 1 follows from their
+  Theorem 2.2, the example of a prediction that is not monotone, and that their Theorem 1.6 says the
+  same as Theorem 1 for two fair coins.

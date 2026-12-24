@@ -1,10 +1,10 @@
-Theorem 1: 91475 cases, 0 violations of R2 <= 1 - alpha/beta
+Theorem 1: 91475 cases from 39817 random populations, 0 violations of R2 <= 1 - alpha/beta
 Theorem 2: R2 = 1 - alpha in 2347 of them, 0 not given by an or-rule
 Theorem 1, two traits in Y: 10093 cases, 0 violations
 Theorem 3: 32308 cases, 0 violations, largest ratio to the bound 1.0000
-Lemma and identities behind Theorem 3: 0 failures in 40000 rules
-Lemma 6: 17805 cases, 0 violations
-Theorem 5: 12401 cases, 0 violations, 765 with a negative correlation
+Lemma 4 on 40000 rules, formula (6) on the 39327 with 0 < alpha < 1: 0 failures
+Lemma 6: 9118 cases, 0 violations
+Theorem 5: 765 cases with a negative correlation, out of 12401, 0 violations
 Formulas for the worst pair: 0 failures in 20000 triples
 or-rule s=1/10, t=1/10: rejected 1/100, corr^2 = 1/100, sign -
 or-rule s=1/50, t=1/2: rejected 1/100, corr^2 = 1/100, sign -
@@ -13,3 +13,11 @@ traits that go together, M=0: correlation 0.0000, after rejecting 1/100: -0.1000
 traits that go together, M=1: correlation 0.2366, after rejecting 1/100: -0.1000
 traits that go together, M=100: correlation 0.9991, after rejecting 1/100: -0.1000
 no bound upwards: correlation 0.000050, after rejecting 0.0100: 1.0000
+equality for beta = 3/4 without an or-rule: alpha = 5/8, corr^2 = 1/6, 1 - alpha/beta = 1/6
+positively correlated but not associated, before: 0.9951
+positively correlated but not associated, after rejecting 1/100: -1.0000
+independent, admit iff X != Y: rejected 99/5000, corr -1.0000
+admit iff X = Y, frequency 1/100: mutual information at most 0.0200
+or-rule that admits 1/100: partial correlation -0.9950
+prediction that is not monotone: 0, 1/2, 1/3
+UK Biobank: 8754005 invited, 5.73% took part, by group 8.29%, 5.37%, 3.11%; 1 - alpha/beta = 0.3085, root 0.5554

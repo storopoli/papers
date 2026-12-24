@@ -100,13 +100,15 @@
   among the admitted neither trait explains more than a fraction #box[$1 - alpha$] of the variance of
   the other, whatever the distributions and however the traits are coded. Rejecting one person
   in a hundred can therefore create a correlation of $0.1$, and no more. The proof is a few lines
-  long. The bound is attained only by the rule "admit whoever has at least one of two
-  qualities". If nobody is admitted at a rate above $beta$, the bound improves to
-  $1 - alpha\/beta$. For a rule with no monotonicity at all, the partial correlation of the two
-  traits given admission is at most $sqrt(max(alpha, 1 - alpha))$, and this is sharp too. If the
-  traits already go together in the population and both help with admission, selection can still
-  not push their correlation below $-sqrt(1 - alpha)$, but it can raise it from almost $0$ to $1$.
-  All the theorems are checked in Lean 4.
+  long. The bound on the correlation of two real traits also follows from an inequality of Fei and
+  Ferreira Pinto. New, as far as we know, are the bounds for arbitrary codings of both traits, the case of
+  equality, and a bound for arbitrary rules. Equality holds only for the rule "admit whoever has at least one
+  of two qualities". For a rule with no monotonicity at all, the partial correlation of the two
+  traits given admission is at most $sqrt(max(alpha, 1 - alpha))$, and this is sharp too. If nobody
+  is admitted at a rate above $beta$, the first bound improves to $1 - alpha\/beta$. We also treat
+  traits that are associated in the population. If both help with admission, selection cannot push
+  their correlation below $-sqrt(1 - alpha)$, but it can raise it from almost $0$ to $1$. The
+  theorems are checked in Lean 4.
 
   #v(0.4em)
   *Keywords:* selection bias, Berkson's paradox, collider bias, maximal correlation, association
@@ -121,9 +123,9 @@
 A school turns away one applicant in a hundred. In the whole pool of applicants two qualities
 are independent. How strongly can they be correlated among the ninety-nine who get in?
 
-Some correlation is to be expected. Berkson pointed out in 1946 that two diseases which are
-independent in the population can be associated among hospital patients, and the effect now
-carries his name; Snoep et al. @snoep2014 tell the history. But the school admits almost
+Some correlation is to be expected. In 1946 Berkson gave examples of two diseases that are
+independent in the population and correlated among hospital patients, see @jiang2017, and the
+effect now carries his name. But the school admits almost
 everybody, so one might guess that the effect is negligible. Here is an example where it is
 not. Each quality is missing in $10%$ of the applicants, independently, and the school rejects
 only those who lack both. That is $1%$ of them, and among the admitted the correlation of the two
@@ -164,29 +166,41 @@ The left side of the first line is the variance explained by the best possible p
 $f(X)$ from $Y$, linear or not. So the theorem bounds an $R^2$, and the title is its short form.
 
 It can also be read backwards. If two traits are independent in the population and have
-correlation $r$ in a sample selected by a monotone rule, then the rule rejected at least a
+correlation $r$ among the people admitted by a monotone rule, then the rule rejected at least a
 share $r^2$ of the population. Anybody who wants to explain away a correlation of $0.5$ in this way
-has to argue that at least a quarter of the population was turned away.
+has to argue that at least a quarter of the population was turned away. (In a finite sample there
+is sampling error on top of this.)
 
-@thm:equality below says that the example of the school is the only kind of example where
-the bound $1 - alpha$ is attained, and @thm:partial treats rules that are not monotone.
+A part of @thm:main is known. Fei and Ferreira Pinto @fei2025 study random walks on the hypercube,
+and an inequality of theirs implies the third line when $g$ is nondecreasing. So the
+bound of $0.1$ for the correlation of two real traits is a consequence of their work, although they do not
+speak of selection. For nondecreasing $g$ the second line follows as well. As far as we know, the
+following is new.
 
-In practice two traits are rarely independent. @thm:assoc is about traits that already go together
-in the population, in a sense that @sec:assoc makes precise, when both of them help with admission.
-Then the correlation among the admitted is still at least $-sqrt(1 - alpha)$, however strong it was
-before. It can fall a long way. In one of our examples it is $0.999$ in the population, and $-0.1$
-after $1%$ was rejected. This example depends on outliers: the rejected people have extreme values of
-both traits, and they alone carry the positive correlation. Upwards there is no limit at all. A
-rule that rejects very few people can turn a correlation close to $0$ into $1$, and our example of this
-uses outliers as well.
+- The second and third lines of @thm:main for functions $g$ that are not monotone, and the first line.
+  The best prediction of $f(X)$ need not be monotone in $Y$, even if $f$ is, so the first line
+  does not follow from the known case directly. (If $w$ is monotone in both traits, one can exchange
+  them. Then the first line with $1 - alpha$ on the right is known for monotone $f$.)
+- @thm:equality, which says that the example of the school is the only kind of example where the
+  bound $1 - alpha$ is attained.
+- @thm:partial, a sharp bound for rules that need not be monotone. It is about the partial
+  correlation given admission, and it rests on an inequality for the two admission rates,
+  @lem:cube.
 
-Part of
-@thm:main was known: for monotone $g$ the last line follows from an inequality of Fei and
-Ferreira Pinto @fei2025, and so does @thm:assoc. @sec:related says exactly what is theirs and what
-is new here.
+@sec:related says in more detail what is theirs and what is ours.
+
+In practice two traits are rarely independent. @thm:assoc is about traits that are _associated_ in
+the population. This is more than being positively correlated; @sec:assoc has the definition, and
+an example that shows the difference. If both traits help with admission, the correlation among the
+admitted is still at least $-sqrt(1 - alpha)$, however strong it was before. This is again a
+consequence of the inequality of Fei and Ferreira Pinto. The correlation can fall a long way. In one of our examples it is
+$0.999$ in the population, and $-0.1$ after $1%$ was rejected. This example depends on outliers: the
+rejected people have extreme values of both traits, and they alone carry the positive correlation.
+Upwards there is no limit at all. A rule that rejects very few people can turn a correlation close
+to $0$ into $1$, and our example of this uses outliers as well.
 
 // ================================================================ 2
-= Proof of the bound
+= Proof of the bound <sec:proof>
 
 Let $V = Vs f(X)$ and let $R = Es [Vs (f(X) | Y)]$ be the part of it that $Y$ does not explain.
 Let $X'$ be an independent copy of $X$, independent of $Y$, and write $D = (f(X) - f(X'))^2$. The
@@ -214,7 +228,19 @@ For the other two lines, put $h(Y) = Es [f(X) | Y]$. Then
 $Cs (f(X), g(Y)) = Cs (h(Y), g(Y))$, and by the Cauchy--Schwarz inequality
 $ Cs (f(X), g(Y))^2 <= Vs h(Y) dot Vs g(Y) <= (1 - alpha / beta) thin Vs f(X) dot Vs g(Y). $ <eq:cs>
 This is the third line. Now choose $f(X) = Es [g(Y) | X]$. The covariance on the left becomes
-$Vs f(X)$, and dividing by it gives the second line. #qed
+$Vs f(X)$, and dividing by it gives the second line. (If it is zero, there is nothing to prove.) #qed
+
+There is another way to read this proof. Start from an admitted person with $X = x$. Draw $Y$ from
+its law among the admitted with this $x$, and then draw $X''$ from the law of $X$ among the admitted
+with this $Y$. By @eq:assoc, the density of $X''$ at $x'$, with respect to the original law of $X$, is
+$
+  upright(E) [(w(x, Y) w(x', Y)) / (a(x) b(Y))] >= a(x') / beta = alpha / beta dot a(x') / alpha.
+$
+The last fraction is the density of $X$ among the admitted. So whatever $x$ was, with probability at least
+$alpha\/beta$ the new value is a fresh draw from the admitted. This is Doeblin's minorization
+condition for Markov chains, see @makur2024. It implies
+$Cs (f(X), f(X'')) <= (1 - alpha\/beta) thin Vs f(X)$, and the left side is $Vs (Es [f(X) | Y])$. What is
+special to selection is only that monotone rules satisfy the condition, by @eq:assoc.
 
 The monotonicity of $w$ was used only for @eq:assoc. So the theorem holds whenever any two of the
 functions $w(x, dot)$ are nonnegatively correlated, and in particular in the following cases.
@@ -230,11 +256,12 @@ If $X$ is real too and $w$ is monotone in both arguments, the roles can be excha
 $beta$ can be the smaller of the upper bounds for $a(X)$ and $b(Y)$.
 
 // ================================================================ 3
-= The only way to attain it
+= The only way to attain it <sec:equality>
 
 Fix a set $G$ of values of $X$ and a set $H$ of values of $Y$, and admit everybody with $X in G$ or
 $Y in H$. We call this an _or-rule_. Let $s$ and $t$ be the probabilities that the first and the
-second quality are missing. The rejected share is $1 - alpha = s t$. Among the admitted, nobody
+second quality are missing, and suppose that $0 < s, t < 1$. The rejected share is
+$1 - alpha = s t$. Among the admitted, nobody
 lacks both, the first is missing with probability $s(1 - t)\/(1 - s t)$ and the second with
 probability $t(1 - s)\/(1 - s t)$. The covariance of the two indicators is
 $ - (s t (1 - s)(1 - t)) / (1 - s t)^2, $
@@ -279,9 +306,15 @@ give $-0.1$ just as well.
   the third point $g$ has one value on $H$ and one off $H$.
 ]
 
+With $g(Y) = Es [f(X) | Y]$ or $f(X) = Es [g(Y) | X]$, the theorem also describes the cases of
+equality in the first two lines of @thm:main when $beta = 1$.
+
 The bound $1 - alpha\/beta$ is attained as well. Take an or-rule and keep each person that it
 admits with probability $beta$, independently. The law of the admitted does not change, the
-largest admission rate is $beta$, and $1 - alpha\/beta$ is again $s t$.
+largest admission rate is $beta$, and $1 - alpha\/beta$ is again $s t$. For $beta < 1$ there are other
+cases of equality, which we do not describe. In one of them $X$ and $Y$ are fair coins with values
+$0$ and $1$, and $w(0, 0) = 0$, $w(0, 1) = 1\/2$, $w(1, 0) = w(1, 1) = 1$. Then $alpha = 5\/8$ and
+$beta = 3\/4$, and the squared correlation among the admitted is $1\/6 = 1 - alpha\/beta$.
 
 // ================================================================ 4
 = Any rule: controlling for admission <sec:any>
@@ -294,6 +327,7 @@ What does stay small is the mutual information. The law of the admitted has a de
 $w\/alpha <= 1\/alpha$ with respect to the law of $(X, Y)$, which is a product law. So its relative
 entropy with respect to a product law is at most $log(1\/alpha)$, and the mutual information of $X$ and
 $Y$ among the admitted, which is the smallest such relative entropy, is at most $log(1\/alpha)$ too.
+(The logarithm is the natural one.)
 This argument is standard; Holenstein uses it for repeated games, in the proof of Lemma 5 of
 @holenstein2006. In the
 example it gives a mutual information of at most $0.02$, and still the correlation is $1$. Little
@@ -316,8 +350,9 @@ collider bias: adjusting for a common effect of $X$ and $Y$ creates a correlatio
   Let $0 < alpha < 1$ and let $w$ be any measurable rule. If $f(X)$ and $g(Y)$ have finite
   variance in the population, then
   $ W(f, g)^2 <= max(alpha, 1 - alpha) thin W(f, f) thin W(g, g), $
-  so that $|rho| <= sqrt(max(alpha, 1 - alpha))$ when $rho$ is defined. For every $alpha$ there is a
-  rule and a pair $f, g$ with equality.
+  so that $|rho| <= sqrt(max(alpha, 1 - alpha))$ when $rho$ is defined. The bound is sharp: for every
+  $alpha$ in $(0, 1)$ there are independent traits, a rule that admits the share $alpha$, and functions $f$
+  and $g$ such that $W(f, f)$ and $W(g, g)$ are positive and equality holds.
 ] <thm:partial>
 
 The proof does not use @thm:main. It rests on the following inequality for the two admission
@@ -364,7 +399,8 @@ rates.
       <= alpha thin s^2 thin W(f, f) thin W(g, g).
   $
 
-  For equality with $alpha <= 1\/2$ take an or-rule and the two indicators. Among the rejected both are
+  For equality with $alpha <= 1\/2$ let $X$ and $Y$ be uniform on $[0, 1]$, and take an or-rule in which
+  each quality is missing with probability $sqrt(1 - alpha)$, and the two indicators. Among the rejected both are
   zero, so $rho = Rs (ind_G (X), ind_H (Y)) = -sqrt(1 - alpha)$. For $alpha >= 1\/2$ exchange the names of the
   admitted and the rejected.
 ]
@@ -378,13 +414,14 @@ admits $1%$, the partial correlation is $-0.995$.
 
 So far $X$ and $Y$ were independent before the selection. Often they are not. Talent and diligence
 may go together in the pool of applicants, and one may ask how far selection can move their
-correlation. The answer depends on the direction. A selection that rejects very few people can
-raise the correlation from almost $0$ to $1$, but it cannot push it below $-sqrt(1 - alpha)$, which is
-the same limit as for independent traits.
+correlation. Suppose that both traits help with admission. Then the answer depends on the
+direction. A selection that rejects very few people can raise the correlation from almost $0$ to $1$.
+But if the traits are associated, in the sense that we define now, it cannot push the correlation below
+$-sqrt(1 - alpha)$, which is the same limit as for independent traits.
 
 Let $X$ and $Y$ be real. They are called _associated_ if $phi(X, Y)$ and $psi(X, Y)$ are
-nonnegatively correlated for all bounded functions $phi$ and $psi$ that are nondecreasing in both
-arguments. Independent traits are associated, which one sees by using Chebyshev's inequality first
+nonnegatively correlated for all bounded measurable functions $phi$ and $psi$ that are nondecreasing
+in both arguments. Independent traits are associated, which one sees by using Chebyshev's inequality first
 for $y$ and then for $x$. Jointly normal traits are associated if and only if their correlation is not
 negative. This is a theorem of Pitt, see @koldobsky1995.
 
@@ -398,8 +435,15 @@ negative. This is a theorem of Pitt, see @koldobsky1995.
 
 Here $beta$ bounds every single chance of admission, and not only the averages $b(y)$ as in
 @thm:main. So a correlation of $-0.5$ among the admitted still means that at least a quarter of the
-population was turned away, even if we only know that the traits go together in the
+population was turned away, even if we only know that the traits are associated in the
 population and that both of them help.
+
+Both assumptions are needed. For the first, a positive correlation is not enough. Let $(X, Y)$ be $(0, 1)$ or
+$(1, 0)$ with probability $0.495$ each, and $(-100, -100)$ with probability $0.01$. The correlation is
+$0.995$. Turn away only the people with $X = Y = -100$. This rule is nondecreasing in both traits and rejects
+$1%$, and among the admitted the correlation is $-1$. For the second, let $X$ and $Y$ be independent
+with values $0$ and $1$, let $P(X = 0) = P(Y = 1) = 1%$, and admit whoever has $X != Y$. This rejects
+less than $2%$, and the correlation is again $-1$.
 
 The strength of the correlation in the population does not appear in the bound, and it cannot.
 Take an or-rule for two independent qualities, missing with probabilities $s$ and $t$. Give a
@@ -427,6 +471,9 @@ $M$ is large.
   then $op("Cov")(xi, eta) >= - sqrt((1 - c) op("Var") xi op("Var") eta)$.
 ] <lem:fei>
 
+They state it for $0 <= c < 1$. For $c = 0$ it is the Cauchy--Schwarz inequality, and the case $c = 1$ follows by
+letting $c$ increase to $1$.
+
 #proof(of: [@thm:assoc])[
   Fix $s$ and $t$. Since $w$ is nonnegative and nondecreasing, so are $phi = w ind{f >= s}$ and
   $psi = w ind{g >= t}$. We have $w >= w^2\/beta$, and $X$ and $Y$ are associated. Therefore
@@ -439,8 +486,10 @@ $M$ is large.
   This is @eq:fei for the law of the admitted with $c = alpha\/beta$, and the lemma applies.
 ]
 
-Fei and Ferreira Pinto prove the lemma by an integral transformation. Here is a more direct proof,
-which is new as far as we know.
+Fei and Ferreira Pinto prove the lemma by an integral transformation. Here is a second proof. It
+shares some steps with theirs: Hoeffding's formula, the two lower bounds for the joint
+probabilities, and the function $q$ below. New, as far as we know, are the explicit worst
+pair and the coin that describes it.
 
 #proof(of: [@lem:fei])[
   We compare $xi$ and $eta$ with the worst pair that has the same two distributions. For $0 <= u <= 1$
@@ -488,7 +537,7 @@ associated and $w$ is nondecreasing in $x$ and nonincreasing in $y$, replace $Y$
 correlation among the admitted is at most $sqrt(1 - alpha\/beta)$.
 
 // ================================================================ 6
-= What the bound says in practice
+= What the bound says in practice <sec:practice>
 
 The bound is a worst case, and typical rules do less. Suppose that $X$ and $Y$ are independent standard
 normal and that people are admitted when $X + Y > c$. With $z = c\/sqrt(2)$,
@@ -530,88 +579,108 @@ $1 - alpha$ is close to $1$ and useless. The ratio $alpha\/beta$ can still help,
 change if all admission probabilities are multiplied by the same constant. If no value of $Y$ is
 admitted at more than twice the average rate, then $R^2 <= 1\/2$, no matter how small $alpha$ is.
 
-UK Biobank is an example. It invited about $9.2$ million people and $5.45%$ of them took part. By
-area deprivation in three groups, the rate was $8.3%$ in the least deprived group and $3.1%$ in the most
-deprived one @fry2017. Let $Y$ be the deprivation group, and let $X$ be any trait that is independent of
-it among those invited. Suppose also that, for every value of $X$, participation does not increase
-with deprivation. Then $1 - alpha\/beta = 1 - 5.45\/8.3 approx 0.34$. Among the participants, the
-deprivation group explains at most $34%$ of the variance of any function of $X$, and the
-correlation is at most $0.59$. That is still a weak statement. But it uses nothing except two
-published rates and the monotonicity assumption, and it covers every such $X$ at once.
+UK Biobank is an example. It invited about $9.2$ million people. Fry et al. @fry2017 (Web Table 2)
+give the numbers by area deprivation, in three groups, for the $8.75$ million of them whose area is
+known. Of these, $5.73%$ took part: $8.29%$ in the least deprived group, $5.37%$ in the middle one
+and $3.11%$ in the most deprived one. Take these $8.75$ million people as the population. Let $Y$ be the
+deprivation group, and let $X$ be any trait that is independent of it in this population. Suppose also
+that, for every value of $X$, participation does not increase with deprivation. Then
+$1 - alpha\/beta = 1 - 5.73\/8.29 approx 0.31$. Among the participants, the deprivation group explains at
+most $31%$ of the variance of any function of $X$, and the correlation is at most $0.56$. That is still a
+weak statement. But it uses nothing except published counts, independence and the monotonicity
+assumption, and it covers every such $X$ at once.
 
 @thm:main needs independence in the population and monotonicity in one trait.
 The second can fail in practice, for instance when both very healthy and very ill people are
 likely to volunteer. Without independence, @thm:assoc still limits how negative the correlation can
-become. An upper limit needs a stronger assumption than association, as the example with the coin
-shows, and we do not know a natural one.
+become, if the traits are associated and both help with admission. An upper limit needs a stronger
+assumption than association, as the example with the coin shows, and we do not know a natural one.
 
 // ================================================================ 6
 = Related work <sec:related>
 
-The closest result comes from a different field. Fei and Ferreira Pinto @fei2025 study random walks
-on monotone subsets of the hypercube, and for this they prove an "approximate FKG inequality": on
-such a set of density $alpha$, two increasing functions have correlation at least $-sqrt(1 - alpha)$
+The closest results come from a different field. Fei and Ferreira Pinto @fei2025 study random walks
+on monotone subsets of the hypercube. We use the numbering of #link("https://arxiv.org/abs/2505.02685")[arXiv:2505.02685]. For a
+monotone set of density $alpha$ they prove an "approximate FKG inequality": on
+such a set, two increasing functions have correlation at least $-sqrt(1 - alpha)$
 (their Theorem 1.12). It follows from @lem:fei, which is their Theorem 2.2. @thm:assoc is the
-same statement for associated traits and admission probabilities, and we claim no more for it than
-the two examples and the new proof of the lemma.
+same statement for associated traits and admission probabilities, with the same proof, and we claim no more for it than
+the examples and the second proof of the lemma.
 
 Their inequality also contains a part of @thm:main. Let $g$ be nondecreasing. Among the admitted, by @eq:assoc applied to $w(x, dot)$ and
-$ind{g >= t}$,
+$ind{g >= t}$, and because $b(Y) <= beta$,
 $
   P_* (f(X) >= s, g(Y) >= t) >= P_* (f(X) >= s) thin P(g(Y) >= t)
     >= alpha / beta thin P_* (f(X) >= s) thin P_* (g(Y) >= t),
 $
 so @eq:fei holds with $c = alpha\/beta$. Their theorem, applied to $f$ and to $-f$, gives the third
-line of @thm:main for arbitrary $f$ and nondecreasing $g$. As far as we know the other parts are
-new: arbitrary $g$, and with it the statements about explained variance, since the best predictor
-of $f(X)$ need not be monotone in $Y$; the case of equality; and @thm:partial. Equality in
+line of @thm:main for arbitrary $f$ and nondecreasing $g$. With $f(X) = Es [g(Y) | X]$ it gives the
+second line for nondecreasing $g$. It does not give the first line, because the best
+prediction of $f(X)$ need not be monotone in $Y$. For instance, let $X$ and $Y$ be uniform on ${0, 1, 2}$.
+Admit everybody with $X = 0$, those with $X = 1$ if $Y = 2$, and those with $X = 2$ if $Y >= 1$. Let $f$ be the
+indicator of $X = 2$. Then the prediction is $0$, $1\/2$ and
+$1\/3$ for $Y = 0, 1, 2$. Only if $X$ is real, $w$ is monotone in both arguments and $f$ is monotone can we
+exchange the roles of $X$ and $Y$. Then the first line follows as well, but with a bound for $a(X)$ in
+place of $beta$. As far as we know the rest of @thm:main is new, and so are the case of equality and @thm:partial. Equality in
 @lem:fei is a different matter, since it is attained by laws that do not come from or-rules
-(their Example 4). Chang, Sun and Yu @chang2025 give a short proof of another inequality from the
-same paper.
+(their Example 4).
+
+They also have a result for functions that need not be monotone, a Poincaré
+inequality on monotone sets (their Theorem 1.6). It bounds the variance of a function by the effect of changing one
+coordinate at a time. For the square ${0, 1}^2$, that is, for two fair coins, it says the same as
+@thm:main with $beta = 1$ and $w$ the indicator of the set: the maximal correlation, which we define below, is at most
+$sqrt(1 - alpha)$. For more coordinates we do not know an implication in either direction. Chang, Sun and Yu
+@chang2025 give a short proof of this Poincaré inequality with a constant that is worse by a factor of $2$.
 
 The largest correlation of $f(X)$ and $g(Y)$ over all $f$ and $g$ is known as the maximal
 correlation, see Peyre @peyre2010. In this language @thm:main says that the maximal correlation of
 the two traits among the admitted is at most $sqrt(1 - alpha\/beta)$.
 
-In epidemiology, the size of selection bias has been studied by formulas, simulations and
+In epidemiology, selection bias has been studied by formulas, simulations and
 sensitivity analysis. Jiang and Ding @jiang2017 determine its direction for a binary exposure and a
 binary outcome: if both change the chance of selection in the same direction and do not interact
 positively, then the odds ratio among the selected is a lower bound for the true one. They do not
 bound the size. Nguyen, Dafoe and Ogburn @nguyen2019 derive the bias for binary variables in a
 class of models. Munafò et al. @munafo2018 simulate selection into a cohort like UK Biobank and find
 that modest influences on participation can give misleading associations. Banack et al. @banack2025
-review what drives the magnitude of the bias. Zetterstrom, Sjölander and Waernbaum @zetterstrom2025 study
-sharp bounds for causal effects under selection, in terms of sensitivity parameters that the
-analyst has to specify. We did not find a bound by the selection rate alone in this literature.
+review what drives the magnitude of the bias. Smith and VanderWeele @smith2019 bound the bias of a
+causal effect by simple expressions in parameters that the analyst has to specify, and Zetterstrom,
+Sjölander and Waernbaum @zetterstrom2025 study sharp bounds of this kind. Zetterstrom and Waernbaum
+@zetterstrom2026 describe an "assumption-free" bound that needs only the observed data and the share selected.
+We did not find a bound by the selection rate alone in this literature.
 
 // ================================================================ 7
 = Formal proofs and checks
 
-All four theorems are proved in Lean 4 with Mathlib. The complete program is printed in the
-supplement. It covers the version with $beta$, the explained variances as variances of
-conditional expectations, the "if and only if" in @thm:equality, the equality in
-@thm:partial for or-rules, and @lem:fei with the proof given here. It uses only the three standard
-axioms of Lean.
+All four theorems are proved in Lean 4 with Mathlib. So are @lem:cube, the identities @eq:pq, and
+@lem:fei with essentially the proof given here. The program uses only the three standard axioms of Lean. It is
+available at #link("https://github.com/storopoli/papers")[`github.com/storopoli/papers`], together with the
+scripts and the output that we mention below.
 
-The Lean statements differ from ours in three places. @thm:main is proved under the hypothesis
+The Lean statements differ from ours in form. Correlations are written without division: the
+third line of @thm:main, for instance, bounds $Cs (f(X), g(Y))^2$ by $1 - alpha\/beta$ times the product of the variances. @thm:main is proved under the hypothesis
 @eq:assoc, and a separate lemma derives this hypothesis for monotone rules when $Y$ is real or takes values in
-any other linear order. @thm:partial is stated in terms of $p$ and $q$, as the inequality
-$ (p q)^2 <= max(alpha, 1 - alpha) thin (s op("Var") f(X) - p^2) (s op("Var") g(Y) - q^2), $
-which is the same by @eq:pq. @thm:assoc is stated for two nondecreasing functions of any number of
-associated traits, and it is also proved that independent traits are associated. The identities
-@eq:pq themselves are not formalized. Neither are the
-claim that the bound with $beta$ is attained, the
-example with $X = Y$, the bound on the mutual information, the two examples in @sec:assoc, Pitt's
-theorem, the numbers for UK Biobank, and the argument in @sec:related that part of
-@thm:main follows from the theorem of Fei and Ferreira Pinto. The formula for normal traits
-behind @fig:curves is not formalized either; we compared it with a simulation.
+any other linear order. @thm:assoc is stated for two nondecreasing functions of any number of
+associated traits. Association is defined there with functions that have values in $[0, 1]$, which is the
+same after rescaling, and it is also proved that independent traits are associated.
 
-We also tested the inequalities on random small populations in exact rational arithmetic. There
-was no violation of @thm:main in more than $100000$ cases or of @thm:partial in more than
-$32000$, and each of the $2347$ cases with equality in the first test came from an or-rule.
-@lem:cube and the identities @eq:pq held for all of $40000$ random rules. For @lem:fei and
-@thm:assoc there was no violation in more than $17000$ and $12000$ cases, and the examples in @sec:assoc were
-computed exactly as well. The Lean project, the scripts and their output accompany the paper.
+The following is not formalized.
+
+- In @sec:proof and @sec:equality: the reading with Doeblin's condition, the list of extensions of @thm:main, the exchange of the
+  two traits, the minus sign in @eq:or (Lean has the square), and the claims about equality after the proof of @thm:equality.
+- In @sec:any: the example with $X = Y$, the bound on the mutual information, and the closed formula at the end of
+  the proof of @lem:cube. Lean shows directly that the sum there is not negative.
+- In @sec:assoc: the examples, Pitt's theorem, and the upper bound for $X$ and $-Y$.
+- In @sec:practice and @sec:related: the formula for normal traits, the numbers for UK Biobank, and the comparison with
+  the theorems of Fei and Ferreira Pinto.
+
+We compared the formula for normal traits with a simulation. We also tested the inequalities on
+random small populations in exact rational arithmetic, and found no violation. There were more than $100000$ comparisons for
+@thm:main, on about $50000$ populations, and more than $32000$ for @thm:partial. Each of the $2347$ cases with
+equality in the test with one trait $Y$ came from an or-rule. A lower bound for a correlation can fail only if the
+correlation is negative; there were $9118$ such cases for @lem:fei and $765$ for @thm:assoc. @lem:cube held for all of $40000$ random
+rules, and the identities @eq:pq for the $39327$ of them with $0 < alpha < 1$. The numerical examples were
+computed by script as well.
 
 #heading(numbering: none)[Use of AI]
 
@@ -620,4 +689,5 @@ Code. The model searched the literature, found and wrote the proofs, wrote the L
 the scripts, and drafted the text. The author chose the topic, directed the work, and takes
 responsibility for the content.
 
+#set text(size: 10pt)
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])

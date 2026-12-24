@@ -27,6 +27,7 @@ local notation "α" => rate μ ν w
 local notation "P" => law μ ν w
 local notation "f₁" => fun p : X × Y ↦ f (Prod.fst p)
 local notation "g₂" => fun p : X × Y ↦ g (Prod.snd p)
+local notation "w₂" => fun p : X × Y ↦ w (Prod.fst p) (Prod.snd p)
 
 /-! ### Tools -/
 
@@ -105,6 +106,19 @@ lemma law (hα : 0 < α) : IsProbabilityMeasure P ∧ ∀ h : X × Y → ℝ,
       (Integrable h P → Integrable (fun p ↦ h p * w p.1 p.2) (μ.prod ν)) :=
   sel_law hw.meas (fun _ ↦ hw.nn _ _) hα
 end Rule
+
+/-- Lebesgue measure on `(0, 1)`. -/
+def unif : Measure ℝ := volume.restrict (Ioo 0 1)
+instance : IsProbabilityMeasure unif := ⟨by simp [unif]⟩
+lemma unif_ae : ∀ᵐ u ∂unif, u ∈ Ioo (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioo
+
+lemma unif_real {A : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
+    (h : ∀ u ∈ Ioo (0 : ℝ) 1, u ∈ A ↔ a ≤ u ∧ u ≤ b) : unif.real A = max (b - a) 0 := by
+  have e : unif.real A = unif.real (Icc a b) := measureReal_congr <| by
+    filter_upwards [unif_ae] with u hu using h u hu
+  have e' : unif.real (Icc a b) = volume.real (Icc a b ∩ Icc 0 1) := by
+    rw [unif, restrict_Ioo_eq_restrict_Icc, measureReal_restrict_apply measurableSet_Icc]
+  rw [e, e', inter_eq_left.2 (Icc_subset_Icc ha hb), Real.volume_real_Icc]
 
 /-! ### Theorem 1 -/
 
@@ -536,45 +550,176 @@ lemma half (hw : Rule w) (h : 1 / 2 ≤ α) (hf : MemLp f 2 μ) (hg : MemLp g 2 
     (by rw [va, vb]; simpa using cube hw h) (variance_nonneg _ _) (variance_nonneg _ _)
     (cs hf hw.l2) (cs hg hw.swap.l2)
 
-theorem theorem3 (hw : Rule w) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
+/-- The rule that admits exactly the people whom `w` rejects. -/
+lemma Rule.compl (hw : Rule w) : (Rule fun x y ↦ 1 - w x y) ∧
+    rate μ ν (fun x y ↦ 1 - w x y) = 1 - α :=
+  ⟨⟨measurable_const.sub hw.meas, fun x y ↦ sub_nonneg.2 (hw.le x y),
+    fun x y ↦ sub_le_self _ (hw.nn x y)⟩, by simp [rate, integral_sub (integrable_const _) hw.int]⟩
+
+/-- Theorem 3 in terms of `p` and `q`. -/
+lemma pq_bound (hw : Rule w) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
     let p := cov[f, row ν w; μ]; let q := cov[g, col μ w; ν]
     (p * q) ^ 2 ≤ max α (1 - α) * (α * (1 - α) * Var[f; μ] - p ^ 2)
       * (α * (1 - α) * Var[g; ν] - q ^ 2) := by
   intro p q
   rcases le_total (1 / 2) α with h | h
   · rw [max_eq_left (by linarith)]; exact half hw h hf hg
-  · have hw' : Rule fun x y ↦ 1 - w x y := ⟨measurable_const.sub hw.meas,
-      fun x y ↦ sub_nonneg.2 (hw.le x y), fun x y ↦ sub_le_self _ (hw.nn x y)⟩
+  · obtain ⟨hw', c⟩ := hw.compl (μ := μ) (ν := ν)
     have a : row ν (fun x y ↦ 1 - w x y) = fun x ↦ 1 - row ν w x := funext fun x ↦ by
       simp [row, integral_sub (integrable_const _) (hw.intl x)]
     have b : col μ (fun x y ↦ 1 - w x y) = fun y ↦ 1 - col μ w y := funext fun y ↦ by
       simp [col, integral_sub (integrable_const _) (hw.swap.intl y)]
-    have c : rate μ ν (fun x y ↦ 1 - w x y) = 1 - α := by
-      simp [rate, integral_sub (integrable_const _) hw.int]
     have := half hw' (by rw [c]; linarith) hf hg
     rw [a, b, c, covariance_const_sub_right (hw.l2.integrable one_le_two),
       covariance_const_sub_right (hw.swap.l2.integrable one_le_two)] at this
     rw [max_eq_right (by linarith)]
     convert this using 1 <;> ring
 
-/-- For `α ≤ 1 / 2`, the rule "`x ∈ G` or `y ∈ H`" attains the bound. -/
-theorem theorem3_sharp {G : Set X} {H : Set Y} (hG : MeasurableSet G) (hH : MeasurableSet H) :
-    let w := orRule G H; let f := G.indicator (1 : X → ℝ); let g := H.indicator (1 : Y → ℝ)
-    let a := rate μ ν w; let p := cov[f, row ν w; μ]; let q := cov[g, col μ w; ν]
-    (p * q) ^ 2 = (1 - a) * (a * (1 - a) * Var[f; μ] - p ^ 2)
-      * (a * (1 - a) * Var[g; ν] - q ^ 2) := by
-  intro w f g a p q
-  have c : col μ w = row μ (orRule H G) := funext fun y ↦ congrArg (integral μ) <| funext fun x ↦ by
-    by_cases x ∈ G <;> by_cases y ∈ H <;> simp [w, orRule, *]
-  have i : f =ᵐ[μ] fun z ↦ 1 * G.indicator 1 z + 0 := .of_forall fun z ↦ by simp [f]
-  have j : g =ᵐ[ν] fun z ↦ 1 * H.indicator 1 z + 0 := .of_forall fun z ↦ by simp [g]
-  have hf : AEMeasurable f μ := (measurable_const.indicator hG).aemeasurable
-  have hg : AEMeasurable g ν := (measurable_const.indicator hH).aemeasurable
-  simp only [p, q, c, a, w, rate_or hG hH, ← covariance_self hf, ← covariance_self hg,
-    cov_ind hG hG i i, cov_ind hH hH j j, inter_self, cov_ind hG hG i (.of_forall (row_or
-      (ν := ν) hH)), cov_ind hH hH j (.of_forall (row_or (ν := μ) hG))]
-  ring
+/-- `W(f, g)`: the covariance among the admitted and the one among the rejected, averaged. -/
+def W (μ : Measure X) (ν : Measure Y) (w : X → Y → ℝ) (φ ψ : X × Y → ℝ) : ℝ :=
+  rate μ ν w * cov[φ, ψ; law μ ν w]
+    + (1 - rate μ ν w) * cov[φ, ψ; law μ ν fun x y ↦ 1 - w x y]
 
+lemma W_compl (hw : Rule w) (φ ψ : X × Y → ℝ) : W μ ν (fun x y ↦ 1 - w x y) φ ψ = W μ ν w φ ψ := by
+  simp only [W, hw.compl.2, sub_sub_cancel]; ring
+
+lemma one_group (hw : Rule w) (hα : 0 < α) {φ ψ : X × Y → ℝ} (h : MemLp φ 2 (μ.prod ν))
+    (k : MemLp ψ 2 (μ.prod ν)) : α * cov[φ, ψ; P] = ∫ p, φ p * ψ p * w p.1 p.2 ∂μ.prod ν
+      - (∫ p, φ p * w p.1 p.2 ∂μ.prod ν) * (∫ p, ψ p * w p.1 p.2 ∂μ.prod ν) / α := by
+  obtain ⟨hP, hI⟩ := hw.law hα
+  have l {φ : X × Y → ℝ} (h : MemLp φ 2 (μ.prod ν)) : MemLp φ 2 P := by
+    refine h.of_measure_le_smul (c := ENNReal.ofReal α⁻¹) ENNReal.ofReal_ne_top ?_
+    rw [law, sel, ← withDensity_const]
+    refine withDensity_mono (.of_forall fun p ↦ ENNReal.ofReal_le_ofReal ?_)
+    exact (div_le_div_of_nonneg_right (hw.le _ _) hα.le).trans_eq (one_div _)
+  rw [covariance_eq_sub (l h) (l k), (hI _).1, (hI φ).1, (hI ψ).1]
+  simp only [Pi.mul_apply]; field_simp
+
+lemma W_eq (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) {φ ψ : X × Y → ℝ} (h : MemLp φ 2 (μ.prod ν))
+    (k : MemLp ψ 2 (μ.prod ν)) : W μ ν w φ ψ = cov[φ, ψ; μ.prod ν] - cov[φ, w₂; μ.prod ν]
+      * cov[ψ, w₂; μ.prod ν] / (α * (1 - α)) := by
+  have lw : MemLp w₂ 2 (μ.prod ν) :=
+    .of_bound hw.meas.aestronglyMeasurable 1 (.of_forall fun p ↦ hw.abs _ _)
+  have hk : Integrable (fun p ↦ φ p * ψ p) (μ.prod ν) := h.integrable_mul k
+  have hkw : Integrable (fun p ↦ φ p * ψ p * w p.1 p.2) (μ.prod ν) :=
+    hk.mul_bdd (c := 1) hw.meas.aestronglyMeasurable (.of_forall fun p ↦ hw.abs _ _)
+  obtain ⟨hc, r⟩ := hw.compl (μ := μ) (ν := ν)
+  have g2 := one_group hc (by rw [r]; linarith) h k
+  rw [r] at g2
+  rw [W, one_group hw hα h k, g2, covariance_eq_sub h k, covariance_eq_sub h lw,
+    covariance_eq_sub k lw, show ∫ p : X × Y, w p.1 p.2 ∂μ.prod ν = α from rfl]
+  simp only [mul_sub (_ : ℝ) 1 (w _ _), mul_one, Pi.mul_apply]
+  have i {φ : X × Y → ℝ} (h : MemLp φ 2 (μ.prod ν)) : ∫ p, (φ p - φ p * w p.1 p.2) ∂μ.prod ν = _ :=
+    integral_sub (h.integrable one_le_two) (h.integrable_mul lw)
+  rw [integral_sub hk hkw, i h, i k]
+  have : 1 - α ≠ 0 := by linarith
+  field_simp; ring
+
+/-- Formula (6). -/
+lemma formula6 (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
+    let p := cov[f, row ν w; μ]; let q := cov[g, col μ w; ν]; let s := α * (1 - α)
+    W μ ν w f₁ g₂ = -(p * q) / s ∧ W μ ν w f₁ f₁ = Var[f; μ] - p ^ 2 / s ∧
+      W μ ν w g₂ g₂ = Var[g; ν] - q ^ 2 / s := by
+  intro p q s
+  have lF : MemLp f₁ 2 (μ.prod ν) := hf.comp_fst ν
+  have lG : MemLp g₂ 2 (μ.prod ν) := hg.comp_snd μ
+  have lw : MemLp w₂ 2 (μ.prod ν) :=
+    .of_bound hw.meas.aestronglyMeasurable 1 (.of_forall fun p ↦ hw.abs _ _)
+  have iF : ∫ p : X × Y, f p.1 ∂μ.prod ν = ∫ x, f x ∂μ := by simp [integral_fun_fst]
+  have iG : ∫ p : X × Y, g p.2 ∂μ.prod ν = ∫ y, g y ∂ν := by simp [integral_fun_snd]
+  have hp : cov[f₁, w₂; μ.prod ν] = p := by
+    rw [covariance_eq_sub lF lw, integral_prod _ (lF.integrable_mul lw), iF]
+    simp only [p, covariance_eq_sub hf hw.l2, hw.mean_row, Pi.mul_apply,
+      integral_const_mul]; rfl
+  have hq : cov[g₂, w₂; μ.prod ν] = q := by
+    rw [covariance_eq_sub lG lw, integral_prod_symm _ (lG.integrable_mul lw), iG]
+    simp only [q, covariance_eq_sub hg hw.swap.l2, hw.mean_col, Pi.mul_apply,
+      integral_const_mul]; rfl
+  have FG : cov[f₁, g₂; μ.prod ν] = 0 := by
+    rw [covariance_eq_sub lF lG, iF, iG]; simp only [Pi.mul_apply]; rw [integral_prod_mul f g]; ring
+  have FF : cov[f₁, f₁; μ.prod ν] = Var[f; μ] := by
+    rw [covariance_eq_sub lF lF, iF, variance_eq_sub hf]; simp only [Pi.mul_apply, Pi.pow_apply]
+    rw [integral_fun_fst (fun x ↦ f x * f x)]; simp [sq]
+  have GG : cov[g₂, g₂; μ.prod ν] = Var[g; ν] := by
+    rw [covariance_eq_sub lG lG, iG, variance_eq_sub hg]; simp only [Pi.mul_apply, Pi.pow_apply]
+    rw [integral_fun_snd (fun x ↦ g x * g x)]; simp [sq]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [W_eq hw hα hα1 lF lG, hp, hq, FG]; ring
+  · rw [W_eq hw hα hα1 lF lF, hp, FF]; ring
+  · rw [W_eq hw hα hα1 lG lG, hq, GG]; ring
+
+/-- Theorem 3. -/
+theorem theorem3 (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
+    W μ ν w f₁ g₂ ^ 2 ≤ max α (1 - α) * W μ ν w f₁ f₁ * W μ ν w g₂ g₂ := by
+  obtain ⟨a, b, c⟩ := formula6 hw hα hα1 hf hg
+  have s0 : 0 < α * (1 - α) := mul_pos hα (sub_pos.2 hα1)
+  have h := mul_le_mul_of_nonneg_left (pq_bound hw hf hg) (inv_nonneg.2 (sq_nonneg (α * (1 - α))))
+  rw [a, b, c]
+  refine le_trans (le_of_eq ?_) (h.trans (le_of_eq ?_)) <;> field_simp
+
+/-- The rule "`x ∈ G` or `y ∈ H`" gives equality with the factor `1 - α`. -/
+lemma or_equality {G : Set X} {H : Set Y} (hG : MeasurableSet G) (hH : MeasurableSet H)
+    (hu : μ.real G ∈ Ioo 0 1) (hv : ν.real H ∈ Ioo 0 1) :
+    let w := orRule G H; let F := fun p : X × Y ↦ G.indicator (1 : X → ℝ) p.1
+    let K := fun p : X × Y ↦ H.indicator (1 : Y → ℝ) p.2
+    0 < W μ ν w F F ∧ 0 < W μ ν w K K ∧
+      W μ ν w F K ^ 2 = (1 - rate μ ν w) * W μ ν w F F * W μ ν w K K := by
+  intro w F K
+  have c : col μ (orRule G H) = row μ (orRule H G) := funext fun y ↦ congrArg (integral μ) <|
+    funext fun x ↦ by by_cases x ∈ G <;> by_cases y ∈ H <;> simp [orRule, *]
+  have i : G.indicator (1 : X → ℝ) =ᵐ[μ] fun z ↦ 1 * G.indicator 1 z + 0 :=
+    .of_forall fun z ↦ by simp
+  have j : H.indicator (1 : Y → ℝ) =ᵐ[ν] fun z ↦ 1 * H.indicator 1 z + 0 :=
+    .of_forall fun z ↦ by simp
+  have hf : AEMeasurable (G.indicator (1 : X → ℝ)) μ := (measurable_const.indicator hG).aemeasurable
+  have hg : AEMeasurable (H.indicator (1 : Y → ℝ)) ν := (measurable_const.indicator hH).aemeasurable
+  have e := formula6 (μ := μ) (ν := ν) (f := G.indicator 1) (g := H.indicator 1) (rule_or hG hH)
+  simp only [c, ← covariance_self hf, ← covariance_self hg, cov_ind hG hG i i, cov_ind hH hH j j,
+    inter_self, cov_ind hG hG i (.of_forall (row_or (ν := ν) hH)),
+    cov_ind hH hH j (.of_forall (row_or (ν := μ) hG)), rate_or hG hH] at e
+  obtain ⟨u0, u1⟩ := hu; obtain ⟨v0, v1⟩ := hv
+  rw [show rate μ ν w = _ from rate_or hG hH]
+  have a1 : 1 - ((1 - ν.real H) * μ.real G + ν.real H) = (1 - μ.real G) * (1 - ν.real H) := by ring
+  rw [a1] at e ⊢
+  rw [← sub_pos] at u1 v1
+  have a0 : 0 < (1 - ν.real H) * μ.real G + ν.real H := by positivity
+  obtain ⟨e1, e2, e3⟩ := e a0 (by nlinarith [mul_pos u1 v1])
+    ((memLp_const 1).indicator hG.nullMeasurableSet)
+    ((memLp_const 1).indicator hH.nullMeasurableSet)
+  change W μ ν w F K = _ at e1; change W μ ν w F F = _ at e2; change W μ ν w K K = _ at e3
+  generalize μ.real G = u at *; generalize ν.real H = v at *
+  replace e2 : W μ ν w F F = u * (1 - u) * v / ((1 - v) * u + v) := by rw [e2]; field_simp; ring
+  replace e3 : W μ ν w K K = v * (1 - v) * u / ((1 - v) * u + v) := by rw [e3]; field_simp; ring
+  rw [e1, e2, e3]
+  exact ⟨by positivity, by positivity, by field_simp⟩
+
+/-- For every share `a` the bound of Theorem 3 is attained, by two uniform traits. -/
+theorem theorem3_attained {a : ℝ} (a0 : 0 < a) (a1 : a < 1) : ∃ (w : ℝ → ℝ → ℝ) (f g : ℝ → ℝ),
+    Rule w ∧ rate unif unif w = a ∧ MemLp f 2 unif ∧ MemLp g 2 unif ∧
+      let F := fun p : ℝ × ℝ ↦ f p.1; let G := fun p : ℝ × ℝ ↦ g p.2
+      0 < W unif unif w F F ∧ 0 < W unif unif w G G ∧
+      W unif unif w F G ^ 2 = max a (1 - a) * W unif unif w F F * W unif unif w G G := by
+  have key {b : ℝ} (b0 : 0 < b) (b1 : b < 1) : ∃ A : Set ℝ, MeasurableSet A ∧
+      unif.real A ∈ Ioo 0 1 ∧ rate unif unif (orRule A A) = b := by
+    have r2 := Real.sq_sqrt (sub_pos.2 b1).le
+    have r0 := Real.sqrt_pos.2 (sub_pos.2 b1)
+    have r1 : √(1 - b) < 1 := by nlinarith
+    have e : unif.real (Ici √(1 - b)) = 1 - √(1 - b) := by
+      rw [unif_real r0.le le_rfl fun u hu ↦ by simp [hu.2.le], max_eq_left (by linarith)]
+    refine ⟨_, measurableSet_Ici, by rw [e]; exact ⟨by linarith, by linarith⟩, ?_⟩
+    rw [rate_or measurableSet_Ici measurableSet_Ici, e]; linear_combination -r2
+  have l {A : Set ℝ} (h : MeasurableSet A) : MemLp (A.indicator (1 : ℝ → ℝ)) 2 unif :=
+    (memLp_const 1).indicator h.nullMeasurableSet
+  rcases le_total a (1 / 2) with h | h
+  · obtain ⟨A, mA, hA, e⟩ := key a0 a1
+    refine ⟨_, _, _, rule_or mA mA, e, l mA, l mA, ?_⟩
+    rw [max_eq_right (by linarith), ← e]; exact or_equality mA mA hA hA
+  · obtain ⟨A, mA, hA, e⟩ := key (sub_pos.2 a1) (sub_lt_self 1 a0)
+    have c := (rule_or mA mA).compl (μ := unif) (ν := unif)
+    refine ⟨_, _, _, c.1, by rw [c.2, e, sub_sub_cancel], l mA, l mA, ?_⟩
+    simp only [W_compl (rule_or mA mA)]
+    rw [max_eq_left (by linarith)]
+    have := or_equality mA mA hA hA; simp only [e, sub_sub_cancel] at this; exact this
 /-! ### Lemma 6 -/
 
 section
@@ -666,11 +811,6 @@ lemma hoeffding (mF : Measurable F) (mG : Measurable G) (lF : MemLp F 2 m) (lG :
   simp only [k, two lF lG] at this
   linarith
 
-/-- Lebesgue measure on `(0, 1)`. -/
-def unif : Measure ℝ := volume.restrict (Ioo 0 1)
-instance : IsProbabilityMeasure unif := ⟨by simp [unif]⟩
-lemma unif_ae : ∀ᵐ u ∂unif, u ∈ Ioo (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioo
-
 /-- A point `(u, w, w')` of the unit cube. The worst pair is `u` and `V c u w`. -/
 def cub : Measure (ℝ × ℝ × ℝ) := unif.prod (unif.prod unif)
 instance : IsProbabilityMeasure cub := by unfold cub; infer_instance
@@ -733,14 +873,6 @@ lemma V_mem (c0 : 0 < c) (c1 : c ≤ 1) {u w : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
   · exact (min_le_right _ _).trans_lt ((div_lt_one a).2 (by nlinarith [hu.1]))
 
 lemma V_meas (c : ℝ) : Measurable fun q : ℝ × ℝ ↦ V c q.1 q.2 := by unfold V; fun_prop
-
-lemma unif_real {A : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
-    (h : ∀ u ∈ Ioo (0 : ℝ) 1, u ∈ A ↔ a ≤ u ∧ u ≤ b) : unif.real A = max (b - a) 0 := by
-  have e : unif.real A = unif.real (Icc a b) := measureReal_congr <| by
-    filter_upwards [unif_ae] with u hu using h u hu
-  have e' : unif.real (Icc a b) = volume.real (Icc a b ∩ Icc 0 1) := by
-    rw [unif, restrict_Ioo_eq_restrict_Icc, measureReal_restrict_apply measurableSet_Icc]
-  rw [e, e', inter_eq_left.2 (Icc_subset_Icc ha hb), Real.volume_real_Icc]
 
 /-- Two coordinates that are independent given the first one. -/
 lemma cond_real {A B : Set (ℝ × ℝ)} (hA : MeasurableSet A) (hB : MeasurableSet B) :

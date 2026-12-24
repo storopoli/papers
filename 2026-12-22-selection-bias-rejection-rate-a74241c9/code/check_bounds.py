@@ -1,9 +1,10 @@
 """Exact checks of the theorems on random small populations.
 
-Every number is a Fraction, so "0 violations" means the inequality held exactly each time.
+The tests use Fractions, so "0 violations" means the inequality held exactly each time.
 The proofs do not depend on this script. Run: python3 check_bounds.py  (standard library only)
 """
 
+import math
 import random
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as F
@@ -53,7 +54,7 @@ def is_or_rule(w, f, g):
 
 
 def theorem1(trials):
-    cases = bad = attained = not_or = 0
+    cases = bad = attained = not_or = populations = 0
     for _ in range(trials):
         nx, ny = RNG.randint(2, 4), RNG.randint(2, 4)
         px, py = weights(nx), weights(ny)
@@ -63,6 +64,7 @@ def theorem1(trials):
         alpha = sum(map(sum, m))
         if alpha == 0:
             continue
+        populations += 1
         b = beta(px, w)
         f = [F(RNG.randint(-3, 3)) for _ in range(nx)]
         g = [F(RNG.randint(-3, 3)) for _ in range(ny)]
@@ -80,7 +82,7 @@ def theorem1(trials):
             if alpha < 1 and r2 == 1 - alpha:
                 attained += 1
                 not_or += not is_or_rule(w, ff, gg)
-    return cases, bad, attained, not_or
+    return cases, bad, attained, not_or, populations
 
 
 def theorem1_vector(trials):
@@ -116,7 +118,7 @@ def mean(p, v):
 
 def theorem3(trials):
     """Also checks the lemma behind the proof and the identities for W in terms of p and q."""
-    cases = bad = wrong = 0
+    cases = bad = wrong = identities = 0
     top = F(0)
     for _ in range(trials):
         nx, ny = RNG.randint(2, 3), RNG.randint(2, 3)
@@ -131,6 +133,7 @@ def theorem3(trials):
         wrong += mean(px, [v * v for v in rs]) * mean(py, [v * v for v in cs]) > big**3
         if a in (0, 1):
             continue
+        identities += 1
         s = a * (1 - a)
         mf, mg = mean(px, f), mean(py, g)
         p, q = mean(px, [x * v for x, v in zip(f, rows)]) - mf * a, mean(py, [y * v for y, v in zip(g, cols)]) - mg * a
@@ -145,7 +148,7 @@ def theorem3(trials):
         ratio = (c1 + c0) ** 2 / ((vf1 + vf0) * (vg1 + vg0)) / max(a, 1 - a)
         bad += ratio > 1
         top = max(top, ratio)
-    return cases, bad, top, wrong
+    return cases, bad, top, wrong, identities
 
 
 def table_moments(mass, x, y):
@@ -160,7 +163,10 @@ def table_moments(mass, x, y):
 
 
 def lemma6(trials):
-    """Random pairs of variables, each with the largest c that the hypothesis allows."""
+    """Random pairs of variables, each with the largest c that the hypothesis allows.
+
+    Pairs with c = 0 are skipped, since the lemma needs c > 0. Only negative covariances count,
+    because the others cannot violate the bound."""
     cases = bad = 0
     for _ in range(trials):
         nx, ny = RNG.randint(2, 4), RNG.randint(2, 4)
@@ -176,6 +182,8 @@ def lemma6(trials):
             r = sum(m for m, (i, j) in zip(mass, grid) if j >= t)
             if p * r:
                 c = min(c, sum(m for m, (i, j) in zip(mass, grid) if i >= s and j >= t) / (p * r))
+        if c == 0:
+            continue
         vx, vy, cov = table_moments(mass, [xs[i] for i, _ in grid], [ys[j] for _, j in grid])
         if cov < 0:
             cases += 1
@@ -261,6 +269,46 @@ def examples():
     print(f"admit iff X = Y, frequency {d}: rejected {1 - a}, corr^2 = {c * c / (vf * vg)}")
 
 
+def examples_limits():
+    """Two examples that show what the hypotheses are for."""
+    ind = [F(0), F(1)]
+    m = admitted([F(1, 2)] * 2, [F(1, 2)] * 2, [[F(0), F(1, 2)], [F(1), F(1)]])
+    a, vf, vg, c = moments(m, ind, ind)
+    print(f"equality for beta = 3/4 without an or-rule: alpha = {a}, corr^2 = {c * c / (vf * vg)}, "
+          f"1 - alpha/beta = {1 - a / F(3, 4)}")
+    mass, x, y = [F(1, 100), F(99, 200), F(99, 200)], [-100, 0, 1], [-100, 1, 0]
+    for part, when in ((slice(0, 3), "before"), (slice(1, 3), "after rejecting 1/100")):
+        vx, vy, cov = table_moments(mass[part], x[part], y[part])
+        print(f"positively correlated but not associated, {when}: {float(cov) / float(vx * vy) ** 0.5:.4f}")
+    d = F(1, 100)
+    mass = [d * d, (1 - d) ** 2]  # X = 0, Y = 1 and X = 1, Y = 0, where P(X = 0) = P(Y = 1) = 1/100
+    vx, vy, cov = table_moments(mass, [0, 1], [1, 0])
+    print(f"independent, admit iff X != Y: rejected {1 - sum(mass)}, corr {float(cov) / float(vx * vy) ** 0.5:.4f}")
+
+
+def examples_sections_4_and_7():
+    alpha = 1 - 2 * F(1, 100) * F(99, 100)
+    print(f"admit iff X = Y, frequency 1/100: mutual information at most {math.log(1 / alpha):.4f}")
+    s, t = F(199, 200), F(198, 199)
+    accept = [[F(0), F(1)], [F(1), F(1)]]
+    reject = [[1 - v for v in r] for r in accept]
+    parts = [moments(admitted([s, 1 - s], [t, 1 - t], w), [0, 1], [0, 1]) for w in (accept, reject)]
+    vf, vg, c = (sum(p[k] for p in parts) for k in (1, 2, 3))
+    print(f"or-rule that admits {parts[0][0]}: partial correlation {float(c) / float(vf * vg) ** 0.5:.4f}")
+    w = [[1, 1, 1], [0, 0, 1], [0, 1, 1]]  # w[x][y]; f is the indicator of x = 2
+    guess = [F(w[2][y], sum(r[y] for r in w)) for y in range(3)]
+    print(f"prediction that is not monotone: {', '.join(map(str, guess))}")
+
+
+def uk_biobank():
+    """Invited and took part by area deprivation, Fry et al. (2017), Web Table 2."""
+    invited, joined = [3137375, 2971606, 2645024], [260185, 159483, 82360]
+    alpha, top = F(sum(joined), sum(invited)), F(joined[0], invited[0])
+    rates = ", ".join(f"{100 * j / i:.2f}%" for i, j in zip(invited, joined))
+    print(f"UK Biobank: {sum(invited)} invited, {100 * float(alpha):.2f}% took part, by group {rates}; "
+          f"1 - alpha/beta = {float(1 - alpha / top):.4f}, root {float(1 - alpha / top) ** 0.5:.4f}")
+
+
 def seeded(job):
     fn, trials, seed = job
     RNG.seed(seed)
@@ -274,16 +322,20 @@ if __name__ == "__main__":
     jobs += [(worst_pair, 20_000, 11)]
     with ProcessPoolExecutor(4) as pool:
         *t1, vec, t3a, t3b, l6a, l6b, t5a, t5b, pair = pool.map(seeded, jobs)
-    cases, bad, attained, not_or = map(sum, zip(*t1))
-    print(f"Theorem 1: {cases} cases, {bad} violations of R2 <= 1 - alpha/beta")
+    cases, bad, attained, not_or, populations = map(sum, zip(*t1))
+    print(f"Theorem 1: {cases} cases from {populations} random populations, {bad} violations of R2 <= 1 - alpha/beta")
     print(f"Theorem 2: R2 = 1 - alpha in {attained} of them, {not_or} not given by an or-rule")
     print(f"Theorem 1, two traits in Y: {vec[0]} cases, {vec[1]} violations")
     print(f"Theorem 3: {t3a[0] + t3b[0]} cases, {t3a[1] + t3b[1]} violations, "
           f"largest ratio to the bound {float(max(t3a[2], t3b[2])):.4f}")
-    print(f"Lemma and identities behind Theorem 3: {t3a[3] + t3b[3]} failures in 40000 rules")
+    print(f"Lemma 4 on 40000 rules, formula (6) on the {t3a[4] + t3b[4]} with 0 < alpha < 1: "
+          f"{t3a[3] + t3b[3]} failures")
     print(f"Lemma 6: {l6a[0] + l6b[0]} cases, {l6a[1] + l6b[1]} violations")
-    print(f"Theorem 5: {t5a[0] + t5b[0]} cases, {t5a[1] + t5b[1]} violations, "
-          f"{t5a[2] + t5b[2]} with a negative correlation")
+    print(f"Theorem 5: {t5a[2] + t5b[2]} cases with a negative correlation, out of {t5a[0] + t5b[0]}, "
+          f"{t5a[1] + t5b[1]} violations")
     print(f"Formulas for the worst pair: {pair[0]} failures in 20000 triples")
     examples()
     examples_associated()
+    examples_limits()
+    examples_sections_4_and_7()
+    uk_biobank()

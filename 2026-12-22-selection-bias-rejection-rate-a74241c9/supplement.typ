@@ -29,27 +29,30 @@
 #v(1em)
 
 This is the whole program behind the paper, for Lean 4.37.1 and Mathlib v4.37.1. It is the file
-`SelectionBias.lean` of the accompanying project. Theorems, lemmas and formulas are numbered as in
-the paper. Section 8 of the paper says how the Lean statements differ from the ones in the text and what is not
-formalized.
+`SelectionBias.lean` of the project at
+#link("https://github.com/storopoli/papers")[`github.com/storopoli/papers`]. Theorems, lemmas and formulas are
+numbered as in the paper. Section 8 of the paper says how the Lean statements differ from the ones in the
+text and what is not formalized.
 
 First come the setting and the notation: `row` is $a(x)$, `col` is $b(y)$, and `P` is the
 law of the admitted. `f₁` and `g₂` stand for $f(X)$ and $g(Y)$.
 #listing(0)
 #listing(1)
-The next part collects small facts about integrals, variances and admission rates.
+The next part collects small facts about integrals, variances and admission rates, and `unif`, the
+uniform distribution on $(0, 1)$.
 #listing(2)
-For Theorem 1, the lemma `pair` is the computation with two independent copies, `R` and `Q` are what is
-lost in (2) and (3), and `slack` adds up the losses exactly. `Rule.assoc` is
+For Theorem 1, the lemma `pair` is the computation with two independent copies, `R` is what is lost in
+(2) and in the Cauchy--Schwarz step (4), `Q` is what is lost in (3), and `slack` adds up the losses exactly. `Rule.assoc` is
 Chebyshev's inequality.
 #listing(3)
 For Theorem 2, a squared correlation of $1 - alpha$ means that nothing is lost, so `R` and `Q`
 vanish. The rest follows the proof in the text.
 #listing(4)
 For Theorem 3, `cube` is Lemma 4, and `poly` is the inequality for three numbers at the end
-of its proof.
+of its proof. `W` is $W(f, g)$, and `pq_bound` is the theorem in terms of $p$ and $q$, which `formula6`
+translates. `theorem3_attained` says that the bound is attained for every share $alpha$.
 #listing(5)
-Lemma 6 is `cov_ge`. It needs Hoeffding's formula (`hoeffding`), a decreasing function on $(0, 1)$ with
+Lemma 6 is `cov_ge`. It needs Hoeffding's formula (`hoeffding`), a nonincreasing function on $(0, 1)$ with
 a given law (`quantile`), and the worst pair. The function `V` computes $V$ from $u$ and from a number
 in $(0, 1)$ that plays the role of $c W$. The lemmas `worst` and `draws` are (8) and (9), and `model` puts the
 worst pair together.
