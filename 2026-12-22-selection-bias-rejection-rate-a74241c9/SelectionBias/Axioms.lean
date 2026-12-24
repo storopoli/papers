@@ -8,3 +8,6 @@ The expected answer is `propext`, `Classical.choice` and `Quot.sound` every time
 #print axioms theorem2
 #print axioms theorem3
 #print axioms theorem3_sharp
+#print axioms cov_ge
+#print axioms Assoc.prod
+#print axioms theorem5

@@ -2,11 +2,11 @@
 
 Lean 4 / Mathlib proofs for the paper "Selection explains no more than it rejects".
 
-Everything is in one file, `SelectionBias.lean`. Appendix A of the paper prints this file, and
-`paper.typ` reads it when it is compiled, so the two cannot drift apart. The appendix is split at
-the `/-! ### ... -/` headings. Keep all five of them, and keep lines under 100 columns.
+Everything is in one file, `SelectionBias.lean`. The supplement of the paper prints this file, and
+`supplement.typ` reads it when it is compiled, so the two cannot drift apart. The listing is split
+at the `/-! ### ... -/` headings. Keep all seven of them, and keep lines to 100 columns.
 
-Build with `lake exe cache get && lake build` (under a minute after the cache download).
+Build with `lake exe cache get && lake build` (about a minute after the cache download).
 `lake env lean Axioms.lean` lists the axioms behind each theorem. They are `propext`,
 `Classical.choice` and `Quot.sound`, and there is no `sorry`.
 
@@ -15,7 +15,9 @@ Build with `lake exe cache get && lake build` (under a minute after the cache do
 `μ` and `ν` are the laws of the two traits, on arbitrary measurable spaces. `Rule w` says that
 `w x y` is a measurable admission probability. `row ν w` and `col μ w` are the admission rates
 `a(x)` and `b(y)`, `rate μ ν w` is the share admitted, written `α`, and `law μ ν w` is the joint law
-of the traits among the admitted, written `P`.
+of the traits among the admitted, written `P`. For Theorem 5 the traits need not be independent:
+`κ` is the law of a vector of traits, `v z` is the chance of admission, and `sel κ v` is the law of
+the admitted.
 
 ## What is proved
 
@@ -27,6 +29,9 @@ of the traits among the admitted, written `P`.
 | Lemma 4 | `cube` |
 | Theorem 3 | `theorem3` |
 | Theorem 3, equality for or-rules when `α ≤ 1/2` | `theorem3_sharp` |
+| Lemma 6 (Fei and Ferreira Pinto), with the new proof | `cov_ge` |
+| Theorem 5, for any number of associated traits | `theorem5` |
+| Independent traits are associated (Harris's inequality) | `Assoc.one`, `Assoc.prod` |
 
 Correlations are written without division, as `cov² ≤ c · Var · Var`. The best prediction in
 `theorem1` is Mathlib's conditional expectation. `theorem3` is stated with the covariances
@@ -37,12 +42,16 @@ statement about the partial correlation.
 
 - Formula (6), which writes the within-group covariance and variances in terms of `p` and `q`.
   `../code/check_bounds.py` checks it exactly on random rules.
-- Harris's inequality, which gives `ha` when `Y` is a vector of independent real traits.
+- The bound on the mutual information in Section 4.
+- The two examples in Section 5: that the bound of Theorem 5 is attained whatever the correlation in
+  the population is, and that there is no bound upwards. `../code/check_bounds.py` computes them
+  exactly for some values.
+- Pitt's theorem that normal traits with a nonnegative correlation are associated. It is only quoted.
 - That the bound `1 - α/β` is attained, by an or-rule followed by a coin toss (end of Section 3).
 - That an or-rule exists for every `α`. This is clear, take uniform traits, but Lean only has the
   equality for each given or-rule. The case `α ≥ 1/2` of equality in Theorem 3, where the admitted
   and the rejected change places, is not stated separately either.
 - The example with `X = Y` in Section 4. `../code/check_bounds.py` computes it exactly.
-- The formula for normal traits and the numbers in Section 5. `../code/gaussian.py` compares the
+- The formula for normal traits and the numbers in Section 6. `../code/gaussian.py` compares the
   formula with a simulation.
-- That part of Theorem 1 follows from the theorem of Fei and Ferreira Pinto (Section 6).
+- That part of Theorem 1 follows from the theorem of Fei and Ferreira Pinto (Section 7).

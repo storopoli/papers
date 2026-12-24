@@ -148,6 +148,107 @@ def theorem3(trials):
     return cases, bad, top, wrong
 
 
+def table_moments(mass, x, y):
+    """var x, var y and cov(x, y) for a list of masses, which need not add up to 1."""
+    z = sum(mass)
+    mx, my = mean(mass, x) / z, mean(mass, y) / z
+    return (
+        sum(m * a * a for m, a in zip(mass, x)) / z - mx * mx,
+        sum(m * b * b for m, b in zip(mass, y)) / z - my * my,
+        sum(m * a * b for m, a, b in zip(mass, x, y)) / z - mx * my,
+    )
+
+
+def lemma6(trials):
+    """Random pairs of variables, each with the largest c that the hypothesis allows."""
+    cases = bad = 0
+    for _ in range(trials):
+        nx, ny = RNG.randint(2, 4), RNG.randint(2, 4)
+        grid = list(product(range(nx), range(ny)))
+        mass = [F(RNG.choice([0, 0, 1, 2, 5])) for _ in grid]
+        if sum(mass) == 0:
+            continue
+        mass = [m / sum(mass) for m in mass]
+        xs, ys = sorted(RNG.sample(range(-6, 7), nx)), sorted(RNG.sample(range(-6, 7), ny))
+        c = F(1)
+        for s, t in grid:
+            p = sum(m for m, (i, j) in zip(mass, grid) if i >= s)
+            r = sum(m for m, (i, j) in zip(mass, grid) if j >= t)
+            if p * r:
+                c = min(c, sum(m for m, (i, j) in zip(mass, grid) if i >= s and j >= t) / (p * r))
+        vx, vy, cov = table_moments(mass, [xs[i] for i, _ in grid], [ys[j] for _, j in grid])
+        if cov < 0:
+            cases += 1
+            bad += cov * cov > (1 - c) * vx * vy
+    return cases, bad
+
+
+def increasing(grid, values):
+    """A random nondecreasing function on a grid."""
+    raw = {c: RNG.choice(values) for c in grid}
+    return [max(raw[d] for d in grid if all(a <= b for a, b in zip(d, c))) for c in grid]
+
+
+def theorem5(trials):
+    """Associated traits: nondecreasing functions of two or three independent numbers."""
+    cases = bad = negative = 0
+    for _ in range(trials):
+        dims = [RNG.randint(2, 3) for _ in range(RNG.randint(2, 3))]
+        grid = list(product(*map(range, dims)))
+        laws = [weights(d) for d in dims]
+        mass = [F(1)] * len(grid)
+        for k, law in enumerate(laws):
+            mass = [m * law[c[k]] for m, c in zip(mass, grid)]
+        levels = [-9, -2, 0, 0, 0, 1, 1, 3]
+        x, y = increasing(grid, levels), increasing(grid, levels)
+        w = [F(v, 4) for v in increasing(grid, [0, 0, 0, 0, 1, 2, 4, 4])]
+        kept = [m * v for m, v in zip(mass, w)]
+        if sum(kept) == 0:
+            continue
+        vx, vy, cov = table_moments(kept, x, y)
+        if vx * vy == 0:
+            continue
+        cases += 1
+        if cov < 0:
+            negative += 1
+            bad += cov * cov > (1 - sum(kept) / max(w)) * vx * vy
+    return cases, bad, negative
+
+
+def worst_pair(trials):
+    """Formulas (8) and (9), from q alone."""
+    bad = 0
+    for _ in range(trials):
+        c = F(RNG.randint(1, 20), 20)
+        v, v2 = sorted(F(RNG.randint(0, 30), 30) for _ in range(2))
+        q, q2 = ((1 - t) / (1 - c * t) if t < 1 else F(0) for t in (v, v2))
+        for u, t, qt in ((v, v2, q2), (v2, v, q)):
+            bad += c * t * u + (1 - c * t) * max(u - qt, 0) != max(c * u * t, u + t - 1)
+        bad += c * c * v * v2 * q2 + c * v * (q - q2) + 1 - q != c * v * v2 + (1 - c) * v
+    return (bad,)
+
+
+def examples_associated():
+    d = F(1, 10)
+    for big in (0, 1, 100):
+        mass = [d * d, d * (1 - d), (1 - d) * d, (1 - d) ** 2]
+        x, y = [-big, 0, 1, 1], [-big, 1, 0, 1]
+        out = []
+        for part in (slice(0, 4), slice(1, 4)):
+            vx, vy, cov = table_moments(mass[part], x[part], y[part])
+            out.append(float(cov) / float(vx * vy) ** 0.5)
+        print(f"traits that go together, M={big}: correlation {out[0]:.4f}, "
+              f"after rejecting {mass[0]}: {out[1]:.4f}")
+    e, big = F(1, 200), 1000
+    grid = list(product((0, 1), repeat=3))
+    mass = [F(1, 2) * (e if i else 1 - e) * (e if j else 1 - e) for _, i, j in grid]
+    x, y = [z - big * i for z, i, _ in grid], [z - big * j for z, _, j in grid]
+    kept = [m if a >= 0 and b >= 0 else F(0) for m, a, b in zip(mass, x, y)]
+    (vx, vy, c1), (kx, ky, c2) = table_moments(mass, x, y), table_moments(kept, x, y)
+    print(f"no bound upwards: correlation {float(c1 / vx):.6f}, "
+          f"after rejecting {float(1 - sum(kept)):.4f}: {float(c2 / kx):.4f}")
+
+
 def examples():
     ind = [F(0), F(1)]
     for s, t in ((F(1, 10), F(1, 10)), (F(1, 50), F(1, 2))):
@@ -169,8 +270,10 @@ def seeded(job):
 if __name__ == "__main__":
     jobs = [(theorem1, 10_000, k) for k in range(4)]
     jobs += [(theorem1_vector, 12_000, 4), (theorem3, 20_000, 5), (theorem3, 20_000, 6)]
+    jobs += [(lemma6, 20_000, k) for k in (7, 8)] + [(theorem5, 12_000, k) for k in (9, 10)]
+    jobs += [(worst_pair, 20_000, 11)]
     with ProcessPoolExecutor(4) as pool:
-        *t1, vec, t3a, t3b = pool.map(seeded, jobs)
+        *t1, vec, t3a, t3b, l6a, l6b, t5a, t5b, pair = pool.map(seeded, jobs)
     cases, bad, attained, not_or = map(sum, zip(*t1))
     print(f"Theorem 1: {cases} cases, {bad} violations of R2 <= 1 - alpha/beta")
     print(f"Theorem 2: R2 = 1 - alpha in {attained} of them, {not_or} not given by an or-rule")
@@ -178,4 +281,9 @@ if __name__ == "__main__":
     print(f"Theorem 3: {t3a[0] + t3b[0]} cases, {t3a[1] + t3b[1]} violations, "
           f"largest ratio to the bound {float(max(t3a[2], t3b[2])):.4f}")
     print(f"Lemma and identities behind Theorem 3: {t3a[3] + t3b[3]} failures in 40000 rules")
+    print(f"Lemma 6: {l6a[0] + l6b[0]} cases, {l6a[1] + l6b[1]} violations")
+    print(f"Theorem 5: {t5a[0] + t5b[0]} cases, {t5a[1] + t5b[1]} violations, "
+          f"{t5a[2] + t5b[2]} with a negative correlation")
+    print(f"Formulas for the worst pair: {pair[0]} failures in 20000 triples")
     examples()
+    examples_associated()

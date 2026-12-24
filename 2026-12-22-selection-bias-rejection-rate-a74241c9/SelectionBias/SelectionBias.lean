@@ -13,12 +13,16 @@ structure Rule (w : X → Y → ℝ) : Prop where
   nn x y : 0 ≤ w x y
   le x y : w x y ≤ 1
 
+/-- The law of the admitted, when somebody with traits `z` is admitted with probability `v z`. -/
+def sel (κ : Measure Z) (v : Z → ℝ) : Measure Z :=
+  κ.withDensity fun z ↦ (v z / ∫ z, v z ∂κ).toNNReal
+
 /-! The rates `a(x)`, `b(y)` and `α`, and the law `P` of the admitted. -/
 abbrev row (ν : Measure Y) (w : X → Y → ℝ) (x : X) : ℝ := ∫ y, w x y ∂ν
 abbrev col (μ : Measure X) (w : X → Y → ℝ) (y : Y) : ℝ := ∫ x, w x y ∂μ
 def rate (μ : Measure X) (ν : Measure Y) (w : X → Y → ℝ) : ℝ := ∫ p, w p.1 p.2 ∂μ.prod ν
 def law (μ : Measure X) (ν : Measure Y) (w : X → Y → ℝ) : Measure (X × Y) :=
-  (μ.prod ν).withDensity fun p ↦ (w p.1 p.2 / rate μ ν w).toNNReal
+  sel (μ.prod ν) fun p ↦ w p.1 p.2
 local notation "α" => rate μ ν w
 local notation "P" => law μ ν w
 local notation "f₁" => fun p : X × Y ↦ f (Prod.fst p)
@@ -56,6 +60,22 @@ lemma mul_int {v : X → ℝ} (hf : Measurable f) (i : Integrable (fun x ↦ f x
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (h x), Pi.add_apply, ← sq_abs (f x)]
     nlinarith [mul_nonneg (h x) (sq_nonneg (|f x| - 1)), mul_nonneg (h x) (sq_nonneg |f x|), h x])
 
+lemma sel_law {v : Z → ℝ} (mv : Measurable v) (h0 : ∀ z, 0 ≤ v z) (hα : 0 < ∫ z, v z ∂κ) :
+    IsProbabilityMeasure (sel κ v) ∧ ∀ h : Z → ℝ,
+      ∫ z, h z ∂sel κ v = (∫ z, v z ∂κ)⁻¹ * ∫ z, h z * v z ∂κ ∧
+      (Integrable h (sel κ v) → Integrable (fun z ↦ h z * v z) κ) := by
+  set a := ∫ z, v z ∂κ with ha
+  have m : Measurable fun z ↦ (v z / a).toNNReal := (mv.div_const _).real_toNNReal
+  have n (h : Z → ℝ) z : (v z / a).toNNReal • h z = a⁻¹ * (h z * v z) := by
+    rw [NNReal.smul_def, Real.coe_toNNReal _ (div_nonneg (h0 _) hα.le), smul_eq_mul]; ring
+  have I (h : Z → ℝ) : ∫ z, h z ∂sel κ v = a⁻¹ * ∫ z, h z * v z ∂κ := by
+    simp only [← integral_const_mul, ← n]; exact integral_withDensity_eq_integral_smul m h
+  refine ⟨⟨(ENNReal.toReal_eq_one_iff _).1 ?_⟩, fun h ↦ ⟨I h, fun i ↦ ?_⟩⟩
+  · have := (I 1).trans ((congrArg _ (by simp [ha])).trans (inv_mul_cancel₀ hα.ne'))
+    simpa [measureReal_def] using this
+  · have := (integrable_withDensity_iff_integrable_smul m).1 i
+    simp only [n] at this; simpa [hα.ne'] using this.const_mul a
+
 namespace Rule
 variable (hw : Rule w)
 include hw
@@ -82,18 +102,8 @@ lemma mean_col : ∫ y, col μ w y ∂ν = α := (integral_prod_symm _ hw.int).s
 
 lemma law (hα : 0 < α) : IsProbabilityMeasure P ∧ ∀ h : X × Y → ℝ,
     ∫ p, h p ∂P = α⁻¹ * ∫ p, h p * w p.1 p.2 ∂μ.prod ν ∧
-      (Integrable h P → Integrable (fun p ↦ h p * w p.1 p.2) (μ.prod ν)) := by
-  have m : Measurable fun p : X × Y ↦ (w p.1 p.2 / α).toNNReal :=
-    (hw.meas.div_const _).real_toNNReal
-  have n (h : X × Y → ℝ) p : (w p.1 p.2 / α).toNNReal • h p = α⁻¹ * (h p * w p.1 p.2) := by
-    rw [NNReal.smul_def, Real.coe_toNNReal _ (div_nonneg (hw.nn _ _) hα.le), smul_eq_mul]; ring
-  have I (h : X × Y → ℝ) : ∫ p, h p ∂P = α⁻¹ * ∫ p, h p * w p.1 p.2 ∂μ.prod ν := by
-    simp only [← integral_const_mul, ← n]; exact integral_withDensity_eq_integral_smul m h
-  refine ⟨⟨(ENNReal.toReal_eq_one_iff _).1 ?_⟩, fun h ↦ ⟨I h, fun i ↦ ?_⟩⟩
-  · have := (I 1).trans ((congrArg _ (by simp [rate])).trans (inv_mul_cancel₀ hα.ne'))
-    simpa [measureReal_def] using this
-  · have := (integrable_withDensity_iff_integrable_smul m).1 i
-    simp only [n] at this; simpa [hα.ne'] using this.const_mul α
+      (Integrable h P → Integrable (fun p ↦ h p * w p.1 p.2) (μ.prod ν)) :=
+  sel_law hw.meas (fun _ ↦ hw.nn _ _) hα
 end Rule
 
 /-! ### Theorem 1 -/
@@ -564,3 +574,513 @@ theorem theorem3_sharp {G : Set X} {H : Set Y} (hG : MeasurableSet G) (hH : Meas
     cov_ind hG hG i i, cov_ind hH hH j j, inter_self, cov_ind hG hG i (.of_forall (row_or
       (ν := ν) hH)), cov_ind hH hH j (.of_forall (row_or (ν := μ) hG))]
   ring
+
+/-! ### Lemma 6 -/
+
+section
+variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {m : Measure Ω} {n : Measure Ω'}
+  [IsProbabilityMeasure m] [IsProbabilityMeasure n] {F G : Ω → ℝ} {F' : Ω' → ℝ} {c : ℝ}
+
+/-- The step `1{s ≤ x}`. -/
+def st (s x : ℝ) : ℝ := (Ici s).indicator 1 x
+
+lemma st_meas {a b : Ω → ℝ} (ha : Measurable a) (hb : Measurable b) :
+    Measurable fun x ↦ st (a x) (b x) :=
+  Measurable.ite (measurableSet_le ha hb) measurable_const measurable_const
+
+lemma st_sub (x y : ℝ) : Integrable (fun s ↦ st s x - st s y) ∧
+    ∫ s, (st s x - st s y) = x - y ∧ ∫ s, ‖st s x - st s y‖ = |x - y| := by
+  have main {x y : ℝ} (h : y ≤ x) : Integrable (fun s ↦ st s x - st s y) ∧
+      ∫ s, (st s x - st s y) = x - y ∧ ∫ s, ‖st s x - st s y‖ = |x - y| := by
+    have k : (fun s ↦ st s x - st s y) = (Ioc y x).indicator 1 := by
+      ext s; by_cases a : s ≤ x <;> by_cases b : s ≤ y <;> simp [st, indicator, a, b]
+      exact absurd (b.trans h) a
+    have e : ∫ s, (Ioc y x).indicator (1 : ℝ → ℝ) s = x - y := by
+      rw [integral_indicator_one measurableSet_Ioc, Real.volume_real_Ioc_of_le h]
+    refine ⟨k ▸ (integrable_indicator_iff measurableSet_Ioc).2 (integrableOn_const (by simp)),
+      k ▸ e, ?_⟩
+    rw [abs_of_nonneg (sub_nonneg.2 h), ← e, ← k]; congr with s
+    exact Real.norm_of_nonneg (congrFun k s ▸ indicator_nonneg (by simp) _)
+  rcases le_total y x with h | h
+  · exact main h
+  · obtain ⟨a, b, c⟩ := main h
+    refine ⟨a.neg.congr (.of_forall fun s ↦ neg_sub _ _), ?_, ?_⟩
+    · rw [← neg_sub y x, ← b, ← integral_neg]; simp
+    · rw [abs_sub_comm, ← c]; simp only [norm_sub_rev]
+
+lemma two (lF : MemLp F 2 m) (lG : MemLp G 2 m) :
+    ∫ p, (F p.1 - F p.2) * (G p.1 - G p.2) ∂m.prod m = 2 * cov[F, G; m] := by
+  have h := lF.integrable_mul lG
+  have h1 := lF.integrable one_le_two; have h2 := lG.integrable one_le_two
+  refine (Eq.trans (by congr with p; simp only [Pi.mul_apply, Pi.add_apply]; ring)
+    (lin (h.comp_fst m) (h.comp_snd m) ((h1.mul_prod h2).add (h2.mul_prod h1)) 1 1 (-1))).trans ?_
+  rw [integral_fun_fst (F * G), integral_fun_snd (F * G), integral_add' (h1.mul_prod h2)
+    (h2.mul_prod h1), integral_prod_mul, integral_prod_mul, covariance_eq_sub lF lG]
+  simp; ring
+
+/-- Hoeffding's formula. -/
+lemma hoeffding (mF : Measurable F) (mG : Measurable G) (lF : MemLp F 2 m) (lG : MemLp G 2 m) :
+    let D (z : ℝ × ℝ) := m.real {ω | z.1 ≤ F ω ∧ z.2 ≤ G ω}
+      - m.real {ω | z.1 ≤ F ω} * m.real {ω | z.2 ≤ G ω}
+    Integrable D (volume.prod volume) ∧ ∫ z, D z ∂volume.prod volume = cov[F, G; m] := by
+  intro D
+  let K (q : (Ω × Ω) × (ℝ × ℝ)) := (st q.2.1 (F q.1.1) - st q.2.1 (F q.1.2))
+    * (st q.2.2 (G q.1.1) - st q.2.2 (G q.1.2))
+  have mK : Measurable K := by
+    have h1 : Measurable fun q : (Ω × Ω) × (ℝ × ℝ) ↦ st q.2.1 (F q.1.1) :=
+      st_meas (by fun_prop) (by fun_prop)
+    have h2 : Measurable fun q : (Ω × Ω) × (ℝ × ℝ) ↦ st q.2.1 (F q.1.2) :=
+      st_meas (by fun_prop) (by fun_prop)
+    have h3 : Measurable fun q : (Ω × Ω) × (ℝ × ℝ) ↦ st q.2.2 (G q.1.1) :=
+      st_meas (by fun_prop) (by fun_prop)
+    have h4 : Measurable fun q : (Ω × Ω) × (ℝ × ℝ) ↦ st q.2.2 (G q.1.2) :=
+      st_meas (by fun_prop) (by fun_prop)
+    exact (h1.sub h2).mul (h3.sub h4)
+  have L {φ : Ω → ℝ} (h : MemLp φ 2 m) : MemLp (fun p : Ω × Ω ↦ φ p.1 - φ p.2) 2 (m.prod m) :=
+    (h.comp_fst m).sub (h.comp_snd m)
+  have iK : Integrable K ((m.prod m).prod (volume.prod volume)) := by
+    refine (integrable_prod_iff mK.aestronglyMeasurable).2
+      ⟨.of_forall fun p ↦ (st_sub (F p.1) (F p.2)).1.mul_prod (st_sub (G p.1) (G p.2)).1, ?_⟩
+    refine ((L lF).integrable_mul (L lG)).norm.congr (.of_forall fun p ↦ ?_)
+    simp only [K, norm_mul, Pi.mul_apply]
+    rw [integral_prod_mul (fun s ↦ ‖st s (F p.1) - st s (F p.2)‖) fun t ↦
+      ‖st t (G p.1) - st t (G p.2)‖, (st_sub _ _).2.2, (st_sub _ _).2.2]; rfl
+  have e z : ∫ p, K (p, z) ∂m.prod m = 2 * D z := by
+    have l {φ : Ω → ℝ} (h : Measurable φ) (s) : MemLp (fun ω ↦ st s (φ ω)) 2 m :=
+      (memLp_const (1 : ℝ)).indicator (h (measurableSet_Ici (a := s))).nullMeasurableSet
+    refine (two (l mF z.1) (l mG z.2)).trans ?_
+    rw [cov_ind (c := 1) (d := 0) (c' := 1) (d' := 0) (mF (measurableSet_Ici (a := z.1)))
+      (mG (measurableSet_Ici (a := z.2))) (.of_forall fun ω ↦ ?_) (.of_forall fun ω ↦ ?_)]
+    · simp only [one_mul]; rfl
+    all_goals simp [st, indicator]
+  have i := iK.integral_prod_right
+  simp only [e] at i
+  refine ⟨by simpa using i.const_mul (1 / 2), ?_⟩
+  have := integral_prod_symm K iK
+  rw [integral_prod _ iK] at this
+  simp only [e, integral_const_mul] at this
+  have k (p : Ω × Ω) : ∫ z, K (p, z) ∂volume.prod volume = (F p.1 - F p.2) * (G p.1 - G p.2) := by
+    simp only [K]
+    rw [integral_prod_mul (fun s ↦ st s (F p.1) - st s (F p.2)) fun t ↦
+      st t (G p.1) - st t (G p.2), (st_sub _ _).2.1, (st_sub _ _).2.1]
+  simp only [k, two lF lG] at this
+  linarith
+
+/-- Lebesgue measure on `(0, 1)`. -/
+def unif : Measure ℝ := volume.restrict (Ioo 0 1)
+instance : IsProbabilityMeasure unif := ⟨by simp [unif]⟩
+lemma unif_ae : ∀ᵐ u ∂unif, u ∈ Ioo (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioo
+
+/-- A point `(u, w, w')` of the unit cube. The worst pair is `u` and `V c u w`. -/
+def cub : Measure (ℝ × ℝ × ℝ) := unif.prod (unif.prod unif)
+instance : IsProbabilityMeasure cub := by unfold cub; infer_instance
+
+lemma cub_ae : ∀ᵐ q ∂cub, q.1 ∈ Ioo (0 : ℝ) 1 ∧ q.2.1 ∈ Ioo (0 : ℝ) 1 ∧ q.2.2 ∈ Ioo (0 : ℝ) 1 := by
+  have h2 := Measure.quasiMeasurePreserving_snd (μ := unif) (ν := unif.prod unif)
+  exact (Measure.quasiMeasurePreserving_fst.ae unif_ae).and
+    ((h2.ae (Measure.quasiMeasurePreserving_fst.ae unif_ae)).and
+      (h2.ae (Measure.quasiMeasurePreserving_snd.ae unif_ae)))
+
+/-- A nonincreasing function `x` on `(0, 1)` that has the law of `F` there. -/
+lemma quantile (mF : Measurable F) : ∃ x : ℝ → ℝ, Measurable x ∧
+    ∀ u ∈ Ioo (0 : ℝ) 1, ∀ s, s ≤ x u ↔ u ≤ m.real {ω | s ≤ F ω} := by
+  set p := fun s ↦ m.real {ω | s ≤ F ω} with hp
+  let ρ := m.map (-F)
+  have : IsProbabilityMeasure ρ :=
+    (Measure.isProbabilityMeasure_map_iff mF.neg.aemeasurable).2 inferInstance
+  have pc s : p s = cdf ρ (-s) := by
+    rw [cdf_eq_real, map_measureReal_apply mF.neg measurableSet_Iic]
+    simp [p, preimage, Iic]
+  have key {u} (hu : u ∈ Ioo (0 : ℝ) 1) s : s ≤ -sInf {t | u ≤ cdf ρ t} ↔ u ≤ p s := by
+    set S := {t | u ≤ cdf ρ t}
+    have hne : S.Nonempty :=
+      (((tendsto_cdf_atTop ρ).eventually (lt_mem_nhds hu.2)).exists).imp fun _ h ↦ h.le
+    have hbd : BddBelow S := by
+      obtain ⟨z, hz⟩ := ((tendsto_cdf_atBot ρ).eventually (gt_mem_nhds hu.1)).exists
+      exact ⟨z, fun y hy ↦ le_of_not_gt fun l ↦ (hy.trans (monotone_cdf ρ l.le)).not_gt hz⟩
+    rw [le_neg, pc]
+    refine ⟨fun h ↦ ?_, fun h ↦ csInf_le hbd h⟩
+    refine ge_of_tendsto (((cdf ρ).right_continuous (-s)).mono Ioi_subset_Ici_self)
+      (eventually_mem_nhdsWithin.mono fun y hy ↦ ?_)
+    obtain ⟨r, hr, l⟩ := (csInf_lt_iff hbd hne).1 (h.trans_lt hy)
+    exact le_trans hr (monotone_cdf ρ l.le)
+  refine ⟨(Ioo 0 1).indicator fun u ↦ -sInf {t | u ≤ cdf ρ t}, measurable_of_Ici fun s ↦ ?_,
+    fun u hu s ↦ by rw [indicator_of_mem hu]; exact key hu s⟩
+  have : (Ioo (0 : ℝ) 1).indicator (fun u ↦ -sInf {t | u ≤ cdf ρ t}) ⁻¹' Ici s
+      = Ioo 0 1 ∩ Iic (p s) ∪ (Ioo 0 1)ᶜ ∩ {_u | s ≤ 0} := by
+    ext u; by_cases h : u ∈ Ioo (0 : ℝ) 1
+    · simp only [mem_preimage, indicator_of_mem h, mem_Ici, key h]; simp [h]
+    · simp [h, indicator]
+  rw [this]
+  exact (measurableSet_Ioo.inter measurableSet_Iic).union (measurableSet_Ioo.compl.inter (.const _))
+
+/-- The second number of the worst pair, given the first one, `u`. -/
+def V (c u w : ℝ) : ℝ := min (w / c) ((1 - u) / (1 - c * u))
+
+/-- `V ≤ r` when the coin says so or when `u` is large. -/
+lemma V_le (c0 : 0 < c) (c1 : c ≤ 1) {u w r : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
+    V c u w ≤ r ↔ w ≤ c * r ∨ 1 - r ≤ u * (1 - c * r) := by
+  have : 0 < 1 - c * u := by nlinarith [hu.1, hu.2]
+  rw [V, min_le_iff, div_le_iff₀ c0, div_le_iff₀ this, mul_comm c r]
+  exact or_congr_right ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
+lemma V_mem (c0 : 0 < c) (c1 : c ≤ 1) {u w : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hw : w ∈ Ioo (0 : ℝ) 1) :
+    V c u w ∈ Ioo (0 : ℝ) 1 := by
+  have a : 0 < 1 - c * u := by nlinarith [hu.1, hu.2]
+  refine ⟨lt_min (div_pos hw.1 c0) (div_pos (sub_pos.2 hu.2) a), ?_⟩
+  rcases c1.eq_or_lt with h | h
+  · exact (min_le_left _ _).trans_lt (by rw [h, div_one]; exact hw.2)
+  · exact (min_le_right _ _).trans_lt ((div_lt_one a).2 (by nlinarith [hu.1]))
+
+lemma V_meas (c : ℝ) : Measurable fun q : ℝ × ℝ ↦ V c q.1 q.2 := by unfold V; fun_prop
+
+lemma unif_real {A : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
+    (h : ∀ u ∈ Ioo (0 : ℝ) 1, u ∈ A ↔ a ≤ u ∧ u ≤ b) : unif.real A = max (b - a) 0 := by
+  have e : unif.real A = unif.real (Icc a b) := measureReal_congr <| by
+    filter_upwards [unif_ae] with u hu using h u hu
+  have e' : unif.real (Icc a b) = volume.real (Icc a b ∩ Icc 0 1) := by
+    rw [unif, restrict_Ioo_eq_restrict_Icc, measureReal_restrict_apply measurableSet_Icc]
+  rw [e, e', inter_eq_left.2 (Icc_subset_Icc ha hb), Real.volume_real_Icc]
+
+/-- Two coordinates that are independent given the first one. -/
+lemma cond_real {A B : Set (ℝ × ℝ)} (hA : MeasurableSet A) (hB : MeasurableSet B) :
+    cub.real {q | (q.1, q.2.1) ∈ A ∧ (q.1, q.2.2) ∈ B}
+      = ∫ u, unif.real {w | (u, w) ∈ A} * unif.real {w | (u, w) ∈ B} ∂unif := by
+  have m : MeasurableSet {q : ℝ × ℝ × ℝ | (q.1, q.2.1) ∈ A ∧ (q.1, q.2.2) ∈ B} :=
+    .inter ((by fun_prop : Measurable fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1)) hA)
+      ((by fun_prop : Measurable fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.2)) hB)
+  have i : Integrable ({q : ℝ × ℝ × ℝ | (q.1, q.2.1) ∈ A ∧ (q.1, q.2.2) ∈ B}.indicator
+    (1 : ℝ × ℝ × ℝ → ℝ)) (unif.prod (unif.prod unif)) := (integrable_const 1).indicator m
+  rw [← integral_indicator_one m, cub, integral_prod _ i]
+  congr with u
+  rw [← integral_indicator_one (s := {w | (u, w) ∈ A}) (measurable_prodMk_left hA),
+    ← integral_indicator_one (s := {w | (u, w) ∈ B}) (measurable_prodMk_left hB),
+    ← integral_prod_mul]
+  congr with p
+  by_cases a : (u, p.1) ∈ A <;> by_cases b : (u, p.2) ∈ B <;> simp [indicator, a, b]
+
+/-- The chance that `V ≤ r`, given `u`. -/
+lemma V_row (c0 : 0 < c) (c1 : c ≤ 1) {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) {u : ℝ}
+    (hu : u ∈ Ioo (0 : ℝ) 1) : unif.real {w | V c u w ≤ r}
+      = c * r + (1 - c * r) * {u | 1 - r ≤ u * (1 - c * r)}.indicator 1 u := by
+  have b : c * r ≤ 1 := by nlinarith [hr.1, hr.2]
+  by_cases h : 1 - r ≤ u * (1 - c * r)
+  · rw [unif_real le_rfl le_rfl fun w hw ↦ by simp [V_le c0 c1 hu, h, hw.1.le, hw.2.le]]
+    rw [indicator_of_mem (by exact h)]; simp
+  · rw [unif_real le_rfl b fun w hw ↦ by simp [V_le c0 c1 hu, h, hw.1.le]]
+    rw [indicator_of_notMem (by exact h)]; simp [mul_nonneg c0.le hr.1]
+
+lemma I_real (c0 : 0 < c) (c1 : c ≤ 1) {p r : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hr : r ∈ Icc (0 : ℝ) 1) :
+    (1 - c * r) * unif.real ({u | 1 - r ≤ u * (1 - c * r)} ∩ Iic p)
+      = max ((1 - c * r) * p - (1 - r)) 0 := by
+  have b : c * r ≤ 1 := by nlinarith [hr.1, hr.2]
+  rcases b.eq_or_lt with h | h
+  · have : r = 1 := by nlinarith [hr.1, hr.2]
+    rw [h, this]; simp
+  · have k : 0 < 1 - c * r := sub_pos.2 h
+    rw [unif_real (div_nonneg (sub_nonneg.2 hr.2) k.le) hp.2 fun u _ ↦ by
+      simp [div_le_iff₀ k], mul_max_of_nonneg _ _ k.le, mul_sub, mul_div_cancel₀ _ k.ne', mul_zero]
+
+/-- The worst pair has `P(U ≤ p, V ≤ r) = max (c p r) (p + r - 1)`. -/
+lemma worst (c0 : 0 < c) (c1 : c ≤ 1) {p r : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hr : r ∈ Icc (0 : ℝ) 1) :
+    ∫ u, (Iic p).indicator 1 u * unif.real {w | V c u w ≤ r} ∂unif
+      = max (c * p * r) (p + r - 1) := by
+  set I := {u | 1 - r ≤ u * (1 - c * r)}
+  have mI : MeasurableSet I := measurableSet_le (by fun_prop) (by fun_prop)
+  have i {A : Set ℝ} (h : MeasurableSet A) : Integrable (A.indicator (1 : ℝ → ℝ)) unif :=
+    (integrable_const 1).indicator h
+  have e : ∫ u, (Iic p).indicator 1 u * unif.real {w | V c u w ≤ r} ∂unif
+      = ∫ u, (c * r * (Iic p).indicator 1 u + (1 - c * r) * (I ∩ Iic p).indicator 1 u) ∂unif := by
+    refine integral_congr_ae ?_
+    filter_upwards [unif_ae] with u hu
+    rw [V_row c0 c1 hr hu, inter_indicator_one, Pi.mul_apply]; ring
+  rw [e, integral_add ((i measurableSet_Iic).const_mul _)
+    ((i (mI.inter measurableSet_Iic)).const_mul _),
+    integral_const_mul, integral_const_mul, integral_indicator_one measurableSet_Iic,
+    integral_indicator_one (mI.inter measurableSet_Iic), I_real c0 c1 hp hr,
+    unif_real le_rfl hp.2 fun u hu ↦ by simp [hu.1.le], sub_zero, max_eq_left hp.1, add_comm,
+    ← max_add_add_right, max_comm]
+  congr 1 <;> ring
+
+/-- Two draws of `V` given `U` are independent with probability `c`, and equal otherwise. -/
+lemma draws (c0 : 0 < c) (c1 : c ≤ 1) {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
+    ∫ u, unif.real {w | V c u w ≤ a} * unif.real {w | V c u w ≤ b} ∂unif
+      = c * (a * b) + (1 - c) * min a b := by
+  wlog h : a ≤ b generalizing a b
+  · simpa only [mul_comm, min_comm] using this hb ha (le_of_not_ge h)
+  let I r := {u | 1 - r ≤ u * (1 - c * r)}
+  have mI r : MeasurableSet (I r) := measurableSet_le (by fun_prop) (by fun_prop)
+  have i r : Integrable ((I r).indicator (1 : ℝ → ℝ)) unif := (integrable_const 1).indicator (mI r)
+  have R {r} (hr : r ∈ Icc (0 : ℝ) 1) : (1 - c * r) * unif.real (I r) = (1 - c) * r := by
+    have := I_real c0 c1 ⟨zero_le_one, le_rfl⟩ hr
+    rw [max_eq_left (by nlinarith [hr.1])] at this
+    rw [← (by ring : (1 - c * r) * 1 - (1 - r) = (1 - c) * r), ← this]
+    congr 1; refine measureReal_congr ?_
+    filter_upwards [unif_ae] with u hu
+    simp [I, hu.2.le]
+  refine (Eq.trans (integral_congr_ae ?_) (lin (integrable_const 1) (i b) (i a) (c * a * (c * b))
+      (c * a * (1 - c * b)) (1 - c * a))).trans ?_
+  rotate_left
+  · rw [integral_indicator_one (mI _), integral_indicator_one (mI _), min_eq_left h]
+    simp only [integral_const, probReal_univ, smul_eq_mul]
+    linear_combination c * a * R hb + R ha
+  · filter_upwards [unif_ae] with u hu
+    rw [V_row c0 c1 ha hu, V_row c0 c1 hb hu]
+    by_cases k : 1 - a ≤ u * (1 - c * a)
+    · have l : 1 - b ≤ u * (1 - c * b) := by
+        nlinarith [mul_nonneg (sub_nonneg.2 h) (by nlinarith [hu.1, hu.2] : 0 ≤ 1 - c * u)]
+      rw [indicator_of_mem (by exact k), indicator_of_mem (by exact l)]
+      simp only [Pi.one_apply]; ring
+    · rw [indicator_of_notMem (by exact k)]; ring
+
+/-- Square integrability only depends on the law. -/
+lemma memLp_of_tail (mF : Measurable F) (mF' : Measurable F')
+    (h : ∀ s, n.real {ω | s ≤ F' ω} = m.real {ω | s ≤ F ω}) (l : MemLp F 2 m) : MemLp F' 2 n := by
+  have := (Measure.isProbabilityMeasure_map_iff mF.aemeasurable).2 ‹IsProbabilityMeasure m›
+  have := (Measure.isProbabilityMeasure_map_iff mF'.aemeasurable).2 ‹IsProbabilityMeasure n›
+  have e : n.map F' = m.map F := Measure.ext_of_Ici _ _ fun s ↦ by
+    rw [Measure.map_apply mF' measurableSet_Ici, Measure.map_apply mF measurableSet_Ici]
+    exact (measureReal_eq_measureReal_iff).1 (h s)
+  have k := (memLp_map_measure_iff aestronglyMeasurable_id mF.aemeasurable).2 l
+  rw [← e] at k
+  exact (memLp_map_measure_iff aestronglyMeasurable_id mF'.aemeasurable).1 k
+
+/-- Two draws that are independent and alike, given the first coordinate, are never negatively
+correlated. -/
+lemma cov_draws {ψ : ℝ × ℝ → ℝ} (mψ : Measurable ψ) :
+    MemLp (fun q : ℝ × ℝ × ℝ ↦ ψ (q.1, q.2.1)) 2 cub →
+    MemLp (fun q : ℝ × ℝ × ℝ ↦ ψ (q.1, q.2.2)) 2 cub →
+    0 ≤ cov[fun q ↦ ψ (q.1, q.2.1), fun q ↦ ψ (q.1, q.2.2); cub] := by
+  intro l1 l2
+  have p1 : MeasurePreserving (fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1)) cub (unif.prod unif) :=
+    (MeasurePreserving.id unif).prod measurePreserving_fst
+  have p2 : MeasurePreserving (fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.2)) cub (unif.prod unif) :=
+    (MeasurePreserving.id unif).prod measurePreserving_snd
+  have e {φ : ℝ × ℝ × ℝ → ℝ × ℝ} (p : MeasurePreserving φ cub (unif.prod unif)) :
+      ∫ q, ψ (φ q) ∂cub = ∫ q, ψ q ∂unif.prod unif := by
+    rw [← p.map_eq, integral_map p.measurable.aemeasurable mψ.aestronglyMeasurable]
+  set t := ∫ q, ψ q ∂unif.prod unif
+  have i : Integrable (fun q : ℝ × ℝ × ℝ ↦ (ψ (q.1, q.2.1) - t) * (ψ (q.1, q.2.2) - t)) cub :=
+    (l1.sub (memLp_const t)).integrable_mul (l2.sub (memLp_const t))
+  rw [covariance, e p1, e p2]; unfold cub at i ⊢; rw [integral_prod _ i]
+  refine integral_nonneg fun u ↦ ?_
+  change 0 ≤ ∫ w : ℝ × ℝ, (ψ (u, w.1) - t) * (ψ (u, w.2) - t) ∂unif.prod unif
+  rw [integral_prod_mul (fun w ↦ ψ (u, w) - t) fun w ↦ ψ (u, w) - t]
+  exact mul_self_nonneg _
+
+lemma cub_worst (c0 : 0 < c) (c1 : c ≤ 1) {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
+    (hb : b ∈ Icc (0 : ℝ) 1) :
+    cub.real {q | q.1 ≤ a ∧ V c q.1 q.2.1 ≤ b} = max (c * a * b) (a + b - 1) ∧
+    cub.real {q | q.1 ≤ a ∧ V c q.1 q.2.2 ≤ b} = max (c * a * b) (a + b - 1) := by
+  have mA : MeasurableSet {q : ℝ × ℝ | q.1 ≤ a} := measurableSet_le measurable_fst measurable_const
+  have mB : MeasurableSet {q : ℝ × ℝ | V c q.1 q.2 ≤ b} :=
+    measurableSet_le (V_meas c) measurable_const
+  have one u : unif.real {_w : ℝ | u ≤ a} = (Iic a).indicator 1 u := by
+    by_cases k : u ≤ a <;> simp [k]
+  rw [← worst c0 c1 ha hb]; simp only [← one]
+  have h1 := cond_real mA mB; have h2 := cond_real mB mA
+  simp only [mem_ofPred_eq] at h1 h2
+  exact ⟨by simpa only [mul_comm, and_comm] using h2, h1⟩
+
+lemma cub_draws (c0 : 0 < c) (c1 : c ≤ 1) {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
+    (hb : b ∈ Icc (0 : ℝ) 1) :
+    cub.real {q | V c q.1 q.2.1 ≤ a ∧ V c q.1 q.2.2 ≤ b} = c * (a * b) + (1 - c) * min a b := by
+  have mB (b : ℝ) : MeasurableSet {q : ℝ × ℝ | V c q.1 q.2 ≤ b} :=
+    measurableSet_le (V_meas c) measurable_const
+  rw [← draws c0 c1 ha hb]; simpa only [mem_ofPred_eq] using cond_real (mB a) (mB b)
+
+lemma V_meas' (c : ℝ) : Measurable (fun q : ℝ × ℝ × ℝ ↦ V c q.1 q.2.1) ∧
+    Measurable fun q : ℝ × ℝ × ℝ ↦ V c q.1 q.2.2 := by
+  constructor <;> unfold V <;> fun_prop
+
+/-- The worst pair `X`, `Y` for two given laws, and a second draw `Y'` of `Y` given `X`. -/
+lemma model (mF : Measurable F) (mG : Measurable G) (c0 : 0 < c) (c1 : c ≤ 1) :
+    let p s := m.real {ω | s ≤ F ω}; let r t := m.real {ω | t ≤ G ω}
+    let S := cub
+    ∃ X Y Y' : ℝ × ℝ × ℝ → ℝ, (Measurable X ∧ Measurable Y ∧ Measurable Y') ∧
+      (∀ s, S.real {q | s ≤ X q} = p s ∧ S.real {q | s ≤ Y q} = r s ∧ S.real {q | s ≤ Y' q} = r s) ∧
+      (∀ s t, S.real {q | s ≤ X q ∧ t ≤ Y q} = max (c * p s * r t) (p s + r t - 1) ∧
+        S.real {q | s ≤ X q ∧ t ≤ Y' q} = max (c * p s * r t) (p s + r t - 1) ∧
+        S.real {q | s ≤ Y q ∧ t ≤ Y' q} = c * (r s * r t) + (1 - c) * min (r s) (r t)) ∧
+      ∀ s, MemLp (fun q ↦ X q - s * Y q) 2 S → MemLp (fun q ↦ X q - s * Y' q) 2 S →
+        0 ≤ cov[fun q ↦ X q - s * Y q, fun q ↦ X q - s * Y' q; S] := by
+  intro p r S
+  obtain ⟨x, mx, hx⟩ := quantile (m := m) mF
+  obtain ⟨y, my, hy⟩ := quantile (m := m) mG
+  have hp s : p s ∈ Icc (0 : ℝ) 1 := ⟨measureReal_nonneg, measureReal_le_one⟩
+  have hr t : r t ∈ Icc (0 : ℝ) 1 := ⟨measureReal_nonneg, measureReal_le_one⟩
+  let X (q : ℝ × ℝ × ℝ) := x q.1
+  let Y (q : ℝ × ℝ × ℝ) := y (V c q.1 q.2.1)
+  let Y' (q : ℝ × ℝ × ℝ) := y (V c q.1 q.2.2)
+  have mV := V_meas c
+  have mX : Measurable X := mx.comp measurable_fst
+  have mY : Measurable Y := my.comp (V_meas' c).1
+  have mY' : Measurable Y' := my.comp (V_meas' c).2
+  have ae := cub_ae
+  have J {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) := cub_worst c0 c1 ha hb
+  have I1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have jXY s t : S.real {q | s ≤ X q ∧ t ≤ Y q} = max (c * p s * r t) (p s + r t - 1) ∧
+      S.real {q | s ≤ X q ∧ t ≤ Y' q} = max (c * p s * r t) (p s + r t - 1) := by
+    rw [← (J (hp s) (hr t)).1]; nth_rw 2 [(J (hp s) (hr t)).1]; rw [← (J (hp s) (hr t)).2]
+    constructor <;> refine measureReal_congr ?_ <;> filter_upwards [ae] with q ⟨h1, h2, h3⟩
+    · simpa only [mem_ofPred_eq] using (and_congr (hx _ h1 s) (hy _ (V_mem c0 c1 h1 h2) t))
+    · simpa only [mem_ofPred_eq] using (and_congr (hx _ h1 s) (hy _ (V_mem c0 c1 h1 h3) t))
+  have jYY s t : S.real {q | s ≤ Y q ∧ t ≤ Y' q} = c * (r s * r t) + (1 - c) * min (r s) (r t) := by
+    rw [← cub_draws c0 c1 (hr s) (hr t)]
+    refine measureReal_congr ?_
+    filter_upwards [ae] with q ⟨h1, h2, h3⟩
+    simpa only [mem_ofPred_eq] using
+      and_congr (hy _ (V_mem c0 c1 h1 h2) s) (hy _ (V_mem c0 c1 h1 h3) t)
+  have jX s : S.real {q | s ≤ X q} = p s := by
+    have := (J (hp s) I1).1
+    rw [mul_one, add_sub_cancel_right, max_eq_right (mul_le_of_le_one_left (hp s).1 c1)] at this
+    rw [← this]; refine measureReal_congr ?_
+    filter_upwards [ae] with q ⟨h1, h2, _⟩
+    simpa only [mem_ofPred_eq] using
+      (hx _ h1 s).trans (and_iff_left (V_mem c0 c1 h1 h2).2.le).symm
+  have jY t : S.real {q | t ≤ Y q} = r t ∧ S.real {q | t ≤ Y' q} = r t := by
+    have := J I1 (hr t)
+    rw [mul_one, add_sub_cancel_left, max_eq_right (mul_le_of_le_one_left (hr t).1 c1)] at this
+    refine ⟨this.1 ▸ measureReal_congr ?_, this.2 ▸ measureReal_congr ?_⟩ <;>
+      filter_upwards [ae] with q ⟨h1, h2, h3⟩
+    · simpa only [mem_ofPred_eq] using
+        (hy _ (V_mem c0 c1 h1 h2) t).trans (and_iff_right h1.2.le).symm
+    · simpa only [mem_ofPred_eq] using
+        (hy _ (V_mem c0 c1 h1 h3) t).trans (and_iff_right h1.2.le).symm
+  refine ⟨X, Y, Y', ⟨mX, mY, mY'⟩, fun s ↦ ⟨jX s, jY s⟩,
+    fun s t ↦ ⟨(jXY s t).1, (jXY s t).2, jYY s t⟩,
+    fun s ↦ cov_draws (ψ := fun q ↦ x q.1 - s * y (V c q.1 q.2)) ?_⟩
+  exact (mx.comp measurable_fst).sub ((my.comp (V_meas c)).const_mul s)
+
+/-- Lemma 6. The condition `h` compares the pair with two independent variables. -/
+lemma cov_ge (mF : Measurable F) (mG : Measurable G) (lF : MemLp F 2 m) (lG : MemLp G 2 m)
+    (c0 : 0 < c) (c1 : c ≤ 1) (h : ∀ s t, c * m.real {ω | s ≤ F ω} * m.real {ω | t ≤ G ω}
+      ≤ m.real {ω | s ≤ F ω ∧ t ≤ G ω}) :
+    -√((1 - c) * Var[F; m] * Var[G; m]) ≤ cov[F, G; m] := by
+  obtain ⟨X, Y, Y', ⟨mX, mY, mY'⟩, L, J, D⟩ := model (m := m) mF mG c0 c1
+  beta_reduce at L J
+  have self {H : Ω → ℝ} (s t : ℝ) : m.real {ω | s ≤ H ω ∧ t ≤ H ω}
+      = min (m.real {ω | s ≤ H ω}) (m.real {ω | t ≤ H ω}) := by
+    wlog k : s ≤ t generalizing s t
+    · rw [min_comm, ← this t s (le_of_not_ge k)]; simp only [and_comm]
+    rw [min_eq_right (measureReal_mono fun ω h ↦ k.trans h)]
+    congr with ω; exact and_iff_right_of_imp k.trans
+  have lX : MemLp X 2 cub := memLp_of_tail mF mX (L · |>.1) lF
+  have lY : MemLp Y 2 cub := memLp_of_tail mG mY (L · |>.2.1) lG
+  have lY' : MemLp Y' 2 cub := memLp_of_tail mG mY' (L · |>.2.2) lG
+  have cXY : cov[X, Y; cub] ≤ cov[F, G; m] := by
+    rw [← (hoeffding mX mY lX lY).2, ← (hoeffding mF mG lF lG).2]
+    refine integral_mono (hoeffding mX mY lX lY).1 (hoeffding mF mG lF lG).1 fun ⟨s, t⟩ ↦ ?_
+    simp only [(J s t).1, (L _).1, (L _).2.1]
+    refine sub_le_sub_right (max_le (h s t) ?_) _
+    have := measureReal_union_add_inter (μ := m) (s := {ω | s ≤ F ω})
+      (mG (measurableSet_Ici (a := t)))
+    have l : m.real ({ω | s ≤ F ω} ∪ G ⁻¹' Ici t) ≤ 1 := measureReal_le_one
+    change m.real {ω | s ≤ F ω} + m.real {ω | t ≤ G ω} - 1 ≤ m.real ({ω | s ≤ F ω} ∩ G ⁻¹' Ici t)
+    change _ = m.real {ω | s ≤ F ω} + m.real {ω | t ≤ G ω} at this
+    linarith
+  have cXY' : cov[X, Y'; cub] = cov[X, Y; cub] := by
+    rw [← (hoeffding mX mY lX lY).2, ← (hoeffding mX mY' lX lY').2]
+    simp only [(J _ _).1, (J _ _).2.1, (L _).2.1, (L _).2.2]
+  have cYY : cov[Y, Y'; cub] = (1 - c) * cov[G, G; m] := by
+    rw [← (hoeffding mY mY' lY lY').2, ← (hoeffding mG mG lG lG).2, ← integral_const_mul]
+    simp only [(J _ _).2.2, (L _).2.1, (L _).2.2, self]
+    congr with z; ring
+  have cXX : cov[X, X; cub] = cov[F, F; m] := by
+    rw [← (hoeffding mX mX lX lX).2, ← (hoeffding mF mF lF lF).2]
+    have k s t : cub.real {q | s ≤ X q ∧ t ≤ X q} = m.real {ω | s ≤ F ω ∧ t ≤ F ω} := by
+      wlog l : s ≤ t generalizing s t
+      · simpa only [and_comm] using this t s (le_of_not_ge l)
+      have e {A : Type} {H : A → ℝ} : {a | s ≤ H a ∧ t ≤ H a} = {a | t ≤ H a} := by
+        ext a; exact and_iff_right_of_imp l.trans
+      rw [e, (L _).1, self, min_eq_right (measureReal_mono fun ω h ↦ l.trans h)]
+    simp only [k, (L _).1]
+  have key (s : ℝ) : 0 ≤ Var[F; m] - 2 * s * cov[X, Y; cub] + s ^ 2 * ((1 - c) * Var[G; m]) := by
+    have := D s (lX.sub (lY.const_mul s)) (lX.sub (lY'.const_mul s))
+    rw [covariance_fun_sub_left (Z := fun q ↦ X q - s * Y' q) lX (lY.const_mul s)
+      (lX.sub (lY'.const_mul s)),
+      covariance_fun_sub_right lX lX (lY'.const_mul s), covariance_fun_sub_right (lY.const_mul s)
+      lX (lY'.const_mul s), covariance_const_mul_left, covariance_const_mul_left,
+      covariance_const_mul_right, covariance_const_mul_right, cXX, cXY', cYY,
+      covariance_comm Y X, covariance_self mF.aemeasurable, covariance_self mG.aemeasurable] at this
+    linarith
+  have := Real.abs_le_sqrt (sq_le_of_line key)
+  rw [mul_comm (1 - c), mul_assoc]
+  exact (abs_le.1 this).1.trans cXY
+
+end
+
+/-! ### Theorem 5 -/
+
+/-- Associated traits: two nondecreasing functions of them are never negatively correlated. -/
+def Assoc [Preorder Z] (κ : Measure Z) : Prop :=
+  ∀ φ ψ : Z → ℝ, Measurable φ → Measurable ψ → Monotone φ → Monotone ψ →
+    (∀ z, φ z ∈ Icc 0 1) → (∀ z, ψ z ∈ Icc 0 1) → (∫ z, φ z ∂κ) * ∫ z, ψ z ∂κ ≤ ∫ z, φ z * ψ z ∂κ
+
+/-- One trait is associated. -/
+lemma Assoc.one [LinearOrder Z] : Assoc κ := fun φ ψ mφ mψ hφ hψ rφ rψ ↦ by
+  have hw : Rule fun (b : Bool) z ↦ cond b (φ z) (ψ z) :=
+    ⟨measurable_from_prod_countable_right fun b ↦ by cases b <;> assumption,
+      fun b z ↦ by cases b; exacts [(rψ z).1, (rφ z).1],
+      fun b z ↦ by cases b; exacts [(rψ z).2, (rφ z).2]⟩
+  exact hw.assoc (ν := κ) (fun b ↦ by cases b <;> assumption) true false
+
+/-- Independent traits are associated (Harris's inequality). -/
+lemma Assoc.prod [Preorder X] [Preorder Y] (hμ : Assoc μ) (hν : Assoc ν) : Assoc (μ.prod ν) := by
+  intro φ ψ mφ mψ hφ hψ rφ rψ
+  have R {φ : X × Y → ℝ} (m : Measurable φ) (r : ∀ z, φ z ∈ Icc 0 1) : Rule fun x y ↦ φ (x, y) :=
+    ⟨m, fun x y ↦ (r _).1, fun x y ↦ (r _).2⟩
+  have A := R mφ rφ; have B := R mψ rψ
+  have C := R (mφ.mul mψ) fun z ↦ unitInterval.mul_mem (rφ z) (rψ z)
+  have M {φ : X × Y → ℝ} (h : Monotone φ) (R : Rule fun x y ↦ φ (x, y)) :
+      Monotone (row ν fun x y ↦ φ (x, y)) := fun a b l ↦
+    integral_mono (R.intl a) (R.intl b) fun y ↦ h ⟨l, le_rfl⟩
+  have key := hμ _ _ (A.meas_row (ν := ν)) (B.meas_row (ν := ν)) (M hφ A) (M hψ B)
+    (fun x ↦ ⟨A.rows.nn x (), A.rows.le x ()⟩) fun x ↦ ⟨B.rows.nn x (), B.rows.le x ()⟩
+  rw [integral_prod φ A.int, integral_prod ψ B.int, integral_prod (fun z ↦ φ z * ψ z) C.int]
+  exact key.trans (integral_mono (A.l2.integrable_mul B.l2) C.int.integral_prod_left fun x ↦
+    hν _ _ A.meas.of_uncurry_left B.meas.of_uncurry_left (fun a b l ↦ hφ ⟨le_rfl, l⟩)
+      (fun a b l ↦ hψ ⟨le_rfl, l⟩) (fun y ↦ rφ _) fun y ↦ rψ _)
+
+/-- Here `z` is the vector of all traits and `v z` is the chance of admission. -/
+theorem theorem5 [Preorder Z] (hκ : Assoc κ) {v F G : Z → ℝ} (mv : Measurable v) (hv : Monotone v)
+    (h0 : ∀ z, 0 ≤ v z) (hβ : ∀ z, v z ≤ β) (β1 : β ≤ 1) (hα : 0 < ∫ z, v z ∂κ)
+    (mF : Measurable F) (mG : Measurable G) (hF : Monotone F) (hG : Monotone G)
+    (lF : MemLp F 2 (sel κ v)) (lG : MemLp G 2 (sel κ v)) :
+    -√((1 - (∫ z, v z ∂κ) / β) * Var[F; sel κ v] * Var[G; sel κ v]) ≤ cov[F, G; sel κ v] := by
+  obtain ⟨hP, hI⟩ := sel_law mv h0 hα
+  have b {φ : Z → ℝ} (m : Measurable φ) (h : ∀ z, φ z ∈ Icc 0 1) : Integrable φ κ :=
+    bdd m fun z ↦ abs_le.2 ⟨by linarith [(h z).1], (h z).2⟩
+  have iv := b mv fun z ↦ ⟨h0 z, (hβ z).trans β1⟩
+  have αβ : ∫ z, v z ∂κ ≤ β := (integral_mono iv (integrable_const β) hβ).trans_eq (by simp)
+  have β0 := hα.trans_le αβ
+  refine cov_ge mF mG lF lG (div_pos hα β0) ((div_le_one β0).2 αβ) fun s t ↦ ?_
+  have r {A : Set Z} (mA : MeasurableSet A) :
+      (sel κ v).real A = (∫ z, v z ∂κ)⁻¹ * ∫ z, A.indicator v z ∂κ := by
+    rw [← integral_indicator_one mA, (hI _).1]
+    congr with z; by_cases h : z ∈ A <;> simp [h]
+  have g {H : Z → ℝ} (mH : Measurable H) (hH : Monotone H) (s : ℝ) :
+      let φ := {z | s ≤ H z}.indicator v
+      Measurable φ ∧ Monotone φ ∧ ∀ z, φ z ∈ Icc 0 1 := by
+    refine ⟨mv.indicator (mH measurableSet_Ici), fun x y l ↦ ?_, fun z ↦
+      ⟨indicator_nonneg (fun z _ ↦ h0 z) z, indicator_le' (fun z _ ↦ (hβ z).trans β1) (by simp) z⟩⟩
+    by_cases h : s ≤ H x
+    · rw [indicator_of_mem (by exact h), indicator_of_mem (by exact h.trans (hH l))]; exact hv l
+    · rw [indicator_of_notMem (by exact h)]; exact indicator_nonneg (fun z _ ↦ h0 z) y
+  obtain ⟨m1, h1, r1⟩ := g mF hF s; obtain ⟨m2, h2, r2⟩ := g mG hG t
+  have mA : MeasurableSet {z | s ≤ F z} := mF measurableSet_Ici
+  have mB : MeasurableSet {z | t ≤ G z} := mG measurableSet_Ici
+  have mC : MeasurableSet {z | s ≤ F z ∧ t ≤ G z} := by
+    convert mA.inter mB using 1; ext z; simp
+  have k := (hκ _ _ m1 m2 h1 h2 r1 r2).trans (integral_mono (g := fun z ↦
+      β * {z | s ≤ F z ∧ t ≤ G z}.indicator v z)
+    (b (m1.mul m2) fun z ↦ unitInterval.mul_mem (r1 z) (r2 z))
+    ((iv.indicator mC).const_mul β) fun z ↦ by
+      by_cases a : s ≤ F z <;> by_cases b : t ≤ G z <;> simp [a, b]
+      exact mul_le_mul_of_nonneg_right (hβ z) (h0 z))
+  rw [integral_const_mul] at k
+  rw [r mA, r mB, r mC]
+  have := mul_le_mul_of_nonneg_left k (inv_nonneg.2 (mul_pos hα β0).le)
+  refine le_trans (le_of_eq ?_) (this.trans (le_of_eq ?_))
+  · field_simp
+  · field_simp
