@@ -1,12 +1,12 @@
 # When does one of three random balls meet the other two?
 #
 # On the line the answer is 2/3 of the time for every atomless law. In the plane that fails.
-# Every number below is computed in exact integer arithmetic.
+# Every number below except the simulation at the end is computed in exact integer arithmetic.
 #   (1) six integer points for which only 8 of the 15 matchings have such a ball;
 #   (2) a law on finitely many integer points for which six independent draws produce such a
 #       ball with probability below 2/3 (an exact rational number).
 #
-# Run with:  julia -t4 one_meets_all.jl      (under half a minute)
+# Run with:  julia -t4 one_meets_all.jl      (under half a minute, Julia 1.13.4)
 
 const Pt = NTuple{2,Int}
 sq(x, y) = Int128(x)^2 + Int128(y)^2
@@ -36,7 +36,7 @@ println("(1) six points: ", count(m -> hub(six[m]), ms), " of ", length(ms), " m
 
 # (2) Each unordered pair {i,j} of atoms is a ball, with weight 1 if i = j and 2 otherwise.
 # With A the 0/1 disjointness matrix and w the weights, the probability that at least two
-# of the three pairs are disjoint is (3 Σ_u w_u d_u² - 2T)/k⁶, where d = Aw and
+# of the three pairs are disjoint is (3S - 2T)/k⁶, where S = Σ w_u d_u² with d = Aw, and
 # T = Σ w_u w_v w_t A_uv A_vt A_ut.
 function hubprob(P::Vector{Pt})
     k = length(P)
@@ -76,6 +76,7 @@ function hubprob(P::Vector{Pt})
         part[u] = 2w(u) * acc
     end
     T = sum(part)
+    k == 64 && println("    64 atoms: S = ", paths, ", T = ", T, ", 3S - 2T = ", 3paths - 2T)
     1 - (3paths - 2T) // Int128(k)^6
 end
 
@@ -83,6 +84,7 @@ end
 brute(P) = count(x -> hub(x), Iterators.product(ntuple(_ -> P, 6)...)) // Int128(length(P))^6
 for P in (six, Pt[(0, 0), (5, 1), (9, 7), (2, 8), (-4, 3)], Pt[(i^2, 0) for i in 1:5])
     @assert hubprob(P) == brute(P)
+    println("check on ", length(P), " points: both methods give ", hubprob(P))
 end
 
 # Four short segments of equally spaced atoms: centre, step, number of atoms.
@@ -100,7 +102,7 @@ for scale in (4, 8)
             p < 2 // 3 ? "  < 2/3" : "  > 2/3")
 end
 
-# an independent check of the first value by simulation
+# a check of the counting for 64 atoms by simulation, with the same function `apart`
 using Random
 let P = law(4), rng = Xoshiro(1), N = 10^7
     f = count(_ -> hub(ntuple(_ -> rand(rng, P), 6)), 1:N) / N

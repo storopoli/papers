@@ -23,6 +23,12 @@ noncomputable def oball (a b : E) : Set E := ball (midpoint ℝ a b) (‖a - b�
 /-- The sphere with the same centre and radius. -/
 noncomputable def dsphere (a b : E) : Set E := sphere (midpoint ℝ a b) (‖a - b‖ / 2)
 
+lemma interior_dball [Nontrivial E] (a b : E) : interior (dball a b) = oball a b :=
+  interior_closedBall' _ _
+
+lemma frontier_dball [Nontrivial E] (a b : E) : frontier (dball a b) = dsphere a b :=
+  frontier_closedBall' _ _
+
 /-- The two balls have no common point. -/
 def Apart (x : Fin 4 → E) : Prop := Disjoint (dball (x 0) (x 1)) (dball (x 2) (x 3))
 
@@ -60,12 +66,10 @@ lemma exists_unit [Nontrivial E] (x y : E) :
 
 theorem closedBall_subset_ball_iff' [Nontrivial E] {x y : E} {r s : ℝ} (hr : 0 ≤ r) :
     closedBall x r ⊆ ball y s ↔ dist x y + r < s := by
-  refine ⟨fun h => ?_, fun h z hz => ?_⟩
-  · obtain ⟨u, hu, hd⟩ := exists_unit x y
-    have := h (show x + r • u ∈ closedBall x r by simp [norm_smul, hu, abs_of_nonneg hr])
-    rwa [mem_ball, hd, abs_of_nonneg (by positivity)] at this
-  · rw [mem_closedBall] at hz
-    exact mem_ball.2 (by linarith [dist_triangle z x y])
+  refine ⟨fun h => ?_, fun h => closedBall_subset_ball' (by linarith)⟩
+  obtain ⟨u, hu, hd⟩ := exists_unit x y
+  have := h (show x + r • u ∈ closedBall x r by simp [norm_smul, hu, abs_of_nonneg hr])
+  rwa [mem_ball, hd, abs_of_nonneg (by positivity)] at this
 
 /-- Criterion for nested balls. -/
 theorem nested_iff [Nontrivial E] (x : Fin 4 → E) :

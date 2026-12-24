@@ -1,4 +1,8 @@
 (1) six points: 8 of 15 matchings
+check on 6 points: both methods give 1925//2592
+check on 5 points: both methods give 12313//15625
+check on 5 points: both methods give 12421//15625
+    64 atoms: S = 10432454624, T = 4111356864, 3S - 2T = 23074650144
 (2) 64 atoms: P = 1426400831//2147483648 = 0.66422  < 2/3
 (2) 128 atoms: P = 363963013703//549755813888 = 0.662045  < 2/3
     simulation, 64 atoms: 0.66433 ± 0.00015

@@ -25,8 +25,16 @@ open RandomBalls
 #print axioms ae_injective_of_iid
 #print axioms iid_le
 #print axioms iid_line
+-- when the bounds are attained
+#print axioms prob_apart_eq_iff_line
+#print axioms prob_nested_eq_iff_line
+#print axioms line_eq
+#print axioms exists_obtuse
+#print axioms exists_acute
 -- many balls, boxes, six points
 #print axioms expected_numApart_le
 #print axioms expected_numApart_line
 #print axioms prob_boxes_meet
 #print axioms six_points
+#print axioms six_points_prob
+#print axioms six_points_exchangeable

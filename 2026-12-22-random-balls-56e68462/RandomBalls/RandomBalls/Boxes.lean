@@ -3,9 +3,9 @@ import RandomBalls.Probability
 /-!
 # The same question for boxes
 
-If the coordinates of four random points are independent and have no point masses, the
-axis-parallel boxes with opposite corners `X 0, X 1` and `X 2, X 3` meet with probability
-`(2/3)^d`.
+Let four independent points have a common law whose `d` coordinates are independent and have no
+point masses. Then the axis-parallel boxes with opposite corners `X 0, X 1` and `X 2, X 3` meet
+with probability `(2/3)^d`. The coordinates may have different laws.
 -/
 
 open MeasureTheory ProbabilityTheory Set
@@ -23,7 +23,8 @@ lemma boxes_meet_iff {κ : Type*} (x : Fin 4 → κ → ℝ) :
   simp only [← pi_univ_uIcc, ← pi_inter_distrib, univ_pi_nonempty_iff, Apart, dball_real,
     not_disjoint_iff_nonempty_inter]
 
-/-- **Boxes.** `X i ω k` is the `k`-th coordinate of the `i`-th point. -/
+/-- **Boxes.** `X i ω k` is the `k`-th coordinate of the `i`-th point. For each `k`, the `k`-th
+coordinates of the four points have the same law. -/
 theorem prob_boxes_meet {κ Ω : Type*} [Fintype κ] [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Fin 4 → Ω → κ → ℝ} (hX : ∀ i k, Measurable (X i · k))
     (hcoord : iIndepFun (fun k ω i => X i ω k) P) (hpts : ∀ k, iIndepFun (fun i ω => X i ω k) P)

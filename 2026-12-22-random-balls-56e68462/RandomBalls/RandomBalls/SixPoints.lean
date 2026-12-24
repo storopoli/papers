@@ -1,13 +1,15 @@
-import RandomBalls.Geometry
+import RandomBalls.Probability
 
 /-!
 # One ball that meets all the others
 
-For three random intervals, some interval meets the two others with probability `2/3`. In the
-Euclidean plane this fails: for the six points `(2,4), (2,3), (0,1), (4,0), (0,0), (3,0)`, only
-`384` of the `720` orderings, a proportion of `8/15 < 2/3`, give three discs one of which meets
-the two others.
+Put the six points `(2,4), (2,3), (0,1), (4,0), (0,0), (3,0)` of the Euclidean plane in a random
+order. The resulting points are exchangeable, and one of the three discs meets the two others with
+probability `8/15`. This is less than `2/3`, the value for intervals, which is a theorem of Justicz,
+Scheinerman and Winkler that we do not prove here.
 -/
+
+open MeasureTheory ProbabilityTheory Set
 
 namespace RandomBalls
 
@@ -72,5 +74,36 @@ theorem six_points : Finset.card {σ : Equiv.Perm (Fin 6) |
   simp only [h]
   convert (by decide +kernel : Finset.card {σ : Equiv.Perm (Fin 6) |
     OneMeetsAll ApartZ fun i => six (σ i)} = 384)
+
+instance : MeasurableSpace (Equiv.Perm (Fin 6)) := ⊤
+instance : MeasurableSingletonClass (Equiv.Perm (Fin 6)) := ⟨fun _ => trivial⟩
+
+/-- In a uniformly random order, some disc meets the two others with probability `8/15`. -/
+theorem six_points_prob : (uniformOn (univ : Set (Equiv.Perm (Fin 6)))).real
+    {σ | OneMeetsAll Apart fun i => pt (six (σ i))} = 8 / 15 := by
+  classical
+  have h : {σ : Equiv.Perm (Fin 6) | OneMeetsAll Apart fun i => pt (six (σ i))}.toFinset.card =
+      384 := by
+    rw [← six_points]; congr 1; ext; simp
+  rw [measureReal_def, uniformOn_univ, Measure.count_apply (toFinite _).measurableSet,
+    encard_eq_coe_toFinset_card, h]
+  simp [Fintype.card_perm, Nat.factorial]
+  norm_num
+
+/-- The six points in a uniformly random order are exchangeable. -/
+theorem six_points_exchangeable :
+    Exchangeable (fun i (σ : Equiv.Perm (Fin 6)) => pt (six (σ i))) (uniformOn univ) := by
+  intro τ
+  have hm (f : Equiv.Perm (Fin 6) → Fin 6 → EuclideanSpace ℝ (Fin 2)) : Measurable f :=
+    measurable_from_top
+  refine ⟨(hm _).aemeasurable, (hm _).aemeasurable, ?_⟩
+  have hinv : (uniformOn univ).map (fun σ : Equiv.Perm (Fin 6) => σ * τ) = uniformOn univ := by
+    ext s hs
+    rw [Measure.map_apply measurable_from_top hs, uniformOn_univ, uniformOn_univ]
+    congr 1
+    rw [Measure.count_apply (toFinite _).measurableSet, Measure.count_apply hs]
+    exact congrArg _ (encard_preimage_of_bijective (Equiv.mulRight τ).bijective s)
+  conv_rhs => rw [← hinv, Measure.map_map (hm _) measurable_from_top]
+  rfl
 
 end RandomBalls
