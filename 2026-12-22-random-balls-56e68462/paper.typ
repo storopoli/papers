@@ -100,7 +100,7 @@
   $pi\/(4 sqrt(2))$. If $n >= 2$ random intervals have independent endpoints with a common law
   without atoms, then some interval meets all the others with probability $2\/3$. We show that this
   does not extend to discs, already for $n = 3$. The bounds and the case of equality are formalised
-  in Lean 4, and the code is in the appendix.
+  in Lean 4.
 
   #v(0.4em)
   *Keywords:* random balls, random intervals, distribution-free inequality, matching. \
@@ -488,7 +488,9 @@ the $n$ discs on $2n$ independent points meets all the others with probability a
 = What has been checked by computer <sec:check>
 
 We formalised @lem:criteria, @lem:four, @thm:main, @thm:equality, @prop:dim (a), @cor:pairs and @prop:six (a) in Lean 4 with
-the library Mathlib. The proofs use only the standard axioms of Lean. @app:lean contains the complete code.
+the library Mathlib. The proofs use only the standard axioms of Lean. The code is at
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/RandomBalls").
+It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. The README file there lists the name of each result in the code.
 
 The following is proved on paper only: the sharpness of the bounds for exchangeable points on a line in a
 general normed space (for independent points with a common law it is `line_eq` in the code), the example of
@@ -509,57 +511,12 @@ the program agrees with direct enumeration, and for the law on $64$ points with 
 #counter(heading).update(0)
 #set heading(numbering: "A.1", supplement: [Appendix])
 
-= The Lean code <app:lean>
-
-#show table: set par(justify: false)
-
-This is the complete code. It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. There are five
-files. @tab:lean says where to find the results of the paper. In the code, four points are a function `x`
-on $0, 1, 2, 3$. `Apart x`, `Nested x` and `Crossing x` are the three relations between the balls on
-`x 0, x 1` and `x 2, x 3`, and `gap x` is the number $g$. The three pairings of four points `y` are
-`y ∘ pairing i` for $i = 0, 1, 2$. Some statements are for `NullSingletonClass`, which means that single points have probability
-zero.
-
-#v(0.6em)
-#figure(
-  table(
-    columns: (auto, 1fr, auto), align: left,
-    table.hline(stroke: 0.7pt),
-    table.header([result], [name in Lean], [file]),
-    table.hline(stroke: 0.4pt),
-    [@lem:criteria], [`apart_iff`, `nested_iff`, `crossing_iff`, `crossing_iff_spheres`], [`Geometry`],
-    [@lem:four], [`gap_lt_of_apart`, `lt_gap_of_nested`, `at_most_one_apart`, `at_most_one_nested`, `exists_crossing`], [`Geometry`],
-    [@thm:main (a)], [`prob_apart_le`, `iid_le`], [`Probability`],
-    [@thm:main (b)], [`prob_nested_le`, `prob_crossing_ge`, `prob_spheres_ge`, `iid_le`], [`Probability`],
-    [@thm:main (c)], [`prob_line`, `iid_line`], [`Probability`],
-    [equality in (a), (b)], [`prob_apart_eq_iff`, `prob_nested_eq_iff`], [`Probability`],
-    [@thm:equality], [`prob_apart_eq_iff_line`, `prob_nested_eq_iff_line`, `line_eq`], [`Equality`],
-    [@prop:dim (a)], [`prob_boxes_meet`], [`Boxes`],
-    [@cor:pairs], [`expected_numApart_le`, `expected_numApart_line`], [`Probability`],
-    [@prop:six (a)], [`six_points_prob`, `six_points_exchangeable`], [`SixPoints`],
-    table.hline(stroke: 0.7pt),
-  ),
-  caption: [The results of the paper and their names in the code.],
-) <tab:lean>
-
-// The listings are read from the Lean project, so they cannot differ from what was compiled.
-#let listing(file) = {
-  heading(level: 2, raw(file + ".lean"))
-  set par(justify: false, leading: 0.4em, first-line-indent: 0em)
-  show raw: set text(font: "DejaVu Sans Mono", size: 6.6pt)
-  raw(read("RandomBalls/RandomBalls/" + file + ".lean").trim(), lang: "lean", block: true)
-}
-#listing("Geometry")
-#listing("Probability")
-#listing("Equality")
-#listing("Boxes")
-#listing("SixPoints")
-
 = The Julia program for @prop:six (b) <app:julia>
 
 This program computes the numbers in the proof of @prop:six (b) and runs the checks of it mentioned in @sec:check.
 It also counts the matchings of the six points in part (a). An unordered pair of different points stands for two of the $64^2$ ordered
-pairs, so it has weight $2$. The program for @tab:gauss and for the simulation of @prop:gauss is not printed here.
+pairs, so it has weight $2$. The program for @tab:gauss and for the simulation of @prop:gauss is not printed here. It is in the
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/code")[`code` folder] of the same repository as the Lean code.
 
 #{
   set par(justify: false, leading: 0.4em, first-line-indent: 0em)
