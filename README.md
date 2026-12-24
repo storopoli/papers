@@ -18,14 +18,16 @@ how to build it.
 
 ## CI and releases
 
-On every pull request and push to `main`, CI compiles all the Typst files with
-the latest Typst, and builds the Lean projects that changed with the latest
-stable Lean. A Lean project fails on any error, `sorry` or hand-written axiom;
-`native_decide` is allowed. All Lean projects are checked again every Monday.
+On every pull request and push to `main`, CI checks only what changed. It
+compiles the Typst files of each paper with a change anywhere in its folder,
+using the latest Typst, and builds the Lean projects that changed with the
+latest stable Lean. A Lean project fails on any error, `sorry` or hand-written
+axiom; `native_decide` is allowed. Every Monday, and when run by hand, CI checks
+all papers and Lean projects.
 
-PDFs are not committed. Each CI run on a pull request or on `main` keeps
-each one as its own artifact for two weeks, so you can download a single PDF
-from the run's page. Pushing a tag creates a release with every PDF
+PDFs are not committed. Each CI run keeps the ones it compiled for two weeks,
+each as its own artifact, so you can download a single PDF from the run's page.
+Pushing a tag creates a release with every PDF
 attached as its own file:
 
 ```sh
