@@ -16,28 +16,64 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  typst-documents:
-    name: Find Typst documents
+  # Pull requests and pushes only check the papers and Lean projects they touch.
+  # The weekly and manual runs check all of them.
+  changes:
+    name: Find changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       documents: ${{ steps.find.outputs.documents }}
+      projects: ${{ steps.find.outputs.projects }}
+      version: ${{ steps.find.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request is checked out as a merge commit, whose first parent is the base.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
-          documents=$(git ls-files -z -- '*.typ' | jq -Rsc 'split("\u0000") | map(select(. != ""))')
-          echo "documents=$documents" | tee -a "$GITHUB_OUTPUT"
+          git config core.quotePath false
+          documents=$(git ls-files -- '*.typ')
+          projects=$(git ls-files -- '*/lean-toolchain' | xargs -r -n1 dirname)
+          # Without a usable base (weekly run, force push), keep everything.
+          if [[ -n $BASE ]] && changed=$(git diff --name-only --no-renames "$BASE" HEAD); then
+            # A change to the checks themselves also keeps everything they check.
+            if ! grep -qE '^\.github/(workflows/ci\.yml|scripts/build-pdfs\.sh)' <<<"$changed"; then
+              # Any file in a paper's folder can end up in its PDFs, such as data or references.
+              documents=$(while IFS= read -r d; do
+                if grep -qF "${d%%/*}/" <<<"$changed"; then echo "$d"; fi
+              done <<<"$documents")
+            fi
+            if ! grep -qE '^\.github/(workflows/ci\.yml|scripts/.*lean)' <<<"$changed"; then
+              projects=$(while IFS= read -r p; do
+                if grep -qF "$p/" <<<"$changed"; then echo "$p"; fi
+              done <<<"$projects")
+            fi
+          fi
+          # Mathlib tags each stable Lean release, so its latest release names the newest
+          # Lean version that a Mathlib project can use.
+          version=$(gh api repos/leanprover-community/mathlib4/releases/latest --jq .tag_name)
+          json() { jq -Rnc '[inputs | select(. != "")]' <<<"$1"; }
+          {
+            echo "version=$version"
+            echo "documents=$(json "$documents")"
+            echo "projects=$(json "$projects")"
+          } | tee -a "$GITHUB_OUTPUT"
 
   # One job per document, since an unzipped artifact can only hold a single file.
   # This way each PDF can be downloaded on its own.
   typst:
     name: Typst (${{ matrix.document }})
-    needs: typst-documents
+    needs: changes
+    if: needs.changes.outputs.documents != '[]'
     strategy:
       fail-fast: false
       matrix:
-        document: ${{ fromJSON(needs.typst-documents.outputs.documents) }}
+        document: ${{ fromJSON(needs.changes.outputs.documents) }}
     env:
       DOCUMENT: ${{ matrix.document }}
     runs-on: ubuntu-latest
@@ -53,53 +89,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Lean builds are slow, so pull requests and pushes only check the projects they touch.
-  # The weekly and manual runs check all of them.
-  lean-projects:
-    name: Find Lean projects
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      projects: ${{ steps.find.outputs.projects }}
-      version: ${{ steps.find.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # A pull request is checked out as a merge commit, whose first parent is the base.
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
-        run: |
-          projects=$(git ls-files -- '*/lean-toolchain' | xargs -r -n1 dirname)
-          # Without a usable base (weekly run, force push), keep every project.
-          if [[ -n $BASE ]] && changed=$(git diff --name-only "$BASE" HEAD) &&
-            ! grep -qE '^\.github/(workflows/ci\.yml|scripts/.*lean)' <<<"$changed"; then
-            projects=$(while IFS= read -r p; do
-              if grep -qF "$p/" <<<"$changed"; then echo "$p"; fi
-            done <<<"$projects")
-          fi
-          # Mathlib tags each stable Lean release, so its latest release names the newest
-          # Lean version that a Mathlib project can use.
-          version=$(gh api repos/leanprover-community/mathlib4/releases/latest --jq .tag_name)
-          {
-            echo "version=$version"
-            echo "projects=$(jq -Rnc '[inputs | select(. != "")]' <<<"$projects")"
-          } | tee -a "$GITHUB_OUTPUT"
-
   lean:
     name: Lean (${{ matrix.project }})
-    needs: lean-projects
-    if: needs.lean-projects.outputs.projects != '[]'
+    needs: changes
+    if: needs.changes.outputs.projects != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.lean-projects.outputs.projects) }}
+        project: ${{ fromJSON(needs.changes.outputs.projects) }}
     env:
-      VERSION: ${{ needs.lean-projects.outputs.version }}
+      VERSION: ${{ needs.changes.outputs.version }}
       PROJECT: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v7
@@ -116,11 +117,11 @@ jobs:
           restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
       - run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
 
-  # The one check that the rules on main require, since the Lean job names change with the
-  # projects. A skipped Lean job is fine: it means that no Lean project was touched.
+  # The one check that the rules on main require, since the other job names change with
+  # what was touched. A skipped job is fine: it means that there was nothing for it to check.
   passed:
     name: CI passed
-    needs: [typst-documents, typst, lean-projects, lean]
+    needs: [changes, typst, lean]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
