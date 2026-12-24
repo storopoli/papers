@@ -34,6 +34,9 @@ the admitted.
 | Theorem 5, for any number of associated traits | `theorem5` |
 | Independent traits are associated (Harris's inequality) | `Assoc.one`, `Assoc.prod` |
 
+The Lean statements differ in form from the printed ones. `theorem1` assumes `ha`, which is formula (3),
+and `Rule.assoc` derives it for monotone rules when `Y` is real or takes values in any other linear
+order. `theorem5` is about two nondecreasing functions of any number of associated traits.
 Correlations are written without division, as `cov² ≤ c · Var · Var` in Theorems 1 to 3 and as
 `-√(c · Var · Var) ≤ cov` in Lemma 6 and Theorem 5. The best prediction in `theorem1` is Mathlib's
 conditional expectation. `W μ ν w F G` is the paper's `W(f, g)`, the average of the covariances among

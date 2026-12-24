@@ -649,38 +649,14 @@ Sjölander and Waernbaum @zetterstrom2025 study sharp bounds of this kind. Zette
 @zetterstrom2026 describe an "assumption-free" bound that needs only the observed data and the share selected.
 We did not find a bound by the selection rate alone in this literature.
 
-// ================================================================ 7
-= Formal proofs and checks
+#heading(numbering: none)[Lean proofs and code]
 
-All four theorems are proved in Lean 4 with Mathlib. So are @lem:cube, the identities @eq:pq, and
-@lem:fei with essentially the proof given here. The program uses only the three standard axioms of Lean. It is
-available at #link("https://github.com/storopoli/papers")[`github.com/storopoli/papers`], together with the
-scripts and the output that we mention below.
-
-The Lean statements differ from ours in form. Correlations are written without division: the
-third line of @thm:main, for instance, bounds $Cs (f(X), g(Y))^2$ by $1 - alpha\/beta$ times the product of the variances. @thm:main is proved under the hypothesis
-@eq:assoc, and a separate lemma derives this hypothesis for monotone rules when $Y$ is real or takes values in
-any other linear order. @thm:assoc is stated for two nondecreasing functions of any number of
-associated traits. Association is defined there with functions that have values in $[0, 1]$, which is the
-same after rescaling, and it is also proved that independent traits are associated.
-
-The following is not formalized.
-
-- In @sec:proof and @sec:equality: the reading with Doeblin's condition, the list of extensions of @thm:main, the exchange of the
-  two traits, the minus sign in @eq:or (Lean has the square), and the claims about equality after the proof of @thm:equality.
-- In @sec:any: the example with $X = Y$, the bound on the mutual information, and the closed formula at the end of
-  the proof of @lem:cube. Lean shows directly that the sum there is not negative.
-- In @sec:assoc: the examples, Pitt's theorem, and the upper bound for $X$ and $-Y$.
-- In @sec:practice and @sec:related: the formula for normal traits, the numbers for UK Biobank, and the comparison with
-  the theorems of Fei and Ferreira Pinto.
-
-We compared the formula for normal traits with a simulation. We also tested the inequalities on
-random small populations in exact rational arithmetic, and found no violation. There were more than $100000$ comparisons for
-@thm:main, on about $50000$ populations, and more than $32000$ for @thm:partial. Each of the $2347$ cases with
-equality in the test with one trait $Y$ came from an or-rule. A lower bound for a correlation can fail only if the
-correlation is negative; there were $9118$ such cases for @lem:fei and $765$ for @thm:assoc. @lem:cube held for all of $40000$ random
-rules, and the identities @eq:pq for the $39327$ of them with $0 < alpha < 1$. The numerical examples were
-computed by script as well.
+The theorems and lemmas are proved in Lean 4 with Mathlib. The remarks and examples around them are not.
+The Lean program is at #link("https://github.com/storopoli/papers/tree/main/2026-12-22-selection-bias-rejection-rate-a74241c9")[`github.com/storopoli/papers`], in the folder
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-selection-bias-rejection-rate-a74241c9")[`2026-12-22-selection-bias-rejection-rate-a74241c9`]. The README in
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-selection-bias-rejection-rate-a74241c9/SelectionBias")[`SelectionBias`] says how the Lean statements differ in form from ours, and lists what is not
+formalized. There are also scripts that test the inequalities on random small populations and compute the
+numerical examples.
 
 #heading(numbering: none)[Use of AI]
 
@@ -689,5 +665,4 @@ Code. The model searched the literature, found and wrote the proofs, wrote the L
 the scripts, and drafted the text. The author chose the topic, directed the work, and takes
 responsibility for the content.
 
-#set text(size: 10pt)
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])

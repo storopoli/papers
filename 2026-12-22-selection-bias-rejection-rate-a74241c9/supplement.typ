@@ -30,9 +30,9 @@
 
 This is the whole program behind the paper, for Lean 4.37.1 and Mathlib v4.37.1. It is the file
 `SelectionBias.lean` of the project at
-#link("https://github.com/storopoli/papers")[`github.com/storopoli/papers`]. Theorems, lemmas and formulas are
-numbered as in the paper. Section 8 of the paper says how the Lean statements differ from the ones in the
-text and what is not formalized.
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-selection-bias-rejection-rate-a74241c9/SelectionBias")[`github.com/storopoli/papers`]. Theorems, lemmas and formulas are
+numbered as in the paper. The README of the project says how the Lean statements differ from the ones in the
+paper and what is not formalized.
 
 First come the setting and the notation: `row` is $a(x)$, `col` is $b(y)$, and `P` is the
 law of the admitted. `f₁` and `g₂` stand for $f(X)$ and $g(Y)$.
