@@ -469,7 +469,7 @@ fails, even for discs in the Euclidean plane.
   which form four short rows. The $64^2$ ordered pairs of points give $64^2$ discs. Let $d(u)$ be the number of discs disjoint from
   the disc $u$, put $S = sum_u d(u)^2$, and let $T$ be the number of ordered triples of pairwise disjoint discs. In $3S$ we
   count the triples with exactly two disjoint pairs once and those with three disjoint pairs three times. So $3S - 2T$ of the
-  $64^6$ outcomes have at least two disjoint pairs. The program in @app:julia computes
+  $64^6$ outcomes have at least two disjoint pairs. A Julia program (see @sec:check) computes
   $ S = 10432454624, quad T = 4111356864, quad 3S - 2T = 23074650144 $
   in exact integer arithmetic, and $1 - 23074650144\/64^6$ is the fraction in the proposition.
 ]
@@ -496,30 +496,14 @@ The following is proved on paper only: the sharpness of the bounds for exchangea
 general normed space (for independent points with a common law it is `line_eq` in the code), the example of
 exchangeable points off a line, the examples for the maximum norm, @prop:dim (b),
 @prop:gauss, and the remark on laws with a density after @prop:six. The formulas of @prop:gauss agree with a simulation of
-$10^7$ samples up to sampling error. @prop:six (b) rests on the Julia program in @app:julia and is not formally verified. For three laws on five or six points
-the program agrees with direct enumeration, and for the law on $64$ points with a simulation.
+$10^7$ samples up to sampling error. @prop:six (b) rests on the Julia program `one_meets_all.jl` and is not formally verified. For three laws on five or six points
+the program agrees with direct enumeration, and for the law on $64$ points with a simulation. This program and the one for
+@tab:gauss and the simulation of @prop:gauss are at
+#link("https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/code").
 
-// the appendix comes after the references; see the end of the file
 // the bibliography style drops URLs, so link the arXiv numbers
 #show regex("arXiv:\d{4}\.\d{5}"): it => link("https://arxiv.org/abs/" + it.text.slice(6), it)
 #show regex("arXiv:\d{4}\.\d{4}\b"): it => link("https://arxiv.org/abs/" + it.text.slice(6), it)
 #show regex("question \d{7}"): it => link("https://math.stackexchange.com/questions/" + it.text.slice(9), it)
 #show regex("doi:10\.1080/[\d.]+\d"): it => link("https://doi.org/" + it.text.slice(4), it)
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
-
-// ================================================================ A
-#counter(heading).update(0)
-#set heading(numbering: "A.1", supplement: [Appendix])
-
-= The Julia program for @prop:six (b) <app:julia>
-
-This program computes the numbers in the proof of @prop:six (b) and runs the checks of it mentioned in @sec:check.
-It also counts the matchings of the six points in part (a). An unordered pair of different points stands for two of the $64^2$ ordered
-pairs, so it has weight $2$. The program for @tab:gauss and for the simulation of @prop:gauss is not printed here. It is in the
-#link("https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/code")[`code` folder] of the same repository as the Lean code.
-
-#{
-  set par(justify: false, leading: 0.4em, first-line-indent: 0em)
-  show raw: set text(font: "DejaVu Sans Mono", size: 6.6pt)
-  raw(read("code/one_meets_all.jl").trim(), lang: "julia", block: true)
-}
