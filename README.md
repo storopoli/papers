@@ -15,3 +15,18 @@ results.
 Run `typst compile` on the `.typ` file in a paper's folder to rebuild its PDF.
 If a paper has a Lean project, that project's README lists what's proved and
 how to build it.
+
+## CI and releases
+
+On every pull request and push to `main`, CI compiles all the Typst files with
+the latest Typst, and builds the Lean projects that changed with the latest
+stable Lean. A Lean project fails on any error, `sorry` or hand-written axiom;
+`native_decide` is allowed. All Lean projects are checked again every Monday.
+
+PDFs are not committed. Each CI run on a pull request or on `main` keeps them as
+an artifact for two weeks. Pushing a tag creates a release with every PDF
+attached as its own file:
+
+```sh
+git tag 2026-12-24 && git push origin 2026-12-24
+```

@@ -122,6 +122,4 @@ with `trustEvalAsAxioms`). Everything else uses only `propext`, `Classical.choic
 
 ## Toolchain
 
-`lean-toolchain` pins `leanprover/lean4:v4.38.0-rc2` with the matching Mathlib tag. This is
-a release candidate; the pin predates `Refined.lean` and was left unchanged so that the
-existing files keep building. It should be moved to a stable release.
+`lean-toolchain` pins `leanprover/lean4:v4.37.1` with the matching Mathlib tag.
