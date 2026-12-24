@@ -1,0 +1,5 @@
+observations	gain_geomean	fisher_divergence	worst_variance_per_draw	worst_variance_per_draw_basic	bound	grads_per_draw
+100	256.9	0.1403	0.002093	0.005357	0.05509	5.6
+400	3736	0.02667	0.0002211	0.001085	0.01047	4.6
+1600	1.415e+04	0.01106	5.109e-05	0.0005581	0.004344	4.8
+6400	7.298e+04	0.00205	1.144e-05	8.349e-05	0.0008051	4.4
