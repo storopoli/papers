@@ -3,6 +3,8 @@
 # and SSE/σ² has a χ² distribution, both with n - k - 1 degrees of freedom. Compares the estimates of the benchmark
 # with them, at the benchmark's own points q.
 # Columns: ..., exact probability, bias and sd over the chains of both estimates, ratios of variances and of mean squares.
+# The design matrices follow Stan programs from posteriordb, Copyright (c) 2011-2024, Stan Developers and their Assignees,
+# BSD 3-Clause licence (THIRD_PARTY.md in the benchmark repository).
 # usage: julia --project=../turing exact.jl <dump dir> <data dir> <index.tsv> <out.tsv> <out.toml>
 using Serialization, Statistics, Printf, LinearAlgebra, JSON, Turing.Distributions
 centre(v) = v .- mean(v); one1(v) = ones(length(v))

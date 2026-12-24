@@ -572,7 +572,7 @@ Our first solver recomputed the weights at every point $q$. In one chain of the 
 Below the cut-off the correction is unreliable. With Stan it made #S.low_worse of #S.low_quantiles quantiles worse, in the worst case by a factor of #calc.round(1 / S.low_min) in variance. Its error bars
 were also too small there, with an estimated variance of #dec(S.low_est_over_actual, 2) times the actual one in the median. All but one of these posteriors are hierarchical models. We suspect that a slow chain gives the regression
 a distorted picture of the posterior, but have not looked into it. In the #S.mixed_posteriors posteriors whose chains disagree, neither estimate means much. One of them is a time series model (`arma11`) in which
-five of the $40$ Stan chains, and four of the $40$ Turing chains, froze at extreme starting values, and no method that only sees the draws can repair that.
+five of the $40$ Stan chains, and four of the $40$ Turing chains, froze at starting values where the gradient is enormous, and no method that only sees the draws can repair that.
 
 Someone fitting a model has a few chains, not $40$. We therefore also applied the cut-off to every chain by itself: we computed the rank-normalised bulk ESS of @vehtari2021 from that chain alone, and kept the plain estimate
 if it was below $100$ for some coordinate. Over the $#(S.good_posteriors + S.low_posteriors)$ posteriors with $hat(R) <= 1.05$ this rule corrects #calc.round(S.rule_runs)% of the chains and makes #S.rule_worse of #sep(S.rule_quantiles) quantiles worse, the worst by a factor of #calc.round(1 / S.rule_min, digits: 1) in variance.

@@ -13,7 +13,7 @@ open(ALL, "w") do io
 end
 C = read(CHK); H = Dict(String(h) => i for (i, h) in enumerate(C[1])); C = C[2:end]; c(r, k) = num(r[H[k]])
 first1 = Dict{String,Vector{SubString{String}}}(); foreach(r -> get!(first1, String(r[1]), r), C)
-isq(r) = startswith(r[5], "q"); gain(r) = num(r[8]); med(v) = isempty(v) ? NaN : median(v); gm(v) = exp(mean(log.(v)))
+isq(r) = startswith(r[5], "q"); gain(r) = num(r[8]); med(v) = isempty(v) ? NaN : median(v); low(v) = isempty(v) ? NaN : minimum(v); pct(v, p) = isempty(v) ? NaN : quantile(v, p); gm(v) = exp(mean(log.(v)))
 fam = Dict(String(r[1]) => replace(String(r[2]), " regression" => "") for r in read(FAM)[2:end])      # linear, hierarchical or other
 grp(n) = (k = first1[n]; c(k, "rhat") > 1.05 ? "mixed" : c(k, "ess_pooled") >= 100 ? "good" : "low")
 out = Pair{String,Any}[]; put(k, v) = push!(out, k => v)
@@ -39,8 +39,8 @@ for g in ("good", "low", "mixed")
 end
 anyc = [c(r, "var_plain") / c(r, "var_rule") for r in C]; put("rule_all_quantiles", length(anyc)); put("rule_all_worse", count(<(0.999), anyc))
 ok = [r for r in C if c(r, "rhat") <= 1.05]; rule = [c(r, "var_plain") / c(r, "var_rule") for r in ok]
-put("rule_quantiles", length(rule)); put("rule_median", med(rule)); put("rule_worse", count(<(0.999), rule)); put("rule_min", minimum(rule)); put("rule_unchanged", count(r -> c(r, "runs_corrected") == 0, ok)); put("rule_posteriors_off", length(unique(r[1] for r in ok if c(r, "runs_corrected") == 0)))
-on = [r for r in ok if c(r, "runs_corrected") > 0]; put("rule_on_median", med([c(r, "var_plain") / c(r, "var_rule") for r in on])); put("rule_runs", 100 * mean(c(first1[n], "runs_corrected") / reps[n] for n in done if grp(n) != "mixed"))
+put("rule_quantiles", length(rule)); put("rule_median", med(rule)); put("rule_worse", count(<(0.999), rule)); put("rule_min", low(rule)); put("rule_unchanged", count(r -> c(r, "runs_corrected") == 0, ok)); put("rule_posteriors_off", length(unique(r[1] for r in ok if c(r, "runs_corrected") == 0)))
+on = [r for r in ok if c(r, "runs_corrected") > 0]; put("rule_on_median", med([c(r, "var_plain") / c(r, "var_rule") for r in on])); rr = [c(first1[n], "runs_corrected") / reps[n] for n in done if grp(n) != "mixed"]; put("rule_runs", isempty(rr) ? NaN : 100mean(rr))
 refr = [r for r in ok if !isnan(c(r, "z_corr_vs_reference")) && c(r, "ess_pooled") >= 100]
 if !isempty(refr); put("ref_posteriors", length(unique(r[1] for r in refr))); put("ref_quantiles", length(refr)); put("ref_corr_over2", 100mean(abs(c(r, "z_corr_vs_reference")) > 2 for r in refr)); put("ref_plain_over2", 100mean(abs(c(r, "z_plain_vs_reference")) > 2 for r in refr)); put("ref_corr_over4", count(abs(c(r, "z_corr_vs_reference")) > 4 for r in refr)); end
 F = [first1[n] for n in done]; put("divergences", sum(c(r, "divergences") for r in F)); put("divergent_posteriors", count(c(r, "divergences") > 0 for r in F))
@@ -49,14 +49,14 @@ for x in ("diamonds", "accel_gp", "kilpisjarvi"), (p, n) in deep; endswith(n, "-
 put("time_correction_ms", 1000med([c(r, "correction_s_per_coord") for r in F])); put("time_sampling_s", med([c(r, "sampling_s") for r in F])); put("time_warmup_s", med([c(r, "warmup_s") for r in F])); put("time_ratio", med([c(r, "correction_s_per_coord") / (c(r, "warmup_s") + c(r, "sampling_s")) for r in F]))
 if RES8 != "-"
     g8 = Dict((r[1], r[4], r[5]) => gain(r) for n in done if isfile(joinpath(RES8, "$n.tsv")) for r in read(joinpath(RES8, "$n.tsv"))); ra = [g8[(r[1], r[4], r[5])] / gain(r) for r in rows if isq(r) && haskey(g8, (r[1], r[4], r[5])) && grp(String(r[1])) == "good"]
-    g = [g8[(r[1], r[4], r[5])] for r in rows if isq(r) && haskey(g8, (r[1], r[4], r[5])) && grp(String(r[1])) == "good"]; put("digits_quantiles", length(ra)); put("digits_median_gain", med(g)); put("digits_ratio_median", med(ra)); put("digits_ratio_min", minimum(ra)); put("digits_worse", count(<(1), g))
+    g = [g8[(r[1], r[4], r[5])] for r in rows if isq(r) && haskey(g8, (r[1], r[4], r[5])) && grp(String(r[1])) == "good"]; put("digits_quantiles", length(ra)); put("digits_median_gain", med(g)); put("digits_ratio_median", med(ra)); put("digits_ratio_min", low(ra)); put("digits_worse", count(<(1), g))
 end
 if INV != "-"
     I = reduce(vcat, [read(joinpath(INV, f)) for f in readdir(INV) if startswith(f, "inv.") && !endswith(f, ".chains")]); pos = Dict(n => i for (i, n) in enumerate(names)); sort!(I; by = r -> (pos[String(r[1])], num(r[2]), num(r[3])))
     open(QUA, "w") do io; println(io, "posterior\tcoordinate\tlevel\tplain_sd\tcorrected_sd\tgain\tgain_at_fixed_q"); foreach(r -> println(io, join(r, '\t')), I); end
-    I = [r for r in I if grp(String(r[1])) == "good"]; ra = [num(r[6]) / num(r[7]) for r in I]; put("inv_ratio_p5", quantile(ra, 0.05)); put("inv_ratio_p95", quantile(ra, 0.95)); put("inv_min", minimum(num(r[6]) for r in I))
+    I = [r for r in I if grp(String(r[1])) == "good"]; ra = [num(r[6]) / num(r[7]) for r in I]; put("inv_ratio_p5", pct(ra, 0.05)); put("inv_ratio_p95", pct(ra, 0.95)); put("inv_min", low([num(r[6]) for r in I]))
     put("inv_quantiles", length(I)); put("inv_median", med([num(r[6]) for r in I])); put("inv_worse", count(num(r[6]) < 1 for r in I)); put("inv_plain_sd", med([num(r[4]) for r in I if r[3] != "0.50"])); put("inv_corr_sd", med([num(r[5]) for r in I if r[3] != "0.50"])); put("inv_ratio", med([num(r[6]) / num(r[7]) for r in I]))
-    J = [num(r[6]) for r in I if r[3] != "0.50"]; put("ends", length(J)); put("ends_median", med(J)); put("ends_worse", count(<(1), J)); put("ends_min", minimum(J)); put("ends_below100", count(<(100), J))      # end points of the 90% intervals
+    J = [num(r[6]) for r in I if r[3] != "0.50"]; put("ends", length(J)); put("ends_median", med(J)); put("ends_worse", count(<(1), J)); put("ends_min", low(J)); put("ends_below100", count(<(100), J))      # end points of the 90% intervals
     for f in ("linear", "hierarchical", "other", "not_linear")
         inf(n) = f == "not_linear" ? fam[n] != "linear" : fam[n] == f
         N = [n for n in done if grp(n) == "good" && inf(n)]; e = [r for r in I if r[3] != "0.50" && inf(String(r[1]))]; q = [gain(r) for r in rows if isq(r) && String(r[1]) in N]

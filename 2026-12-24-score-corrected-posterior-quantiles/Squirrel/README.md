@@ -8,7 +8,7 @@ of Lean.
 
 ## What is proved
 
-The first group is every numbered statement of the paper.
+The first group has every numbered statement of the paper, and three remarks that have no number.
 
 | Paper | Lean | File |
 |---|---|---|

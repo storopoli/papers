@@ -1,12 +1,14 @@
 # Secondary checks for the benchmarks: ESS and R-hat, the per-run rule, bias against the
 # posteriordb reference draws, and timing. Reads the dumps written by est_worker.jl.
+# R-hat is sqrt(1 + B/W), without the factor (n-1)/n in front of W, which changes it by 0.0005 at n = 1000.
+# With SELFTEST=1 in the environment it also tries the bulk ESS on series with known ESS.
 # usage: julia check.jl <draws dir> <dump dir> <reference dir> <index.tsv> <out.tsv> <chains>
 using Serialization, Statistics, Printf
 const DR, DU, RE, IDX, OUT, NCH = ARGS[1], ARGS[2], ARGS[3], ARGS[4], ARGS[5], parse(Int, ARGS[6])
 # worst-coordinate ESS per 1,000 draws from all chains pooled, same batch-means formula as first/ess.jl
 bm(x) = (b = 250; v = var([mean(@view x[(i-1)*b+1:i*b]) for i in 1:length(x)÷b]) * b; var(x) / v * 1000)
 # what a user sees after one run: bulk ESS (rank-normalised, split halves, Geyer truncation), as in Stan
-function Φinv(p)  # Acklam's approximation, relative error below 1.2e-9
+function Φinv(p)  # normal quantiles by P. J. Acklam's rational approximation, relative error below 1.2e-9
     a = (-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239)
     b = (-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572, 1.0)
     c = (-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783)

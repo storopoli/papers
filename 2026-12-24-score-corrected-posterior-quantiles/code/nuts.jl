@@ -1,4 +1,4 @@
-# NUTS (multinomial, biased progressive, diagonal metric, Stan-style warmup). Used in the first benchmark and in scaling.jl.
+# NUTS (multinomial, biased progressive, diagonal metric, warmup in windows as in nutpie). Used in the first benchmark and in scaling.jl.
 module Core
 using LinearAlgebra, Random, Statistics
 
@@ -83,7 +83,7 @@ function nuts(rng, ℓπ∇, q₀; warmup = 1000, N = 1000, δ = 0.8)
     # nutpie-style: short early windows, metric √(var(draws)/var(scores))
     ends = [e for e in (20, 40, 70, 120, 200, 350, 600) if e < warmup - 100]; push!(ends, warmup - 100)
     buf = Vector{Vector{Float64}}(); bug = Vector{Vector{Float64}}(); gw = 0; gs = 0
-    Q = zeros(d, N); G = zeros(d, N); ndiv = 0
+    Q = zeros(d, N); G = zeros(d, N)
     for i in 1:warmup+N
         t = transition(rng, ℓπ∇, q, g, ℓ, ε, M⁻¹)
         q, g, ℓ = t.q, t.g, t.ℓ

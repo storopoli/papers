@@ -86,18 +86,21 @@ function refvar(f::Fit, r::Ref1, h::Function)
     n = length(r.ρ); H = [h(f.m[f.j] + f.σ[f.j] * (r.lo + (i - 1) * r.h)) for i in 1:n]; w = r.ρ ./ sum(r.ρ); μ = sum(w .* H); return sum(w .* (H .- μ) .^ 2)
 end
 refvar(f::Fit, r::Ref1, q::Real) = (ζ = (q - f.m[f.j]) / f.σ[f.j]; at(r, r.F, ζ) * at(r, r.G, ζ))
+"The correction `c` of the plain values `h` with weight β. At β = 0 it is the plain value, even if the correction is not a number."
+blend(h, c, β) = β == 0 ? h : h .- β .* (h .- c)
+finite(X, S) = all(isfinite, X) && all(isfinite, S) || throw(ArgumentError("a draw or a gradient is not finite"))
 "Two-fold cross-fitted estimates. Returns plain, corrected (β=1), guarded, and the guarded estimate's variance."
-function estimate(X, S, j, funs, qs; kw...)
-    n = size(X, 2); K = length(funs) + length(qs); nv = zeros(K); co = zeros(K); gu = zeros(K); s2 = zeros(K)
+function estimate(X, S, j, funs, qs)
+    finite(X, S); n = size(X, 2); K = length(funs) + length(qs); nv = zeros(K); co = zeros(K); gu = zeros(K); s2 = zeros(K)
     ev(k, f, r, X, e, z) = k <= length(funs) ? (funs[k].(X[j, :]), corrected(f, r, funs[k], e, z)) :
                            (Float64.(X[j, :] .<= qs[k-length(funs)]), corrected_cdf(f, r, qs[k-length(funs)], e, z))
     for (tr, te) in ((1:n÷2, n÷2+1:n), (n÷2+1:n, 1:n÷2))
-        h = length(tr) ÷ 2; a, v = tr[1:h], tr[h+1:end]; cfg = choose(X[:, tr], S[:, tr], j; kw...)
+        h = length(tr) ÷ 2; a, v = tr[1:h], tr[h+1:end]; cfg = choose(X[:, tr], S[:, tr], j)
         g = refit(X[:, a], S[:, a], j, cfg); rg = reference(g); eg, zg = resid(g, X[:, v], S[:, v])
         f = refit(X[:, tr], S[:, tr], j, cfg); r = reference(f); e, z = resid(f, X[:, te], S[:, te])
         for k in 1:K
             β = weight(ev(k, g, rg, X[:, v], eg, zg)..., refvar(g, rg, k <= length(funs) ? funs[k] : qs[k-length(funs)])); ht, ct = ev(k, f, r, X[:, te], e, z)
-            φ = ht .- β .* (ht .- ct); nv[k] += mean(ht) / 2; co[k] += mean(ct) / 2; gu[k] += mean(φ) / 2; s2[k] += bmvar(φ) / 4
+            φ = blend(ht, ct, β); nv[k] += mean(ht) / 2; co[k] += mean(ct) / 2; gu[k] += mean(φ) / 2; s2[k] += bmvar(φ) / 4
         end
     end
     return nv, co, gu, s2

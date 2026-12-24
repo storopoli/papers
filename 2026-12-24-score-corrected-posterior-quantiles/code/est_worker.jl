@@ -36,7 +36,8 @@ function run(name)
         end
     end
     DUMP == "" || serialize(joinpath(DUMP, "$name.jls"), dump)
-    write(joinpath(OUTD, "$name.tsv"), take!(io)); @printf("%-46s d=%-3d rhat %.3f quantile VR median %.1f min %.2f  %.0fs\n", name, d, rh, median(all), minimum(all), time() - t0)
+    f = joinpath(OUTD, "$name.tsv"); write(f * ".part", take!(io)); mv(f * ".part", f; force = true)      # never leaves half a file
+    @printf("%-46s d=%-3d rhat %.3f quantile VR median %.1f min %.2f  %.0fs\n", name, d, rh, median(all), minimum(all), time() - t0)
 end
 for l in eachline(ARGS[5])
     name = String(split(l, '\t')[1]); k = length(present(name)); k < NCH && println("$name: $k of $NCH chains"); k >= 0.75NCH || continue
