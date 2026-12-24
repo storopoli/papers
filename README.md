@@ -5,10 +5,10 @@ by date and topic. Inside is the Typst source and the PDF, plus the code and
 data behind the numbers. Some papers also have Lean proofs of part of their
 results.
 
-| Started | Paper | Folder |
-|---|---|---|
-| 2026-12-18 | Sharp tail bounds for adapted sums in terms of their compensators | [`2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7`](2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7) |
-| 2026-12-20 | The arcsine laws play rock–paper–scissors | [`2026-12-20-arcsine-rock-paper-scissors-49783446`](2026-12-20-arcsine-rock-paper-scissors-49783446) |
+| Started | Paper | Folder | Available |
+|---|---|---|---|
+| 2026-12-18 | Sharp tail bounds for adapted sums in terms of their compensators | [`2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7`](2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7) | [arXiv:2612.33035 \[math.PR\]](https://arxiv.org/abs/2612.33035) |
+| 2026-12-20 | The arcsine laws play rock–paper–scissors | [`2026-12-20-arcsine-rock-paper-scissors-49783446`](2026-12-20-arcsine-rock-paper-scissors-49783446) | [arXiv:2612.36888 \[math.PR\]](https://arxiv.org/abs/2612.36888) |
 
 ## Building
 
