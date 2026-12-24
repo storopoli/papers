@@ -16,18 +16,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  typst-documents:
+    name: Find Typst documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      documents: ${{ steps.find.outputs.documents }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: find
+        run: |
+          documents=$(git ls-files -z -- '*.typ' | jq -Rsc 'split("\u0000") | map(select(. != ""))')
+          echo "documents=$documents" | tee -a "$GITHUB_OUTPUT"
+
+  # One job per document, since an unzipped artifact can only hold a single file.
+  # This way each PDF can be downloaded on its own.
   typst:
-    name: Typst
+    name: Typst (${{ matrix.document }})
+    needs: typst-documents
+    strategy:
+      fail-fast: false
+      matrix:
+        document: ${{ fromJSON(needs.typst-documents.outputs.documents) }}
+    env:
+      DOCUMENT: ${{ matrix.document }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
-      - run: .github/scripts/build-pdfs.sh pdfs
+      - run: .github/scripts/build-pdfs.sh pdfs "$DOCUMENT"
       - uses: actions/upload-artifact@v7
         with:
-          name: pdfs
-          path: pdfs
+          path: pdfs/*.pdf
+          archive: false # the artifact is the PDF itself, named after the file
+          if-no-files-found: error
           retention-days: 14
 
   # Lean builds are slow, so pull requests and pushes only check the projects they touch.
@@ -97,7 +120,7 @@ jobs:
   # projects. A skipped Lean job is fine: it means that no Lean project was touched.
   passed:
     name: CI passed
-    needs: [typst, lean-projects, lean]
+    needs: [typst-documents, typst, lean-projects, lean]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
