@@ -1,4 +1,5 @@
 import ArcsineCycle.Basic
+import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-!
 # The cycle for every `n`: a truncation lemma and a refined form of the statement

@@ -104,18 +104,49 @@ jobs:
       PROJECT: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install elan
+      # The project's own build, saved only when the job passes. The key covers everything the
+      # job depends on, so an exact hit means that these same files already passed.
+      - id: build
+        uses: actions/cache@v6
+        with:
+          path: ${{ matrix.project }}/.lake/build
+          key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**', matrix.project), '.github/scripts/*lean*', '.github/workflows/ci.yml') }}
+          restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
+      - name: Decide whether to check
+        env:
+          PASSED: ${{ steps.build.outputs.cache-hit }}
+        run: |
+          # The weekly and manual runs check everything again.
+          if [[ $PASSED == true && $GITHUB_EVENT_NAME != schedule && $GITHUB_EVENT_NAME != workflow_dispatch ]]; then
+            echo "::notice::Already passed with the same files and Lean version, so not checked again"
+          else
+            echo "CHECK=true" >>"$GITHUB_ENV"
+          fi
+      - name: Install elan and link the dependencies
+        if: env.CHECK
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
             sh -s -- -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >>"$GITHUB_PATH"
-      # Only the project's own build. Mathlib comes from its own cache and is too big for this one.
-      - uses: actions/cache@v6
+          # All projects use the same Mathlib, so they can share one cache of its source.
+          mkdir -p ~/lake-packages "$PROJECT/.lake"
+          ln -s ~/lake-packages "$PROJECT/.lake/packages"
+      # Saved before the check downloads Mathlib's compiled files, which are too big to keep here.
+      - id: deps
+        if: env.CHECK
+        uses: actions/cache/restore@v6
         with:
-          path: ${{ matrix.project }}/.lake/build
-          key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**/*.lean', matrix.project)) }}
-          restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
-      - run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
+          path: ~/lake-packages
+          key: lean-deps-${{ env.VERSION }}-${{ hashFiles('.github/scripts/fetch-lean-deps.sh') }}
+      - if: env.CHECK && steps.deps.outputs.cache-hit != 'true'
+        run: .github/scripts/fetch-lean-deps.sh "$PROJECT" "$VERSION"
+      - if: env.CHECK && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/lake-packages
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+      - if: env.CHECK
+        run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
 
   # The one check that the rules on main require, since the other job names change with
   # what was touched. A skipped job is fine: it means that there was nothing for it to check.

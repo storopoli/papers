@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Data.List.Permutation
+import Mathlib.Tactic.NormNum
 
 /-!
 # Bob against Carol for exchangeable steps: a counterexample
