@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # weekly, to catch new Typst, Lean and Mathlib releases
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  typst:
+    name: Typst
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+      - run: .github/scripts/build-pdfs.sh pdfs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: pdfs
+          retention-days: 14
+
+  # Lean builds are slow, so pull requests and pushes only check the projects they touch.
+  # The weekly and manual runs check all of them.
+  lean-projects:
+    name: Find Lean projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      projects: ${{ steps.find.outputs.projects }}
+      version: ${{ steps.find.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request is checked out as a merge commit, whose first parent is the base.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          projects=$(git ls-files -- '*/lean-toolchain' | xargs -r -n1 dirname)
+          # Without a usable base (weekly run, force push), keep every project.
+          if [[ -n $BASE ]] && changed=$(git diff --name-only "$BASE" HEAD) &&
+            ! grep -qE '^\.github/(workflows/ci\.yml|scripts/.*lean)' <<<"$changed"; then
+            projects=$(while IFS= read -r p; do
+              if grep -qF "$p/" <<<"$changed"; then echo "$p"; fi
+            done <<<"$projects")
+          fi
+          # Mathlib tags each stable Lean release, so its latest release names the newest
+          # Lean version that a Mathlib project can use.
+          version=$(gh api repos/leanprover-community/mathlib4/releases/latest --jq .tag_name)
+          {
+            echo "version=$version"
+            echo "projects=$(jq -Rnc '[inputs | select(. != "")]' <<<"$projects")"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  lean:
+    name: Lean (${{ matrix.project }})
+    needs: lean-projects
+    if: needs.lean-projects.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.lean-projects.outputs.projects) }}
+    env:
+      VERSION: ${{ needs.lean-projects.outputs.version }}
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+            sh -s -- -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >>"$GITHUB_PATH"
+      # Only the project's own build. Mathlib comes from its own cache and is too big for this one.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ matrix.project }}/.lake/build
+          key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**/*.lean', matrix.project)) }}
+          restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
+      - run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
+
+  # The one check that the rules on main require, since the Lean job names change with the
+  # projects. A skipped Lean job is fine: it means that no Lean project was touched.
+  passed:
+    name: CI passed
+    needs: [typst, lean-projects, lean]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "All checks passed"

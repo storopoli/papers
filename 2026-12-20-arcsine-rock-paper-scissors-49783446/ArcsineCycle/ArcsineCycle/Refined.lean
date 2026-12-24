@@ -372,7 +372,6 @@ abbrev DriftSymmetric (n : Nat) : Prop :=
 /-- Kernel-checked: the refined conjecture for `n ≤ 8`. -/
 theorem refined_kernel : ∀ n ∈ List.range 9, RefinedAB n ∧ RefinedBC n := by decide +kernel
 
-set_option trustEvalAsAxioms true in
 /-- Compiled evaluation: the refined conjecture for `9 ≤ n ≤ 16`. -/
 theorem refined_native : ∀ n ∈ List.range' 9 8, RefinedAB n ∧ RefinedBC n := by native_decide
 
@@ -382,12 +381,10 @@ theorem refined (n : Nat) (h16 : n ≤ 16) : RefinedAB n ∧ RefinedBC n := by
   · exact refined_kernel n (by simp; omega)
   · exact refined_native n (by rw [List.mem_range'_1]; omega)
 
-set_option trustEvalAsAxioms true in
 /-- Compiled evaluation: the refined conjecture for Alice against Bob holds within every class
 of sequences with a given final height, for `n ≤ 13`. -/
 theorem refinedHeads_native : ∀ n ∈ List.range 14, RefinedABHeads n := by native_decide
 
-set_option trustEvalAsAxioms true in
 /-- Compiled evaluation: the symmetry of the joint law under a strong drift, for `n ≤ 12`. -/
 theorem driftSymmetric_native : ∀ n ∈ List.range 13, DriftSymmetric n := by native_decide
 

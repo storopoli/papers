@@ -7,11 +7,13 @@ defaultTargets = ["ArcsineCycle"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
+# Lean 4.38 needs this for `native_decide`; `weak` makes older versions ignore it.
+weak.trustEvalAsAxioms = true
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.38.0-rc2"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "ArcsineCycle"

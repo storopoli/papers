@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ["**"] # a single * would skip tags with slashes
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+      - run: .github/scripts/build-pdfs.sh pdfs
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The release already exists if it was made in the GitHub UI or this is a re-run.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" pdfs/*.pdf --clobber
+          else
+            gh release create "$TAG" pdfs/*.pdf --verify-tag --generate-notes
+          fi
