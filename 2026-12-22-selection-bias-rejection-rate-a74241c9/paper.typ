@@ -170,7 +170,17 @@ has to argue that at least a quarter of the population was turned away.
 
 @thm:equality below says that the example of the school is the only kind of example where
 the bound $1 - alpha$ is attained, and @thm:partial treats rules that are not monotone.
-@thm:assoc is about traits that are already correlated in the population. Part of
+
+In practice two traits are rarely independent. @thm:assoc is about traits that already go together
+in the population, in a sense that @sec:assoc makes precise, when both of them help with admission.
+Then the correlation among the admitted is still at least $-sqrt(1 - alpha)$, however strong it was
+before. It can fall a long way. In one of our examples it is $0.999$ in the population, and $-0.1$
+after $1%$ was rejected. This example depends on outliers: the rejected people have extreme values of
+both traits, and they alone carry the positive correlation. Upwards there is no limit at all. A
+rule that rejects very few people can turn a correlation close to $0$ into $1$, and our example of this
+uses outliers as well.
+
+Part of
 @thm:main was known: for monotone $g$ the last line follows from an inequality of Fei and
 Ferreira Pinto @fei2025, and so does @thm:assoc. @sec:related says exactly what is theirs and what
 is new here.
