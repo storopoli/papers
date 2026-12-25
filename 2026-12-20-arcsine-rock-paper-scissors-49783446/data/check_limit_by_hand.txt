@@ -1,0 +1,51 @@
+ok   K1 in terms of r and s: smallest slack 9.987e-13
+ok   K2 in terms of r and q: smallest slack 9.988e-13
+ok   R1 <= 1/w + (1-1/w) sech: smallest slack 1.000e-12
+ok   difference in closed form: smallest slack 9.995e-13
+ok   K1 sech <= s^2 x (relative): smallest slack 1.500e-06
+ok   K1 <= s^2/(2r): smallest slack 2.468e-12
+ok   arctan sinh z >= z - z^3/6: smallest slack 0.000e+00
+ok   int K1 dx at v=0.05: 0.00248961760484 vs 0.00248961760484
+ok   int R2 dx at v=0.05: 0.785041693716 vs 0.785041693716
+ok   int K1 dx at v=0.3: 0.0779458945287 vs 0.0779458945287
+ok   int R2 dx at v=0.3: 0.772904438317 vs 0.772904438317
+ok   int K1 dx at v=1.0: 0.31161262007 vs 0.31161262007
+ok   int R2 dx at v=1.0: 0.675510858856 vs 0.675510858856
+ok   int K1 dx at v=3.0: 0.172512978427 vs 0.172512978427
+ok   int R2 dx at v=3.0: 0.399876005056 vs 0.399876005056
+ok   int K1 dx at v=12.0: 0.0218538047591 vs 0.0218538047591
+ok   int R2 dx at v=12.0: 0.123566771847 vs 0.123566771847
+ok   int K1 dx at v=80.0: 0.000792816188236 vs 0.000792816188236
+ok   int R2 dx at v=80.0: 0.0194772028289 vs 0.0194772028289
+ok   inner integral of J: smallest slack 1.615e-05
+ok   antiderivative for L at v=0.3: 0.0539163026445 vs 0.0539163026445
+ok   antiderivative for L at v=2.0: 0.105428228609 vs 0.105428228609
+ok   antiderivative for L at v=9.0: 0.00384944185386 vs 0.00384944185386
+ok   L: 0.438824573117 vs 0.438824573117
+ok   h upper bound: smallest slack 0.000e+00
+ok   h^2 lower bound: smallest slack 0.000e+00
+ok   (5+2t)^2(2-t)-49: exact identity
+ok   int s^2 q^2 dv: 0.785398163397 vs 0.785398163397
+ok   int s^4 q^2 dv: 0.589048622548 vs 0.589048622548
+ok   bound for J: 0.335167524432 vs 0.335167524432
+ok   J < 0.33517, L < 0.43883, sum <= 0.774: smallest slack 2.476e-06
+ok   p_1 > 0.507: smallest slack 2.563e-04
+ok   K2 = q^2 (1+e)/2: smallest slack 9.721e-10
+ok   R2 = 1/D: smallest slack 1.000e-10
+ok   bound for e: smallest slack -1.110e-16
+ok   lower bound for D (relative): smallest slack -2.220e-16
+ok   (u/2) S + (u^4/4) C >= Y (relative): smallest slack 3.798e-01
+ok   first lemma: smallest slack 2.497e-13
+ok   chord lemma: smallest slack 3.745e-13
+ok   bound for K2 R2 (relative): smallest slack 3.744e-10
+ok   beta: 0.920151184511 vs 0.920151184511
+ok   degree 7 polynomial: exact identity
+ok   form on [0,1]: exact identity
+ok   form on [1,oo): exact identity
+ok   third integral 0.562586 <= 0.57: smallest slack 7.414e-03
+ok   int (pi/2 - arctan q) q^3 dv: 0.920151184511 vs 0.920151184511
+ok   bound for I_2 < 0.7827: smallest slack 5.286e-05
+ok   p_2 > 0.501: smallest slack 7.177e-04
+ok   bounds exceed the integrals: smallest slack 7.137e-02
+     I_1 = 0.693938, I_2 = 0.711329
+ALL CHECKS PASSED
