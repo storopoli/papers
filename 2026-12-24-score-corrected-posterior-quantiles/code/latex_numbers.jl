@@ -10,7 +10,8 @@ using TOML, Printf, Statistics
 const DIR = isempty(ARGS) ? dirname(@__DIR__) : ARGS[1]; data(f) = joinpath(DIR, "data", f)
 
 const FILES = ["stan" => "stan_numbers", "turing" => "turing_numbers", "own" => "own_numbers", "compare" => "compare_numbers", "time" => "interval_time",
-    "extra" => "extra_numbers", "exact" => "stan_exact_numbers", "turing_exact" => "turing_exact_numbers"]
+    "extra" => "extra_numbers", "exact" => "stan_exact_numbers", "turing_exact" => "turing_exact_numbers",
+    "heldout" => "heldout_numbers", "stein" => "stein_numbers"]
 
 # ---- how to print a number
 dec(x, n) = Printf.format(Printf.Format("%.$(n)f"), round(x, RoundNearestTiesAway; digits = n))              # n decimals
@@ -21,7 +22,7 @@ function big(x)            # two significant digits, but small numbers keep thei
     x < 99.5 && return dec(x, 0); e = floor(Int, log10(x)) - 1; sep(round(x / 10.0^e, RoundNearestTiesAway) * 10.0^e)
 end
 sci(x) = (e = floor(Int, log10(x)); "\$$(dec(x / 10.0^e, 1)) \\cdot 10^{$e}\$")
-const RULES = [r"plain_sd$" => x -> dec(x, 3), r"corr(ected)?_sd$" => x -> dec(x, 4),
+const RULES = [r"^seconds_" => x -> dec(x, 1), r"plain_sd$" => x -> dec(x, 3), r"corr(ected)?_sd$" => x -> dec(x, 4),
     r"(z|ref_corr|ref_plain|bias)_over2$|outlier_.*_z$|ratio_max$" => x -> dec(x, 1),                         # percentages and z values
     r"est_over_actual|inv_ratio|in_sd$|ratio_min$" => x -> dec(x, 2), r"percent$|rule_runs$|correction_ms$" => x -> dec(x, 0),
     r"rmse|shift_max$" => sci, r"interval_ms$" => tens, r"(gain_mse|median|min|max|q\d\d|squirrel|zv\d)$" => big]     # the last ones are gains
@@ -51,6 +52,24 @@ VAL["cost.posteriors"] = string(length(cost)); VAL["cost.over_tenth"] = string(c
 SC = table("scaling.tsv"); loose = [num(r["bound"]) / num(r["worst_variance_per_draw_basic"]) for r in SC]
 VAL["scaling.bound_ratio_min"] = dec(minimum(loose), 0); VAL["scaling.bound_ratio_max"] = dec(maximum(loose), 0)
 
+# ---- cells of the long tables
+function short(n)          # the data set in brackets, unless it says nothing new
+    (a, b) = split(n, '-'; limit = 2); a == b || a == "nes_logit_data" ? b : "$b ($(replace(a, "_data" => "")))"
+end
+mono(n) = "\\texttt{" * replace(n, "_" => "\\_\\allowbreak{}") * "}"
+cells(r) = [r["ess"], dec(num(r["rhat"]), 2), big(num(r["gain_geomean"])), big(num(r["gain_min"])), r["worse"] * "/" * r["quantiles"]]
+
+# ---- posteriors that were not used in development
+HO = table("heldout_by_posterior.tsv"); HF = Dict(r["posterior"] => r for r in table("heldout_families.tsv")); HX = table("heldout_exact.tsv")
+fresh = [num(r["gain_geomean"]) for r in HO if r["group"] == "good" && HF[r["posterior"]]["data_used_in_development"] == "no"]
+VAL["heldout.new_data_posteriors"] = string(length(fresh)); VAL["heldout.new_data_median"] = big(median(fresh)); VAL["heldout.candidates"] = string(length(HF))
+VAL["heldout.poor_posteriors"] = string(N["heldout"]["low_posteriors"] + N["heldout"]["mixed_posteriors"]); VAL["heldout.worst_factor"] = dec(1 / N["heldout"]["good_min"], 1)
+jump = only(r for r in HX if (r["posterior"], r["coordinate"], r["level"]) == ("dogs-dogs_log", "2", "0.05"))
+VAL["jump.exact"] = dec(100num(jump["exact"]), 1); VAL["jump.corrected"] = dec(100num(jump["mean_corrected"]), 1); VAL["jump.mse_factor"] = dec(1 / num(jump["gain_mse"]), 1)
+VAL["jump.edge"] = dec(100num(jump["density_at_lower_edge"]), 0); row = only(r for r in HO if r["posterior"] == "dogs-dogs_log"); VAL["jump.divergences"] = sep(num(row["divergences"]))
+VAL["jump.variance_gain"] = big(num(only(r for r in table("heldout_all.tsv") if (r["posterior"], r["coordinate"], r["functional"]) == ("dogs-dogs_log", "2", "q05"))["vr_guarded"]))
+heldout = [join([mono(short(r["posterior"])); r["family"]; r["d"]; cells(r)], " & ") for r in HO]
+
 # ---- the two examples in the figure of credible intervals
 const EXAMPLES = ["typical" => ("mesquite-logmesquite_logva", "1"), "hard" => ("bball_drive_event_1-hmm_drive_1", "1")]
 Q = table("stan_quantiles.tsv")
@@ -69,21 +88,19 @@ end
 
 # ---- the rows of the long tables
 scaling = [join([sep(num(r["observations"])); big(num(r["gain_geomean"])); [sci(num(r[k])) for k in ("fisher_divergence", "worst_variance_per_draw", "worst_variance_per_draw_basic", "bound")]], " & ") for r in SC]
-function short(n)          # the data set in brackets, unless it says nothing new
-    (a, b) = split(n, '-'; limit = 2); a == b || a == "nes_logit_data" ? b : "$b ($(replace(a, "_data" => "")))"
-end
-mono(n) = "\\texttt{" * replace(n, "_" => "\\_\\allowbreak{}") * "}"
-cells(r) = [r["ess"], dec(num(r["rhat"]), 2), big(num(r["gain_geomean"])), big(num(r["gain_min"])), r["worse"] * "/" * r["quantiles"]]
 ST = table("stan_by_posterior.tsv"); TU = Dict(r["posterior"] => r for r in table("turing_by_posterior.tsv"))
 posteriors = [join([mono(short(r["posterior"])); r["d"]; cells(r); haskey(TU, r["posterior"]) ? cells(TU[r["posterior"]]) : fill("--", 5)], " & ") for r in ST]
 
 # ---- statements in the text that are written in words
 @assert S["good_worse"] == 3 && S["ends_worse"] == 2 && S["good_median"] > 100
 @assert [r["posterior"] for r in ST if r["group"] == "good" && num(r["worse"]) > 0] == ["mcycle_gp-accel_gp"]
+@assert [r["posterior"] for r in HO if r["group"] == "good" && num(r["worse"]) > 0] == ["Survey_data-Survey_model"] && N["heldout"]["linear_posteriors"] == 1
+SP = table("stein_by_posterior.tsv"); ahead(g) = [r["posterior"] for r in SP if r["group"] == g && num(r["gain_mse_" * r["best_stein_mse"]]) > num(r["gain_mse_squirrel"])]
+@assert ahead("good") == ["Survey_data-Survey_model"] && maximum(num(r["gain_mse_" * r["best_stein_mse"]]) for r in SP if r["posterior"] in [ahead("low"); ahead("mixed")]) < 2
 @assert count(r -> r["group"] == "low" && r["family"] != "hierarchical", ST) == 1
 
 open(joinpath(DIR, "numbers.tex"), "w") do io
     println(io, "% Written by code/latex_numbers.jl from the files in data/. Do not edit.")
     println(io, "\\makeatletter"); foreach(k -> println(io, "\\@namedef{val@$k}{$(VAL[k])}"), sort!(collect(keys(VAL)))); println(io, "\\makeatother")
-    for (n, rows) in ("scalingrows" => scaling, "posteriorrows" => posteriors); println(io, "\\newcommand{\\$n}{%"); foreach(r -> println(io, "  ", r, " \\\\"), rows); println(io, "}"); end
+    for (n, rows) in ("scalingrows" => scaling, "posteriorrows" => posteriors, "heldoutrows" => heldout); println(io, "\\newcommand{\\$n}{%"); foreach(r -> println(io, "  ", r, " \\\\"), rows); println(io, "}"); end
 end

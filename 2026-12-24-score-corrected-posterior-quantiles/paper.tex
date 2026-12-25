@@ -69,7 +69,8 @@ We tested this on \val{stan.posteriors} posteriors from the posteriordb collecti
 and measured how much the end points of $90\%$ credible intervals for one or two parameters change from chain to chain. On the \val{stan.good_posteriors} posteriors where NUTS mixed well (an effective sample size of at least $100$ per $1000$ draws),
 the median standard error of an end point was \val{stan.inv_plain_sd} posterior standard deviations with the usual estimate and \val{stan.inv_corr_sd} with ours.
 NUTS alone would need about \val{stan.ends_median} times as many draws to match this. More than half of the \val{stan.good_posteriors} are linear regressions, where the gain is largest. On the other \val{stan.not_linear_posteriors} the factor is about \val{stan.not_linear_ends_median},
-and on the \val{stan.hierarchical_posteriors} hierarchical models among them about \val{stan.hierarchical_ends_median_tens}. Correcting an interval takes about \val{time.interval_ms} ms. The results with Turing.jl are similar. When NUTS mixes poorly the correction can do harm, and there we recommend the usual estimate.
+and on the \val{stan.hierarchical_posteriors} hierarchical models among them about \val{stan.hierarchical_ends_median_tens}. Correcting an interval takes about \val{time.interval_ms} ms. The results with Turing.jl are similar. On \val{heldout.good_posteriors} further well-mixing posteriors that we had not used to develop the method, only one of them a linear regression, the factor is about \val{heldout.ends_median}.
+Using the same gradients to reweight or thin the draws by their kernel Stein discrepancy is worth at most about twice as many draws in the median. When NUTS mixes poorly the correction can do harm, and there we recommend the usual estimate. It is also biased if the density has a jump, which happened in one of the further posteriors.
 The correction rests on an identity known in molecular simulation. For a simple version of it, which compares the posterior with a normal distribution, we prove that the variance per independent draw of the corrected probability $\PP(x \le q)$ is at most $\pi/8$ times the whitened Fisher divergence between the two,
 for every $q$ and every linear combination $x$ of the parameters. The proofs are checked in Lean.
 \end{abstract}
@@ -116,7 +117,8 @@ As far as we know, the following is new.
   \item For a simple version with a normal reference, the variance of the corrected probability $\PP(x_j \le q)$ has a bound that holds for every $q$ at once, in terms of the Fisher
     divergence between the posterior and that normal distribution (\Cref{sec:bound}).
   \item The method is benchmarked on \val{stan.posteriors} posteriors with Stan at its default settings, and on \val{turing.posteriors}
-    of them with Turing.jl (\Cref{sec:results}).
+    of them with Turing.jl (\Cref{sec:results}). It is then tested on \val{heldout.posteriors} posteriors that played no part in its development (\Cref{sec:heldout}), and compared with
+    Stein reweighting and thinning (\Cref{sec:reweighting}).
 \end{enumerate}
 
 Every numbered statement in the paper has been proved in the Lean theorem prover \cite{moura2021} with its library
@@ -328,7 +330,7 @@ at six random points the log densities agree up to a constant, and the gradients
 with an error, and this ended chains in eight of our models. We rewrote these so that they reject such proposals too, before looking at any gain.
 
 There is also an earlier benchmark, on the same $75$ posteriors, with a NUTS sampler that we wrote in Julia. We used it to develop the method, including the safeguard and the ESS cut-off. It has no independent chains: we cut $40$ consecutive blocks of $1000$ draws out of four long chains.
-The estimator has not changed since then, so the runs with Stan and Turing are a test with new samplers and new draws, but not with new models.
+The estimator has not changed since then, so the runs with Stan and Turing are a test with new samplers and new draws, but not with new models. \Cref{sec:heldout} has the test with new models.
 
 For each posterior we take up to $10$ coordinates and the levels $5\%$, $50\%$ and $95\%$, and for each level the point $q$ that is the quantile of all chains together. Each chain gives a plain estimate of $\PP_p(x_j \le q)$, the fraction
 of draws up to $q$, and a corrected one. The \emph{gain} is the variance of the plain estimates over the $40$ chains divided by
@@ -474,6 +476,37 @@ Our first solver recomputed the weights at every point $q$. In one chain of the 
     We ranked the coordinates of the well-mixing posteriors by the geometric mean of the gains of their two end points. Top: the median, in a linear regression with $5$ parameters (\texttt{logmesquite\_logva}, gain \val{typical.gain}). Bottom: the 10th percentile, a transition probability in a hidden Markov model with $6$ parameters (\texttt{hmm\_drive\_1}, gain \val{hard.gain}).}\label{fig:intervals}
 \end{figure}
 
+\subsection{Posteriors not used in development}\label{sec:heldout}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Posteriors that were not used in development, with Stan and an ESS of at least $100$. The columns are those of \Cref{tab:families}. The one linear regression counts in the first row only.}\label{tab:heldout}
+  \begin{tabular}{lcrrrr}
+    \toprule
+    & & gain, & gain, & standard error, & standard error, \\
+    & posteriors & probabilities & end points & plain & corrected \\
+    \midrule
+    all & \val{heldout.good_posteriors} & \val{heldout.good_posterior_median} & \val{heldout.ends_median} & \val{heldout.inv_plain_sd} & \val{heldout.inv_corr_sd} \\
+    hierarchical & \val{heldout.hierarchical_posteriors} & \val{heldout.hierarchical_posterior_median} & \val{heldout.hierarchical_ends_median} & \val{heldout.hierarchical_ends_plain_sd} & \val{heldout.hierarchical_ends_corrected_sd} \\
+    other & \val{heldout.other_posteriors} & \val{heldout.other_posterior_median} & \val{heldout.other_ends_median} & \val{heldout.other_ends_plain_sd} & \val{heldout.other_ends_corrected_sd} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The $75$ posteriors shaped the method, so they cannot show how it does on others. After everything above was finished we ran it, unchanged, on posteriors from posteriordb that we had never used. We wrote down the rule for choosing them, and the criterion of the first protocol, before we drew from any of them:
+all posteriors outside the $75$ that have a Stan program, at most $250$ parameters, and a trial chain that takes no more than five minutes. The first two conditions leave \val{heldout.candidates}. Eight of these were too slow, and we dropped a ninth, a hidden Markov model, during sampling because most of its chains took far longer than its trial chain. No results had been computed at that point.
+Of the \val{heldout.posteriors} that remain, \val{heldout.good_posteriors} reach the ESS cut-off, \val{heldout.low_posteriors} do not, and in \val{heldout.mixed_posteriors} the chains disagree. \Cref{app:heldout} lists them all.
+
+The result holds here too. The median gain is \val{heldout.good_posterior_median}, and \val{heldout.good_worse} of \val{heldout.good_quantiles} quantiles was made worse, by a factor of \val{heldout.worst_factor}, in a model with one parameter (\texttt{Survey\_model}). The gain is much smaller than the \val{stan.good_posterior_median} of \Cref{tab:main}, mainly because this group has only one linear regression.
+Within each type of model the new posteriors do about as well as the old ones, or better: the median is \val{heldout.hierarchical_posterior_median} for hierarchical models, against \val{stan.hierarchical_posterior_median} before, and \val{heldout.other_posterior_median} for the others, against \val{stan.other_posterior_median} (\Cref{tab:heldout}). Some of these posteriors are new models for data that also occur among the $75$. For the \val{heldout.new_data_posteriors} with new data the median is \val{heldout.new_data_median}.
+The standard error of an end point falls from \val{heldout.inv_plain_sd} to \val{heldout.inv_corr_sd} posterior standard deviations, and none of the \val{heldout.ends} end points became less precise.
+Below the cut-off \val{heldout.low_worse} of \val{heldout.low_quantiles} quantiles were made worse, and where the chains disagree \val{heldout.mixed_worse} of \val{heldout.mixed_quantiles}.
+
+\paragraph{A posterior with a jump.}
+These gains are variances, and in one posterior the variance misleads. The program \texttt{dogs\_log} gives each of its two parameters a uniform prior on a half-line, but does not declare the bounds. The density is therefore cut off at zero, where the marginal density of the second parameter still has \val{jump.edge}\% of its maximum. This is the case of \Cref{sec:limits} in which the identity fails.
+With two parameters we can compute the exact answer by quadrature. At the point where the exact probability is \val{jump.exact}\%, the corrected estimates average \val{jump.corrected}\%. Their variance is \val{jump.variance_gain} times smaller than that of the plain estimates, but their mean square error is \val{jump.mse_factor} times larger. The ESS does not show the problem. Two other things do: the corrected and the plain estimates differ by more than six standard errors over the $40$ chains, and Stan reported \val{jump.divergences} divergent transitions, about $50$ in each chain.
+In the other well-mixing posteriors of this set no difference exceeds four standard errors.
+
 \subsection{Poor mixing}
 
 Below the cut-off the correction is unreliable. With Stan it made \val{stan.low_worse} of \val{stan.low_quantiles} quantiles worse, in the worst case by a factor of \val{stan.low_worst_factor} in variance. Its error bars
@@ -555,6 +588,45 @@ In some models NUTS often reached its largest tree depth of $10$: in Stan for \v
 \paragraph{Gradients and digits.}
 The gradients that Stan and Turing recorded agree with those computed by BridgeStan at $100$ stored draws from each posterior, with a relative error below $10^{-7}$. This also checks our Turing models against the Stan programs, at points where the posterior has its mass. CmdStan prints draws and gradients with $8$ significant digits by default. Rounding ours in this way lowers no gain in the first group by more than $1\%$.
 
+\subsection{Stein reweighting and thinning}\label{sec:reweighting}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Methods that use the same draws and gradients, on $\PP_p(x_j \le q)$. Medians over posteriors of the gain in variance and in mean square error (MSE), except for the known answers, where the median is over \val{stein.exact_quantiles} probabilities in \val{stein.exact_posteriors} posteriors. \emph{Worse} counts quantiles with a larger mean square error than the plain estimate, of \val{stein.all_good_quantiles} and \val{stein.all_low_quantiles}.
+    Gains in mean square error above about $40$ cannot be resolved without a known answer, so the entry of SQUIRREL in the second column is only a lower limit.}\label{tab:stein}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{ESS at least $100$} & known & \multicolumn{2}{c}{ESS below $100$} \\
+    & \multicolumn{3}{c}{(\val{stein.all_good_posteriors} posteriors)} & answers & \multicolumn{2}{c}{(\val{stein.all_low_posteriors} posteriors)} \\
+    & variance & MSE & worse & MSE & MSE & worse \\
+    \midrule
+    SQUIRREL & \val{stein.all_good_squirrel_median} & \val{stein.all_good_squirrel_mse_median} & \val{stein.all_good_squirrel_mse_worse} & \val{stein.exact_squirrel_median} & \val{stein.all_low_squirrel_mse_median} & \val{stein.all_low_squirrel_mse_worse} \\
+    \midrule
+    weights, IMQ kernel, covariance & \val{stein.all_good_w_imq_cov_median} & \val{stein.all_good_w_imq_cov_mse_median} & \val{stein.all_good_w_imq_cov_mse_worse} & \val{stein.exact_w_imq_cov_median} & \val{stein.all_low_w_imq_cov_mse_median} & \val{stein.all_low_w_imq_cov_mse_worse} \\
+    weights, IMQ kernel, median distance & \val{stein.all_good_w_imq_med_median} & \val{stein.all_good_w_imq_med_mse_median} & \val{stein.all_good_w_imq_med_mse_worse} & \val{stein.exact_w_imq_med_median} & \val{stein.all_low_w_imq_med_mse_median} & \val{stein.all_low_w_imq_med_mse_worse} \\
+    weights, Gaussian kernel, median distance & \val{stein.all_good_w_rbf_med_median} & \val{stein.all_good_w_rbf_med_mse_median} & \val{stein.all_good_w_rbf_med_mse_worse} & \val{stein.exact_w_rbf_med_median} & \val{stein.all_low_w_rbf_med_mse_median} & \val{stein.all_low_w_rbf_med_mse_worse} \\
+    signed weights, IMQ kernel, covariance & \val{stein.all_good_signed_imq_cov_median} & \val{stein.all_good_signed_imq_cov_mse_median} & \val{stein.all_good_signed_imq_cov_mse_worse} & \val{stein.exact_signed_imq_cov_median} & \val{stein.all_low_signed_imq_cov_mse_median} & \val{stein.all_low_signed_imq_cov_mse_worse} \\
+    thinning to $1000$, IMQ kernel, covariance & \val{stein.all_good_thin_cov_1000_median} & \val{stein.all_good_thin_cov_1000_mse_median} & \val{stein.all_good_thin_cov_1000_mse_worse} & \val{stein.exact_thin_cov_1000_median} & \val{stein.all_low_thin_cov_1000_mse_median} & \val{stein.all_low_thin_cov_1000_mse_worse} \\
+    thinning to $1000$, IMQ kernel, median distance & \val{stein.all_good_thin_med_1000_median} & \val{stein.all_good_thin_med_1000_mse_median} & \val{stein.all_good_thin_med_1000_mse_worse} & \val{stein.exact_thin_med_1000_median} & \val{stein.all_low_thin_med_1000_mse_median} & \val{stein.all_low_thin_med_1000_mse_worse} \\
+    thinning to $100$, IMQ kernel, covariance & \val{stein.all_good_thin_cov_100_median} & \val{stein.all_good_thin_cov_100_mse_median} & \val{stein.all_good_thin_cov_100_mse_worse} & \val{stein.exact_thin_cov_100_median} & \val{stein.all_low_thin_cov_100_mse_median} & \val{stein.all_low_thin_cov_100_mse_worse} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The gradients can also be used to give the draws unequal weights, chosen to minimise the kernel Stein discrepancy between the weighted sample and the posterior \cite{liu2017}, or to select draws one after the other so that this discrepancy stays small, which is Stein thinning \cite{riabiz2022}.
+Neither needs a direction or a reference, and one set of weights serves all purposes. We ran both on the chains of \Cref{sec:heldout} and on those of the $75$ posteriors except \texttt{diamonds}, which alone takes more than a quarter of the computing time. For this we drew the chains of the $74$ again on another computer. The median gain of SQUIRREL among those that mix well is \val{stein.dev_good_squirrel_median}, close to the one in \Cref{tab:main}.
+
+We used the kernels of these papers: the inverse multiquadric (IMQ) kernel, with distances scaled by the sample covariance or by the median distance between draws, and a Gaussian kernel with the median distance. The weights are nonnegative and sum to one. We also tried weights of either sign, which amounts to a normalised control functional \cite{oates2017}, and thinning to $1000$ selections, in which a draw may occur more than once, or to $100$.
+Unlike our estimate at a fixed $q$, these estimates are biased with a finite number of draws, and a variance does not show it. On badly scaled posteriors some versions of thinning select the same region in every chain, and the variance is zero while the answer is wrong. We therefore also report the mean square error, with the average of the plain estimates in place of the truth.
+
+\Cref{tab:stein} has the result. Where the chain mixes well, none of the seven versions has a median gain in mean square error above \val{stein.all_good_w_imq_med_mse_median}, and each makes more than a third of the quantiles worse. Even if we choose the best of the seven for each posterior after seeing the results, the median is \val{stein.all_good_best_mse_median}. Our correction has the smaller mean square error in all but one of the \val{stein.all_good_posteriors} posteriors. The exception is \texttt{Survey\_model} again.
+Where the answers are known, no version of reweighting or thinning reaches a median gain of $1.5$, and that of SQUIRREL is \val{stein.exact_squirrel_median}. A single probability is a hard target for these methods, because a small discrepancy in a smooth kernel says little about the average of a function with a jump. We did not compare the methods on other summaries, for which they may do better.
+
+SQUIRREL loses its lead where the chain mixes poorly. With an ESS below $100$ the best of the seven versions is ahead of it in \val{stein.all_low_best_mse_beats_squirrel_posteriors} of \val{stein.all_low_posteriors} posteriors, and where the chains disagree in \val{stein.all_mixed_best_mse_beats_squirrel_posteriors} of \val{stein.all_mixed_posteriors}. But no version has a gain of $2$ in any of these, so reweighting does not rescue such chains either.
+
+Computing the weights takes \val{stein.seconds_w_imq_cov} to \val{stein.seconds_w_imq_med} seconds for a chain of $1000$ draws, and thinning about \val{stein.seconds_thin_med_1000} seconds, for all coordinates at once.
+We did not include Stein $\Pi$-importance sampling \cite{wang2023}, because it changes the distribution that the sampler targets and cannot be applied to a finished run. The weights it uses are of the same kind as those in the table.
+
 \subsection{Means and variances}
 
 \begin{table}[tbp]
@@ -574,7 +646,7 @@ The gradients that Stan and Turing recorded agree with those computed by BridgeS
 
 The same method applies to $\EE_p [h(x_j)]$ for any function $h$ of one coordinate, with the solution of the Stein equation for $h$ in place of $f_q$. \Cref{tab:functionals} compares it
 with zero-variance control variates, whose coefficients we fitted by ridge regression with a fixed penalty of $10^{-6}$. For means neither method dominates. The quadratic control variates have the larger median gain, but ours is better for \val{stan.good_paired_mean_wins} of the \val{stan.good_paired_mean_n} coordinates and for \val{stan.good_paired_mean_posterior_wins} of the \val{stan.good_paired_mean_posteriors} posteriors.
-For variances, computed around the mean of all chains, ours is better for \val{stan.good_paired_var_wins} of \val{stan.good_paired_var_n}. For probabilities the control variates achieve little, as \cite{south2024} would lead one to expect.
+On the posteriors of \Cref{sec:heldout} the quadratic control variates win for means: ours is better for only \val{heldout.good_paired_mean_wins} of \val{heldout.good_paired_mean_n} coordinates. For variances, computed around the mean of all chains, ours is better for \val{stan.good_paired_var_wins} of \val{stan.good_paired_var_n}, and for \val{heldout.good_paired_var_wins} of \val{heldout.good_paired_var_n} on the new posteriors. For probabilities the control variates achieve little, as \cite{south2024} would lead one to expect.
 
 \subsection{The effect of the sample size}\label{sec:scaling}
 
@@ -626,7 +698,7 @@ and extended to regularised polynomials \cite{south2023} and to kernels \cite{oa
 \eqref{eq:stein} has a kink at $q$ and removes the jump exactly. Alexopoulos, Dellaportas and Titsias \cite{alexopoulos2022}
 use a normal approximation of the target in a different way, through the Poisson equation of the sampler, and name indicator functions as future work.
 
-Gradients can also be used to reweight or thin the draws, so that a kernel Stein discrepancy to the posterior becomes small \cite{liu2017,riabiz2022,wang2023}. This gives one improved sample for all purposes, quantiles included. We have not compared our method with these, nor with recent ensembles of control variates \cite{nguyen2025}.
+Gradients can also be used to reweight or thin the draws, so that a kernel Stein discrepancy to the posterior becomes small \cite{liu2017,riabiz2022,wang2023}. This gives one improved sample for all purposes, quantiles included. \Cref{sec:reweighting} compares our method with the first two. We have not compared it with recent ensembles of control variates \cite{nguyen2025}.
 
 Hesterberg and Nelson \cite{hesterberg1998} estimate quantiles without gradients, with the help of a second variable
 whose distribution is known. Correcting the distribution function first and inverting it afterwards is standard there, and we do the same.
@@ -640,7 +712,7 @@ their small error bars will not say so. The usual convergence checks \cite{vehta
 That cut-off is a rule of thumb from our experiments, with no theorem behind it.
 
 The density must be differentiable on the unconstrained scale. Hamiltonian samplers assume this as well, but there a violation costs efficiency, and here it costs correctness. For the density proportional to $\varphi(x)(1 + \ind(x > 0))$, where $\varphi$ is the standard normal density, the gradient is that of a standard normal wherever it exists.
-The corrected estimate of $\PP(x \le 0)$ is $1/2$ with an error bar near zero, and the true value is $1/3$. A large difference between the plain and the corrected estimate is a warning sign.
+The corrected estimate of $\PP(x \le 0)$ is $1/2$ with an error bar near zero, and the true value is $1/3$. This is not only a constructed case: it happened in one of the \val{heldout.good_posteriors} well-mixing posteriors of \Cref{sec:heldout}, whose program does not declare the bounds of its parameters. In Stan such a model should declare them, and then the density on the unconstrained scale has no jump. A large difference between the plain and the corrected estimate, or many divergent transitions, are warning signs.
 
 The gain is in the variance after warmup. Someone who needs a fixed precision can take fewer draws, but still pays for the warmup, so the saving in
 total time is far smaller than the gains in \Cref{tab:main}. What the method mainly gives is more precision from the run one was going to do anyway.
@@ -649,7 +721,7 @@ Our experiments cover single coordinates on the unconstrained scale, and so all 
 also covers linear combinations, which we have not benchmarked. The entries of a simplex or a correlation matrix are functions of several coordinates and are not covered.
 For the interval end points we only solved in the first and the last coordinate of each posterior.
 
-We developed the method on the same $75$ posteriors on which we report it, with other draws. The collection has many linear regressions, and a collection with more hierarchical models would have a smaller median. We have not tested models with more than $237$ parameters. The regression needs fewer columns than draws. With $1000$ draws it can use the largest set of directions up to $50$ parameters, the middle one up to $84$, and the
+We developed the method on the same $75$ posteriors on which we report most of the results, with other draws. The collection has many linear regressions, and one with fewer has a smaller median, as \Cref{sec:heldout} shows. The test there has \val{heldout.good_posteriors} well-mixing posteriors, \val{heldout.hierarchical_posteriors} of them hierarchical, and it leaves out the slowest models, among them four epidemic models and a large election model. We have not tested models with more than $237$ parameters. The regression needs fewer columns than draws. With $1000$ draws it can use the largest set of directions up to $50$ parameters, the middle one up to $84$, and the
 smallest one up to $250$.
 
 \section{Formal verification}\label{sec:lean}
@@ -694,5 +766,20 @@ at a fixed version, and BridgeStan \cite{roualdes2023} was used to compare gradi
   \endfoot
   \posteriorrows
 \end{longtable}}
+
+\section{Posteriors not used in development}\label{app:heldout}
+
+\begin{table}[ht]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{The posteriors of \Cref{sec:heldout}, sorted by their ESS, with the columns of \Cref{tab:all} for Stan.}\label{tab:allheldout}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{7.2cm} l *{6}{r}}
+    \toprule
+    posterior & type & $d$ & ESS & $\hat{R}$ & gain & min & worse \\
+    \midrule
+    \heldoutrows
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \end{document}
