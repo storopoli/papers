@@ -1,0 +1,1 @@
+ok   small-increment identity: 0 failures in 600 vectors; #(P-T=1) < #(P-T=-1) in 0 of them

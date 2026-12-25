@@ -1,0 +1,17 @@
+fixed                              game A   game B   (smallest n <= 18 with a negative class, - if none)
+common, min(U,V), max(U,V), N           3        3
+common, min(U,V)                        5        4
+common, max(U,V)                        3        3
+common, N                               3        3
+min(U,V), max(U,V)                      3        3
+min(U,V), N                             5        4
+max(U,V), N                             3        3
+common                                  5        4
+min(U,V)                                5        4
+max(U,V)                                3        3
+N                                       5        4
+smaller score, |U-V|                    3        3
+smaller score, common                   5        4
+smaller score                           -        -
+larger score                            -        -
+net count by height of the maximum changes sign at most once, 3 <= n <= 24: A yes, B yes

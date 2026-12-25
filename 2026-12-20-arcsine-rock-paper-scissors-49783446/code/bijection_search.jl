@@ -1,5 +1,5 @@
 # Search for a "natural" bijection of the set of paths that maps every losing path to a
-# winning one; see "What fails" in notes/conjecture-5-attempt.typ.
+# winning one; see "What fails" in notes/conjecture-5-attempt.tex.
 #
 # Generators (all are bijections of {+1, −1}^n):
 #   r  reversal of the order of the steps,     v  change of sign of every step,

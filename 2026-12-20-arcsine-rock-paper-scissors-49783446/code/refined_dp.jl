@@ -1,4 +1,4 @@
-# Exact integer check of the refined form of Conjecture 5 (notes/conjecture-5-attempt.typ).
+# Exact integer check of the refined form of Conjecture 5 (notes/conjecture-5-attempt.tex).
 #
 # For a game in which X should beat Y, put
 #     R(v) = #{Y = v < X} - #{X = v < Y},

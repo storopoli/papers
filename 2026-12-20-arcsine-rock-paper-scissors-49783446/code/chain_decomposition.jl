@@ -1,5 +1,5 @@
 # A test of one possible shape of a proof of the refined conjecture of
-# notes/conjecture-5-attempt.typ, using only the joint table  J[t, p] = #{T⁺ = t, P⁺ = p}.
+# notes/conjecture-5-attempt.tex, using only the joint table  J[t, p] = #{T⁺ = t, P⁺ = p}.
 #
 # Draw each path as an arrow from T⁺ to P⁺ on the levels 0..n.  P⁺ and T⁺ have the same law,
 # so every level has as many arrows in as out.  A win is an ascending arrow (T = a < P = b), a

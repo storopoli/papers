@@ -7,17 +7,10 @@ set -euo pipefail
 project=${1:?usage: check-lean.sh <project dir> <version>}
 version=${2:?usage: check-lean.sh <project dir> <version>}
 scripts=$(cd "$(dirname "$0")" && pwd)
+"$scripts/fetch-lean-deps.sh" "$project" "$version"
 cd "$project"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-
-toolchain=leanprover/lean4:$version
-if [[ $(<lean-toolchain) != "$toolchain" ]]; then
-  echo "::warning file=$project/lean-toolchain::Pinned to $(<lean-toolchain), checked with $toolchain"
-  echo "$toolchain" >lean-toolchain
-  sed -i -E "s/^rev = \"v4\.[^\"]*\"/rev = \"$version\"/" lakefile.toml
-  lake update mathlib
-fi
 
 # Name every tracked file, so that one the root module forgets to import is still checked.
 # Files outside the project's libraries (Axioms.lean) are run on their own afterwards.
@@ -35,7 +28,8 @@ if [[ ${#modules[@]} -eq 0 ]]; then
   exit 1
 fi
 
-lake exe cache get
+# Only the part of Mathlib that the project imports, so don't `import Mathlib` as a whole.
+lake exe cache get "${modules[@]}"
 lake build "${modules[@]/#/+}" 2>&1 | tee "$tmp/log"
 for file in "${scripts_lean[@]}"; do
   lake env lean "$file" 2>&1 | tee -a "$tmp/log"

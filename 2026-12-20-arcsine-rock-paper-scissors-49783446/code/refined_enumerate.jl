@@ -1,4 +1,4 @@
-# Exhaustive checks behind notes/conjecture-5-attempt.typ, for all 2^n paths.
+# Exhaustive checks behind notes/conjecture-5-attempt.tex, for all 2^n paths.
 # For each n it reports whether
 #   (a) R_AB(v) >= 0 for every level v           (refined conjecture, Alice against Bob),
 #   (b) the same within every class S_n = s      (and for which s the class total D_n(s) is > 0),

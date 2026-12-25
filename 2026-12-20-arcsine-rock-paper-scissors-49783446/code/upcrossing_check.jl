@@ -1,4 +1,4 @@
-# Checks for the notes on Conjecture 5 (notes/conjecture-5-attempt.typ, "Moderate drift").
+# Checks for the notes on Conjecture 5 (notes/conjecture-5-attempt.tex, "Moderate drift").
 #
 # For a path w from 0 to s ≥ 1, an upcrossing is a pair (i, j) with S_i = 0, S_j = s and
 # 0 < S_t < s for i < t < j.  With c upcrossings (i_1, j_1), …, (i_c, j_c) put

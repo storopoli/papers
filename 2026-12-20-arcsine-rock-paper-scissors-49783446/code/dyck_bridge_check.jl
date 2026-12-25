@@ -1,4 +1,4 @@
-# Numbers quoted in the section "Third round" of notes/conjecture-5-attempt.typ.
+# Numbers quoted in the section "Third round" of notes/conjecture-5-attempt.tex.
 #
 #  (1) D_n(1) from the Dyck form:  D_{2m+1}(1) = Σ_d Σ_k sgn(α_k − β_k), where d runs over the
 #      Dyck paths of length 2m, α_k = #{j < k : d_j ≤ d_k} and β_k = #{j > k : d_j ≥ d_k};
