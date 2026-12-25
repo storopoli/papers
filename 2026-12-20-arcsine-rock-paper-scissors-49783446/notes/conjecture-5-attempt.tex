@@ -1,10 +1,9 @@
-\documentclass{article}
+\documentclass[11pt]{amsart}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm,mathtools}
-\makeatletter\def\input@path{{../}}\makeatother % arxiv.sty is in the folder of the paper
-\usepackage{arxiv}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
 \usepackage{newtxtext,newtxmath} % Times for the text and the math
 \usepackage{microtype}
 \usepackage[numbers,sort&compress]{natbib}
@@ -12,7 +11,12 @@
 \usepackage{hyperref}
 \usepackage{cleveref}
 
-\raggedbottom
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\emergencystretch=2em % looser lines rather than text in the margin
 
 \hypersetup{
   colorlinks,
@@ -36,12 +40,9 @@
 \newcommand{\Pm}{P_n^-}
 \newcommand{\Tp}{T_n^+}
 
-\renewcommand{\headeright}{\normalfont\footnotesize Companion note}
-\renewcommand{\undertitle}{\normalfont Companion to \emph{The arcsine laws play rock--paper--scissors}}
-\renewcommand{\shorttitle}{Notes on Conjecture 5}
-
-\title{Notes on Conjecture 5: an attempt, and what it leaves open}
+\title[Notes on Conjecture 5]{Notes on Conjecture 5: an attempt, and what it leaves open}
 \author{Jose Storopoli}
+\dedicatory{Companion to ``The arcsine laws play rock--paper--scissors''}
 \date{December 2026}
 
 \begin{document}

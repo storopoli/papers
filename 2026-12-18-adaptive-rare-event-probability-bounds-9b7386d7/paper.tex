@@ -1,9 +1,9 @@
-\documentclass{article}
+\documentclass[11pt]{amsart}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm,mathtools}
-\usepackage{arxiv}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
 \usepackage{newtxtext,newtxmath} % Times for the text and the math
 \usepackage{mleftright}
 \usepackage{microtype}
@@ -12,7 +12,12 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 
-\raggedbottom
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\emergencystretch=2em % looser lines rather than text in the margin
 
 \hypersetup{
   colorlinks,
@@ -38,18 +43,13 @@
 % An italic run-in heading inside a proof.
 \newcommand{\step}[1]{\par\emph{#1}}
 
-% No "A Preprint" in the header and under the title. arXiv stamps its number on the first page.
-\renewcommand{\headeright}{}
-\renewcommand{\undertitle}{}
-\renewcommand{\shorttitle}{Sharp tail bounds for adapted sums}
-
-\title{Sharp tail bounds for adapted sums \\ in terms of their compensators}
-\author{Jose Storopoli \\ \normalfont\href{mailto:jose@storopoli.com}{\texttt{jose@storopoli.com}}}
+\title[Sharp tail bounds for adapted sums]{Sharp tail bounds for adapted sums \\ in terms of their compensators}
+\author{Jose Storopoli}
+\email{jose@storopoli.com}
+\keywords{martingales, compensators, boundary crossing, generalized Poisson distribution, branching processes}
 \date{December 2026}
 
 \begin{document}
-\maketitle
-
 \begin{abstract}
 Let $S_t$ be a sum of adapted observations in $[0, 1]$ with
 predictable compensator $A_t$. We determine the suprema of
@@ -72,7 +72,7 @@ limit can approach zero under feedback, and solve the lower-tail
 problem at cutoff one under a cap on each conditional probability.
 \end{abstract}
 
-\keywords{martingales \and compensators \and boundary crossing \and generalized Poisson distribution \and branching processes}
+\maketitle
 
 \section{The extremal problem}
 

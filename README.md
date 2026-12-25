@@ -24,9 +24,8 @@ distribution to install. `tectonic -X show user-cache-dir` prints where the cach
 is, and it's safe to delete. The papers also compile with pdfLaTeX, which is what
 arXiv uses.
 
-The papers use the [arxiv-style](https://github.com/kourgeorge/arxiv-style)
-template. Each folder has its own copy of `arxiv.sty`, so that a paper can be
-uploaded to arXiv as it is.
+The papers use `amsart`, the article class of the American Mathematical Society,
+which comes with every TeX distribution.
 
 If a paper has a Lean project, that project's README lists what's proved and
 how to build it.

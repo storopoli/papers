@@ -1,9 +1,9 @@
-\documentclass{article}
+\documentclass[11pt]{amsart}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm,mathtools}
-\usepackage{arxiv}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
 \usepackage{newtxtext,newtxmath} % Times for the text and the math
 \usepackage{mleftright}
 \usepackage{microtype}
@@ -17,7 +17,12 @@
 \usepackage{hyperref}
 \usepackage{cleveref}
 
-\raggedbottom
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\emergencystretch=2em % looser lines rather than text in the margin
 
 \hypersetup{
   colorlinks,
@@ -53,21 +58,17 @@
 \newcommand{\tp}{\tau^+}
 \newcommand{\tm}{\tau^-}
 
-% No "A Preprint" in the header and under the title. arXiv stamps its number on the first page.
-\renewcommand{\headeright}{}
-\renewcommand{\undertitle}{}
-\renewcommand{\shorttitle}{The arcsine laws play rock--paper--scissors}
-
 \definecolor{blue}{HTML}{1F5FA8}
 \definecolor{orange}{HTML}{C4501B}
 
 \title{The arcsine laws play rock--paper--scissors}
-\author{Jose Storopoli \\ \normalfont\href{mailto:jose@storopoli.com}{\texttt{jose@storopoli.com}}}
+\author{Jose Storopoli}
+\email{jose@storopoli.com}
+\keywords{arcsine law, random walk, Brownian motion, nontransitivity, fluctuation theory}
+\subjclass[2020]{60G50, 60J65, 60C05}
 \date{December 2026}
 
 \begin{document}
-\maketitle
-
 \begin{abstract}
 Toss a fair coin $n$ times and write down four numbers: how many tosses end with
 heads ahead, the toss at which the lead of heads peaks, and the same two numbers for tails.
@@ -87,9 +88,7 @@ the time of the maximum with probability $2 - 2 \log 2$. We do not know a combin
 the cycle for every $n \ge 3$, or closed forms for $p_1$ and $p_2$.
 \end{abstract}
 
-\keywords{arcsine law \and random walk \and Brownian motion \and nontransitivity \and fluctuation theory}
-
-\textbf{\emph{MSC 2020}}\enspace 60G50, 60J65, 60C05
+\maketitle
 
 \section{Introduction}
 

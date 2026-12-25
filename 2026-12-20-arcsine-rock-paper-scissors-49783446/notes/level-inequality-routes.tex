@@ -1,10 +1,9 @@
-\documentclass{article}
+\documentclass[11pt]{amsart}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm,mathtools}
-\makeatletter\def\input@path{{../}}\makeatother % arxiv.sty is in the folder of the paper
-\usepackage{arxiv}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
 \usepackage{newtxtext,newtxmath} % Times for the text and the math
 \usepackage{microtype}
 \usepackage{booktabs}
@@ -12,7 +11,12 @@
 \usepackage{hyperref}
 \usepackage{cleveref}
 
-\raggedbottom
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\emergencystretch=2em % looser lines rather than text in the margin
 
 \hypersetup{
   colorlinks,
@@ -28,12 +32,9 @@
 \newcommand{\ind}{\mathbf{1}}
 \DeclareMathOperator{\sgn}{sgn}
 
-\renewcommand{\headeright}{\normalfont\footnotesize Companion note}
-\renewcommand{\undertitle}{\normalfont Companion to \emph{The arcsine laws play rock--paper--scissors}}
-\renewcommand{\shorttitle}{More routes to the level inequality that failed}
-
 \title{More routes to the level inequality that failed}
 \author{Jose Storopoli}
+\dedicatory{Companion to ``The arcsine laws play rock--paper--scissors''}
 \date{December 2026}
 
 \begin{document}
