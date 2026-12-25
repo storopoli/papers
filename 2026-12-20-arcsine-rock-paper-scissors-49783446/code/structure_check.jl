@@ -1,4 +1,4 @@
-# Third round of checks for notes/conjecture-5-attempt.typ ("Third round").
+# Third round of checks for notes/conjecture-5-attempt.tex ("Third round").
 #
 # Everything is exact enumeration of ±1 paths.  P = #{k ≥ 1 : S_k > 0}, T = first time of the maximum,
 # "net" of a set of paths = #{P > T} − #{P < T}.

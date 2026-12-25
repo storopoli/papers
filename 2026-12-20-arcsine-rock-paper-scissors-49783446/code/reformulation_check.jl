@@ -1,4 +1,4 @@
-# Path-by-path checks of the reformulations in notes/conjecture-5-attempt.typ
+# Path-by-path checks of the reformulations in notes/conjecture-5-attempt.tex
 # ("Three reformulations" and "What fails").  Everything is exhaustive enumeration.
 #
 #  (a) first passage to 1:   P⁺(w) − T⁺(w) = P⁼(y) − T⁺(y) − 2l  when w first hits 1 at time

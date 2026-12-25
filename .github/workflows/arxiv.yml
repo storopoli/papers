@@ -1,0 +1,37 @@
+name: arXiv check
+
+# Compiles the papers the way arXiv does by default, with pdfLaTeX from TeX Live 2025
+# (https://info.arxiv.org/help/faq/texlive.html). Run it by hand before a submission.
+# CI uses Tectonic, which is much smaller but has another engine and other package versions.
+on:
+  workflow_dispatch:
+    inputs:
+      document:
+        description: "Path of one .tex document (empty for all)"
+        default: ""
+  pull_request:
+    paths: [.github/workflows/arxiv.yml] # to test changes to this check
+
+permissions:
+  contents: read
+
+jobs:
+  pdflatex:
+    name: pdfLaTeX, TeX Live 2025
+    runs-on: ubuntu-latest
+    container: texlive/texlive:TL2025-historic
+    timeout-minutes: 30
+    env:
+      DOCUMENT: ${{ inputs.document }}
+      ENGINE: pdflatex
+    steps:
+      - uses: actions/checkout@v7
+      # The checkout belongs to another user than the container's, which Git refuses by default.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: .github/scripts/build-pdfs.sh pdfs "$DOCUMENT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arxiv-pdfs
+          path: pdfs/*.pdf
+          if-no-files-found: error
+          retention-days: 14

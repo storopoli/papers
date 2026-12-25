@@ -6,7 +6,7 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 Theorem 5 of the paper (the cycle for every `n ≥ 3`) is **not** proved here.  The paper proves it
 with a computation that is not formalised.  This file contains parts of the search for a
-combinatorial proof in `notes/conjecture-5-attempt.typ` that are theorems.
+combinatorial proof in `notes/conjecture-5-attempt.tex` that are theorems.
 
 * **Truncation.**  If the walk ends at a height `≤ 0`, removing the last toss changes neither
   `P⁺` nor `T⁺` (`Ppos_concat_of_finalH_nonpos`, `Tmax_concat_of_finalH_nonpos`).  So the
