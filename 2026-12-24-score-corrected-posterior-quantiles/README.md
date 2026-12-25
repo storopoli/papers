@@ -64,7 +64,7 @@ of model, with Stan, for the end points of 90% credible intervals:
 Standard errors are in posterior standard deviations.
 
 **Posteriors not used in development.** We ran the unchanged method on 31 more posteriors from posteriordb, chosen by a rule that we wrote
-down before sampling from them ([`heldout-protocol.md`](heldout-protocol.md)). Of these, 22 have an ESS of at least 100:
+down before sampling from them ([protocol](https://github.com/storopoli/squirrel-benchmarks/blob/main/heldout/PROTOCOL.md)). Of these, 22 have an ESS of at least 100:
 
 | | Posteriors | Median gain | Median gain, end points | Standard error, plain | corrected |
 |---|---|---|---|---|---|
@@ -88,7 +88,7 @@ of the gain comes from directions that vary with x; for the other models these a
 median gain, but can be 240 times worse than the plain estimate.
 
 The rules for judging the Stan and Turing runs were written before their results:
-[`stan-protocol.md`](stan-protocol.md) and `turing/PROTOCOL.md` in the benchmark repository.
+`stan/PROTOCOL.md` and `turing/PROTOCOL.md` in the [benchmark repository](https://github.com/storopoli/squirrel-benchmarks).
 
 ## Limits
 
@@ -114,7 +114,7 @@ Already known:
 
 - Purohit, Schultz & Kofke, Mol. Phys. 117 (2019), doi 10.1080/00268976.2019.1572243:
   the density form of our identity, with any reference density. **The closest paper.** Differentiate our
-  identity in q with u = e_j to get theirs; `code/equivalence.jl` checks this numerically.
+  identity in q with u = e_j to get theirs; `estimator/equivalence.jl` in the benchmark repository checks this numerically.
 - Zhang & Ma, arXiv 1005.0170 (2012): the mean force along any vector field v with
   v·∇X = 1, and the div v term. Improves on Adib & Jarzynski, arXiv cond-mat/0410346
   (2004), who use the divergence theorem with a chosen vector field.
@@ -162,19 +162,10 @@ a given model, the safeguard, and the code. The README in that folder has the fu
 ## Files
 
 - `paper.tex`, `refs.bib`: the paper. Build it with `tectonic paper.tex`.
-- `numbers.tex`: the numbers in the text and in the tables. `julia code/latex_numbers.jl` writes it from the files in
-  `data/`, so run that again after changing any of them. In the paper, `\val{stan.ends_median}` prints the entry
-  `ends_median` of `data/stan_numbers.toml`. The script says how to add a file.
 - `Squirrel/`: Lean 4 proofs.
-- `code/est.jl` is the method and `code/invert.jl` solves for quantiles.
-- `code/summary.jl`, `compare.jl`, `exact.jl`, `extra.jl`, `figdata.jl`, `interval_time.jl`, `scaling.jl` and
-  `own_summary.jl` write the files in `data/`. `bias.jl`, `ablation.jl` and `grid.jl` do the computations that `extra.jl`
-  summarises.
-- `code/stein.jl` has the Stein weights and thinning, `stein_worker.jl` applies them to a finished run, and `stein_summary.jl` and
-  `heldout_exact.jl` write their tables. `test_stein.jl` checks `stein.jl`.
-- `data/`: results. `heldout_*` are the posteriors not used in development and `stein_*` the comparison with Stein methods. `stan_*` and `turing_*` are the two benchmarks, `own_*`, `main*.tsv`, `hard.tsv`,
-  `holdout.tsv` and `by_posterior.tsv` the first one.
-- The benchmarks live in a repository of their own, `storopoli/squirrel-benchmarks`,
-  with scripts that sample and run everything from a clean checkout. `code/` is a copy of its `estimator/` folder, `data/`
-  of its `data/` folder and `Squirrel/` of its `lean/` folder. Only `code/latex_numbers.jl` and the
-  `data/intervals_*.tsv` that it writes are not from there, and neither are the `heldout*` and `stein*` files yet.
+- `numbers.tex` and `data/`: the numbers in the text and the tables, and the files that the figures read. They are generated, so don't edit
+  them. In the paper, `\val{stan.ends_median}` prints the entry `ends_median` of `data/stan_numbers.toml` in the benchmark repository.
+
+The code of the method, the benchmarks and all results are in
+[`storopoli/squirrel-benchmarks`](https://github.com/storopoli/squirrel-benchmarks). After a change to its results, run
+`julia estimator/latex_numbers.jl <this folder>` there to write `numbers.tex` and `data/` again.

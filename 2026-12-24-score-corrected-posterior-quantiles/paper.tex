@@ -44,8 +44,8 @@
 \newcommand{\ind}{\mathbf{1}}
 \DeclareMathOperator{\Div}{div}
 
-% The numbers in the text and in the tables come from data/. code/latex_numbers.jl
-% formats them and writes numbers.tex, where \val{stan.good_posteriors} is defined.
+% The numbers in the text and in the tables come from storopoli/squirrel-benchmarks. Its
+% estimator/latex_numbers.jl writes numbers.tex and data/. In numbers.tex \val{stan.good_posteriors} is defined.
 \newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{No number called #1 in numbers.tex}\fi}
 \input{numbers}
 
