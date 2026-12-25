@@ -17,9 +17,8 @@ no system fonts or other XeTeX-only features. Before a submission, run the "arXi
 check" workflow, and upload `paper.tex`, `arxiv.sty`, any `.bib` file and any data
 that the figures read.
 
-Once a paper is on arXiv, put its number in the `\arxivid` macro, which prints it
-under the title and in the header, and in the table in `README.md`. Leave out the
-macro and the two lines that use it until then.
+Don't put the arXiv number in the paper, since arXiv stamps it on the first page
+by itself. Once a paper is on arXiv, add its number to the table in `README.md`.
 
 ## Formal verification
 
