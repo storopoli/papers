@@ -223,7 +223,8 @@ the joint densities of @hartmann2025, but a direct argument is short. We are not
 previous study of the order comparisons considered here.
 
 *Organisation.* @sec:discrete treats the coin-tossing game, @sec:brownian the Brownian limit,
-and @sec:zero the last zero. @sec:open collects remarks and open problems. @app:bounds proves
+and @sec:zero the last zero. @sec:open collects remarks and open problems, and @sec:lean describes
+the parts that are proved in Lean. @app:bounds proves
 the numerical bounds for $p_1$ and $p_2$, @app:proof proves @thm:all for $n >= 2500$, and @app:hand proves
 by hand that $p_1, p_2 > 1/2$.
 
@@ -859,6 +860,21 @@ away from $0$ form a Poisson process in the local time (Chapter XII of @revuzyor
 $ PP(L_1 > M_1) = 1/2 integral_0^oo (1 + tanh l/2) e^(-l (1 + coth l) \/ 2) dif l approx 0.5721 . $
 So $L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
 
+// ================================================================ 6
+= Lean proofs <sec:lean>
+
+Parts of this paper are proved in Lean 4 with Mathlib. The code is in the paper's repository, at
+#align(center, block(above: 0.8em, below: 0.8em, text(size: 9.5pt, link("https://github.com/storopoli/papers/tree/main/2026-12-20-arcsine-rock-paper-scissors-49783446/ArcsineCycle")[`https://github.com/storopoli/papers/tree/main/` \ `2026-12-20-arcsine-rock-paper-scissors-49783446/ArcsineCycle`])))
+The README there lists the main theorems and what is not formalised. Lean checks the following.
+
+- @lem:sym for coin tossing and @lem:peak, for every $n$, and the cycle with margin at least $1/16$ for $3 <= n <= 18$. The cases $n >= 13$ use compiled evaluation, so there one also has to trust the Lean compiler.
+- The bounds of @app:hand. The formal statement starts from the formulas for $K_j$ and $R_j$ in @sec:brownian. It says that the functions $K_j (x, v) thin R_j (x, sqrt(2 + v^2))$ are integrable on $(0, oo)^2$, that $I_1 <= 0.774$ and $I_2 <= 0.7827$, and that $1 - (2\/pi) I_1 > 0.507$ and $1 - (2\/pi) I_2 > 0.501$.
+- The algebra and several of the elementary integrals behind @lem:fk, @cor:transforms, @lem:mix and @thm:zero, and the counterexample with exchangeable steps in @sec:open.
+
+@thm:all for all $n >= 3$, the enclosures of @app:bounds, and the probabilistic parts of @thm:limit, @cor:walk and @thm:zero
+are not formalised. In particular, Lean does not check that $p_1$ and $p_2$ are the probabilities in
+the Brownian limit.
+
 // ================================================================ appendices
 #counter(heading).update(0)
 #set heading(numbering: "A.1", supplement: [Appendix])
@@ -1357,14 +1373,14 @@ the IEEE standard.
 The computation for this appendix takes about $15$ minutes on $11$ processor threads, and the one for
 $500 < n <= 2500$ in @prop:exact about $45$ minutes on $8$ threads.
 
-We used version 1.13.4 of Julia. We have also proved @lem:sym and @lem:peak, and the cycle for
-$3 <= n <= 18$, in Lean 4, and the bounds of @app:hand. @thm:all itself has not been checked in Lean.
+We used version 1.13.4 of Julia. @sec:lean lists the parts of the paper that are proved in Lean; @thm:all
+itself is not among them.
 
 = A proof by hand that $p_1, p_2 > 1/2$ <app:hand>
 
 The bounds of @app:bounds need a computer. Here we prove weaker bounds by hand. They still give
 the cycle in the Brownian limit, and with @cor:walk they give the cycle @eq:cycle for all sufficiently
-large $n$.
+large $n$. The bounds are also proved in Lean (@sec:lean).
 
 #proposition[
   We have $I_1 <= 0.774$ and $I_2 <= 0.7827$. Both bounds are less than $pi\/4 = 0.78539 dots$, and
@@ -1491,14 +1507,5 @@ $ integral_0^oo (pi/2 - arctan q) q^3 dif v = pi/2 - integral_0^oo v^2/((1 + v^2
 Therefore
 $ I_2 <= 1/2 (beta + beta (1 - pi/4) + 0.57 pi/4) = beta - pi/8 (beta - 0.57) < 0.7827, $
 and $p_2 >= 1 - (2\/pi) dot 0.7827 > 0.501$. This completes the proof of @prop:hand. #h(1fr) $square$
-
-== The check in Lean
-
-We have formalised the bounds of this appendix in Lean 4 with Mathlib. The formal statement starts from the
-formulas for $K_j$ and $R_j$ in @sec:brownian. It says that the functions
-$K_j (x, v) thin R_j (x, sqrt(2 + v^2))$ are integrable on $(0, oo)^2$, that $I_1 <= 0.774$ and
-$I_2 <= 0.7827$, and that $1 - (2\/pi) I_1 > 0.507$ and $1 - (2\/pi) I_2 > 0.501$. We have not formalised
-the identities $PP(Ap > tp) = 1 - (2\/pi) I_1$ and $PP(tp > Am) = 1 - (2\/pi) I_2$ of @thm:limit, or
-@cor:walk, which carries them over to random walks.
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
