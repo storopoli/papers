@@ -2,10 +2,24 @@
 
 ## Typesetting
 
-Typeset math in [Typst](https://typst.app), not LaTeX.
+Write papers in LaTeX and compile them with
+[Tectonic](https://tectonic-typesetting.github.io), not Typst. The main document
+is `paper.tex` in the paper's folder, and companion notes go in `notes/`.
+
+Use the `amsart` class. For a new paper, copy the preamble of `paper.tex` from the
+newest paper on `main`, and keep only the packages and macros it needs. Use
+packages that Tectonic and TeX Live already have, and don't add `.sty` or `.cls`
+files to the repo.
 
 Unless told otherwise, assume the paper is going to arXiv. Write and format it
-the way arXiv expects, and make sure the compiled PDF is ready to upload.
+the way arXiv expects. arXiv wants the LaTeX source rather than the PDF, and
+compiles it with pdfLaTeX from TeX Live 2025, so the source has to work there too:
+no system fonts or other XeTeX-only features. Before a submission, run the "arXiv
+check" workflow, and upload `paper.tex`, any `.bib` file and any data that the
+figures read.
+
+Don't put the arXiv number in the paper, since arXiv stamps it on the first page
+by itself. Once a paper is on arXiv, add its number to the table in `README.md`.
 
 ## Formal verification
 

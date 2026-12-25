@@ -54,7 +54,7 @@ axioms behind the main statements.
 cycle for every `n ≥ 3`, with every margin at least `1/16`). Theorem 5 itself is **not** proved
 in Lean; see below. The
 combinatorial partial results and the failed approaches are in
-`../notes/conjecture-5-attempt.typ`.
+`../notes/conjecture-5-attempt.tex`.
 
 - Truncation, for every sequence: if the walk ends at a height `≤ 0`, dropping the last toss
   changes neither `P⁺` nor `T⁺` (`Ppos_concat_of_finalH_nonpos`,
@@ -94,7 +94,7 @@ by `trustEvalAsAxioms` in `lakefile.toml`). Everything else uses only `propext`,
 - The consequences of truncation used in the notes: the Pascal rule for `D_n(s)` with
   `s ≤ 0` and the reduction of inequality (A) to walks that end above the axis.
 - The partial results of the second attempt, all proved on paper only in
-  `notes/conjecture-5-attempt.typ` and checked by enumeration (`code/upcrossing_check.jl`,
+  `notes/conjecture-5-attempt.tex` and checked by enumeration (`code/upcrossing_check.jl`,
   `code/exchangeable_check.jl`, `code/reformulation_check.jl`): the upcrossing identities,
   the inequality `D_n(s) ≥ 0` for `n < 5s` (Alice does not lose among the walks that end at
   height `s`), the removal lemma for exchangeable increments, and the first-passage and

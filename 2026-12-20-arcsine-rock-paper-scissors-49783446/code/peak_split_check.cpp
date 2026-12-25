@@ -1,4 +1,4 @@
-// Enumeration behind the "routes that failed" part of notes/level-inequality-routes.typ.
+// Enumeration behind the "routes that failed" part of notes/level-inequality-routes.tex.
 // For every +-1 walk of length n <= 18 split the times at the first maximum T, and record
 //   game A (Alice, Bob):  common = positive times up to T,  V = non-positive times up to T,
 //                         U = positive times after T,       N = non-positive times after T;

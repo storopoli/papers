@@ -1,4 +1,4 @@
-# Can the swap identities of notes/conjecture-5-attempt.typ ("Moderate drift") certify
+# Can the swap identities of notes/conjecture-5-attempt.tex ("Moderate drift") certify
 # D_n(s) ≥ 0 beyond the range n < 5s?  Two linear programmes.
 #
 # For a path w from 0 to s ≥ 1, write Q^(i) for the number of times 1 ≤ t ≤ i with S_t ≤ 0

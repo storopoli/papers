@@ -1,4 +1,4 @@
-"""Check the lemma on one small increment in notes/level-inequality-routes.typ.
+"""Check the lemma on one small increment in notes/level-inequality-routes.tex.
 
 For random vectors z with at most six entries, compare N_A(z, eps) - N_A(z, -eps) with
 #{P^+ - T^+ = 1} - #{P^+ - T^+ = -1}, counted over all orderings.

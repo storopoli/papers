@@ -1,0 +1,139 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
+\usepackage{newtxtext,newtxmath} % Times for the text and the math
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\tolerance=1000 \emergencystretch=2em % looser lines rather than text in the margin
+
+\hypersetup{
+  colorlinks,
+  allcolors=[HTML]{1D4F91},
+  pdftitle={More routes to the level inequality that failed},
+  pdfauthor={Jose Storopoli},
+}
+
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{More routes to the level inequality that failed}
+\author{Jose Storopoli}
+\dedicatory{Companion to ``The arcsine laws play rock--paper--scissors''}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Status.}
+The inequality of Section 5 of the paper (level by level, for every $n$) is open, and so is a
+proof without a computer of its weak form $\PP(X > Y) \ge \PP(Y > X)$ for every $n$. Appendix C of the paper proves by hand that
+$p_1, p_2 > 1/2$, which gives the cycle for all sufficiently large $n$. This note says what is missing between that
+result and every $n$, and records routes to the level inequality that were tried after
+\texttt{conjecture-5-attempt.tex}.
+
+\section{From large $n$ to every $n$}
+
+Appendix C gives no explicit threshold for $n$. To cover every $n \ge 3$ one would need an error bound, proved by hand, for the
+distance between the walk and its limit. It would have to be below $p_1 - 1/2 \approx 0.058$ and
+$p_2 - 1/2 \approx 0.047$ from some small $n$ on, and the hand bounds on $p_1$ and $p_2$ would have to be nearly sharp to use all of this room.
+The only such error bound we have is Proposition 13 of the paper, which
+is computer-assisted and starts at $n = 2500$. The level-by-level inequality of Section 5 is stronger still. We have
+not proved its Brownian analogue either.
+
+\section{Four counts instead of two}
+
+Split the times $1, \dots, n$ at the first maximum $T = T_n^+$. For Alice against Bob let
+$c$ be the number of positive times up to $T$, $V$ the number of non-positive times up to $T$, $U$ the number of positive times
+after $T$, and $N$ the number of non-positive times after $T$. Then $T = c + V$, $P_n^+ = c + U$, and Alice
+wins when $U > V$. For Bob against Carol take the negative times up to $T$ as $c$, the non-negative ones as $U$,
+and the negative and non-negative times after $T$ as $V$ and $N$; then $T = c + U$, $P_n^- = c + V$ and Bob wins
+when $U > V$. In both games the level inequality compares the walks with
+$(c, U, V, N)$ and those with $U$ and $V$ exchanged, summed over all quadruples with the same smaller score
+$c + \min(U, V)$. One would like to exchange $U$ and $V$ for fixed $c$ and $N$. This fails at
+once: for $n = 3$ Alice loses on $-++$, which has $(c, U, V, N) = (1, 0, 2, 0)$, and no walk has $(1, 2, 0, 0)$. Partial
+sums fail as well. \Cref{tab:classes} gives the smallest $n$ at which some class has a negative net
+count. Only the two level sums survive, and they are equivalent to each other by the straddling identity. So no injection from the losses into the wins can, for every $n$, preserve $c$, or $N$, or $\min(U, V)$, or $\max(U, V)$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Smallest $n \le 18$ for which some class has a negative net count
+    (\texttt{code/peak\_split\_check.cpp}, \texttt{data/peak\_split\_check.txt}).}\label{tab:classes}
+  \begin{tabular}{lcc}
+    \toprule
+    quantities held fixed & Alice--Bob & Bob--Carol \\
+    \midrule
+    $c$, $\min(U, V)$, $\max(U, V)$, $N$ & 3 & 3 \\
+    $c$ and $\min(U, V)$ & 5 & 4 \\
+    $c$ and $\max(U, V)$ & 3 & 3 \\
+    $c$ and $N$ & 3 & 3 \\
+    $\min(U, V)$ and $\max(U, V)$ & 3 & 3 \\
+    $\min(U, V)$ and $N$ & 5 & 4 \\
+    $\max(U, V)$ and $N$ & 3 & 3 \\
+    $c$ alone, $\min(U, V)$ alone, or $N$ alone & 5 & 4 \\
+    $\max(U, V)$ alone & 3 & 3 \\
+    smaller score and $\lvert U - V\rvert$ & 3 & 3 \\
+    smaller score and $c$ & 5 & 4 \\
+    smaller score, or larger score & none & none \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Crossing the walls}
+
+The exchangeable form of the first game asks for $N_{\mathrm{A}}(x) \ge 0$, where $N_{\mathrm{A}}(x)$ is Alice's net count over the $n!$ orderings of a
+generic real vector $x$. This number changes only when a subset sum of $x$ changes sign. One could hope to start from a vector with
+$N_{\mathrm{A}} = 0$ and only ever go up. The simplest wall already shows the difficulty.
+
+\begin{lemma}
+Let $z \in \RR^m$ have no vanishing subset sum, and let $\varepsilon > 0$ be smaller than the absolute value of every subset sum. Then
+\[
+  N_{\mathrm{A}}(z, \varepsilon) - N_{\mathrm{A}}(z, -\varepsilon) = \#\{P^+ - T^+ = 1\} - \#\{P^+ - T^+ = -1\},
+\]
+where the right-hand side counts orderings of $z$.
+\end{lemma}
+
+\begin{proof}
+Fix an ordering of $z$, let $d = P^+ - T^+$ for it, and insert $\pm \varepsilon$ in one of the $m + 1$ places. The sign of $\varepsilon$
+matters only if the insertion creates a partial sum close to $0$, or a partial sum close to the maximum. The first happens only for the insertion at the
+start, the second only for the insertion right after the maximum.
+
+Suppose first that the maximum is positive. After an insertion at the start, $T^+$ grows by $1$ for both signs, while $P^+$ grows by $1$
+only for $+\varepsilon$. The outcome changes by $\sgn(d) - \sgn(d - 1) = \ind\{d = 0\} + \ind\{d = 1\}$. After an insertion right after the maximum,
+$P^+$ grows by $1$ for both signs, and $T^+$ grows by $1$ only for $+\varepsilon$. The outcome
+changes by $\sgn(d) - \sgn(d + 1) = -\ind\{d = 0\} - \ind\{d = -1\}$. The sum is $\ind\{d = 1\} - \ind\{d = -1\}$.
+
+If no partial sum is positive, then $P^+ = T^+ = 0$ and the two places coincide. For $-\varepsilon$ both scores stay $0$, for $+\varepsilon$ both become $1$, and
+the outcome is a tie either way. This agrees with the formula, as $d = 0$.
+\end{proof}
+
+The identity was also checked on $600$ random vectors (\texttt{code/\allowbreak{}small\_increment\_check.py},
+\texttt{data/\allowbreak{}small\_increment\_check.txt}). The right-hand side has no sign. For $z = (-14, -10, 6, 9, 12)$ it is $14 - 18 = -4$, so
+$N_{\mathrm{A}}$ drops by $4$ when a small sixth entry becomes positive. Adding a common drift $t$ to all entries does not help
+either: $N_{\mathrm{A}} = 0$ for very negative and for very positive $t$, so the changes along the way must have both signs.
+The same example shows that the stronger statement
+$\#\{1 \le P^+ - T^+ \le r\} \ge \#\{1 \le T^+ - P^+ \le r\}$ for all $r$, which would have suited an induction, is false for exchangeable steps.
+
+\section{Conditioning on the height of the maximum}
+
+For $3 \le n \le 24$ the net count given $\max_k S_k = m$, as a function of $m$,
+changes sign at most once in both games, from negative to positive. So it would be enough to find a weight $w(m) > 0$, decreasing in $m$, for which the weighted
+sum of the net counts can be shown to be non-negative. We know no such weight. For $n = 5$ the class
+$m = 1$ is a net loss for Alice, so the inequality is not true height by height.
+
+\end{document}
