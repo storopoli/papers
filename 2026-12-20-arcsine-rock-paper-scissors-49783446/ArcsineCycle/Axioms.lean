@@ -18,6 +18,10 @@ open ArcsineCycle
 #print axioms integral_tan_sq
 #print axioms integral_inner
 #print axioms bounds_p
+#print axioms Limit.I₁_bound
+#print axioms Limit.I₂_bound
+#print axioms Limit.half_lt_p₁
+#print axioms Limit.half_lt_p₂
 #print axioms Ppos_concat_of_finalH_nonpos
 #print axioms Tmax_concat_of_finalH_nonpos
 #print axioms straddle_identity

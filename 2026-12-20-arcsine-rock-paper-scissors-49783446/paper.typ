@@ -105,10 +105,12 @@
   chance of losing by at least $1\/16$. For $n <= 2500$ we compute the probabilities, and beyond
   that we bound the distance to the Brownian limit by a contour integral. In the limit the two
   winning probabilities are explicit double integrals, and we prove
-  #box[$0.5573 < p_1 < 0.5591$] and #box[$0.5464 < p_2 < 0.5479$]. The last zero of the Brownian
+  #box[$0.5573 < p_1 < 0.5591$] and #box[$0.5464 < p_2 < 0.5479$]. We also prove by hand that
+  $p_1$ and $p_2$ exceed $1\/2$, which gives the cycle for all large $n$ without a computer. The
+  two estimates in this proof are checked in Lean 4. The last zero of the Brownian
   path also has the arcsine law. It beats the time spent positive with probability $1 - 1\/pi$ and
   the time of the maximum with probability $2 - 2 log 2$. We do not know a combinatorial proof of
-  the cycle, or closed forms for $p_1$ and $p_2$.
+  the cycle for every $n >= 3$, or closed forms for $p_1$ and $p_2$.
 
   #v(0.4em)
   *Keywords:* arcsine law, random walk, Brownian motion, nontransitivity, fluctuation theory. \
@@ -137,10 +139,10 @@ time spent positive by a Brownian motion and for the time at which it attains it
 @levy1939 @feller1 @morters2010.
 
 Suppose now that two of the players compare their numbers, and that the larger number wins.
-Since the two numbers have the same distribution, it is tempting to call this a fair game. It
-is not. For random variables $X$ and $Y$ defined on the same probability space, write
+The two numbers have the same distribution, so one might expect a fair game, but for every $n >= 3$
+four of the six possible games are unfair. For random variables $X$ and $Y$ defined on the same probability space, write
 $ X beats Y quad "if" quad PP(X > Y) > PP(Y > X), $
-and say that $X$ _beats_ $Y$. The purpose of this paper is to show that
+and say that $X$ _beats_ $Y$. We show that
 $ Pp beats Tp beats Pm beats Tm beats Pp, $ <eq:cycle>
 while the two diagonal games, Alice against Carol and Bob against Dave, are exactly fair. Four
 classical statistics that the arcsine laws declare equal in distribution are thus arranged in a
@@ -151,7 +153,7 @@ Three tosses are enough to see the cycle. There are eight sequences, and one can
 beats Carol on four and loses on three. Our results are as follows.
 
 + _Finite $n$._ For the simple random walk, @eq:cycle holds for every $n >= 3$, with a margin $PP(X > Y) - PP(Y > X) >= 1/16$ on each edge. The bound is sharp, with equality at $n = 4$ (@thm:all). For $n <= 2500$ we compute the probabilities (@prop:exact). For $n >= 2500$ we prove that they are close enough to their Brownian limits. This second part also needs a computer.
-+ _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$, for coin tossing and for every other walk whose steps are symmetric with finite non-zero variance (@cor:walk).
++ _Brownian limit._ Let $Ap$ and $Am$ be the times spent positive and negative by a Brownian motion on $[0,1]$, and $tp$, $tm$ the times of its maximum and minimum. Then $PP(Ap > tp) = p_1$ and $PP(tp > Am) = p_2$, where $p_1$ and $p_2$ are explicit double integrals with $0.5573 < p_1 < 0.5591$ and $0.5464 < p_2 < 0.5479$ (@thm:limit). Consequently @eq:cycle holds for all large $n$, for coin tossing and for every other walk whose steps are symmetric with finite non-zero variance (@cor:walk). This needs only $p_1, p_2 > 1/2$, which we prove by hand in @app:hand.
 + _The last zero._ The last zero $g$ of the Brownian motion is also arcsine distributed. It beats all four of the statistics above, and here the probabilities have closed forms: $PP(g > Ap) = 1 - 1/pi$ and $PP(g > tp) = 2 - 2 log 2$ (@thm:zero).
 
 #figure(
@@ -196,10 +198,9 @@ beats Carol on four and loses on three. Our results are as follows.
 recent account of which cyclic tuples of probabilities can be realised by independent random
 variables. Coin tossing has a nontransitive game of its own, due to Penney @penney1969. Two
 players each choose a pattern of three tosses, and the pattern that appears first wins.
-Whatever the first player chooses, the second has a better reply @gardner1974. Our example
-differs from these in two ways. Nobody designed the four variables:
-they are the statistics singled out by fluctuation theory. And they are
-identically distributed, so that no player has an advantage that could be read off from a
+Whatever the first player chooses, the second has a better reply @gardner1974. Our four
+variables differ from these examples in two ways. They were not designed for the purpose, since
+fluctuation theory singles them out, and they are identically distributed, so that no player has an advantage that could be read off from a
 histogram of scores. The four are dependent, being functions of the same tosses, and
 for dependent variables a cycle is not hard to manufacture: a uniformly random cyclic rotation
 of $(1,2,3)$ gives three identically distributed variables with
@@ -222,8 +223,10 @@ the joint densities of @hartmann2025, but a direct argument is short. We are not
 previous study of the order comparisons considered here.
 
 *Organisation.* @sec:discrete treats the coin-tossing game, @sec:brownian the Brownian limit,
-and @sec:zero the last zero. @sec:open collects remarks and open problems. @app:bounds proves
-the numerical bounds for $p_1$ and $p_2$, and @app:proof proves @thm:all for $n >= 2500$.
+and @sec:zero the last zero. @sec:open collects remarks and open problems, and @sec:lean describes
+the parts that are proved in Lean. @app:bounds proves
+the numerical bounds for $p_1$ and $p_2$, @app:proof proves @thm:all for $n >= 2500$, and @app:hand proves
+by hand that $p_1, p_2 > 1/2$.
 
 // ================================================================ 2
 = The coin-tossing game <sec:discrete>
@@ -482,6 +485,10 @@ Both halves of the proof need a computer. In the first we compute probabilities.
 contour integral in floating-point arithmetic, with rigorous bounds for the rounding errors, and
 @sec:trust says what has to be trusted there. We have not checked the proof with a proof assistant.
 
+For all sufficiently large $n$ the cycle can be proved without a computer. It follows from
+@cor:walk and the inequalities $p_1, p_2 > 1/2$, which are proved by hand in @app:hand. This argument
+gives no explicit threshold for $n$.
+
 // ================================================================ 3
 = The Brownian limit <sec:brownian>
 
@@ -665,7 +672,8 @@ $PP(N_1 = P_2) = PP(N_2 = P_1) = 0$, hence $PP(Ap = tp) = PP(tp = Am) = 0$.
 The statements about $Am$ and $tm$ follow from the symmetry $B |-> -B$, which exchanges $Ap$
 with $Am$ and $tp$ with $tm$. The same symmetry gives $PP(tp > tm) = 1/2$, and
 $PP(Ap > Am) = PP(Ap > 1/2) = 1/2$ because the arcsine law is symmetric about $1/2$. The
-bounds @eq:enclosure are proved in @app:bounds. #h(1fr) $square$
+bounds @eq:enclosure are proved in @app:bounds. The cycle needs only $p_1, p_2 > 1/2$, and
+@app:hand proves this without a computer. #h(1fr) $square$
 
 == Proof of @cor:walk
 
@@ -757,9 +765,9 @@ comparing $1 - g$ with $tp$ and $tm$, for which we only have a simulation.
 // ================================================================ 5
 = Remarks and open problems <sec:open>
 
-*A combinatorial proof.* Our proof of @thm:all compares numbers. It does not explain why the
+*A combinatorial proof.* Our proof of @thm:all compares numbers and does not explain why the
 first-named player is ahead for every single $n$, and a combinatorial proof would be more
-satisfying. Sparre Andersen's theorem has bijective proofs,
+satisfying. Without a computer we can prove the cycle only for sufficiently large $n$ (@app:hand). Sparre Andersen's theorem has bijective proofs,
 in which a rearrangement of the steps turns $Pp$ into $Tp$, and @lem:peak reduces each game to
 a comparison of one count on each side of the peak. We do not know how to turn either
 observation into an injection from the losing paths into the winning ones. The classical
@@ -777,7 +785,7 @@ $ \#{Tp = v < Pp} & >= \#{Pp = v < Tp}, \
 for every $v$ and every $n <= 120$, in exact integer arithmetic: among the games in which the
 smaller score is $v$, the first-named player wins at least as often as they lose. Is
 @eq:refined true for every $n$? A proof would give, after summation over $v$, the weak form
-$PP(X > Y) >= PP(Y > X)$ of @thm:all without a computer. The first inequality in @eq:refined holds
+$PP(X > Y) >= PP(Y > X)$ of @thm:all for every $n$ without a computer. The first inequality in @eq:refined holds
 for every $v$ if and only if there is a bijection $f$ of the set of paths with
 $T_n^+ compose f = Pp$ that maps every path on which Alice loses to a path on which she wins:
 such an $f$ maps ${Pp = v < Tp}$ into ${Tp = v < Pp}$, and conversely a bijection from
@@ -851,6 +859,21 @@ $PP(L_1 > |B_1|) = PP(B_1 > 0) = 1/2$. At an independent exponential time the ex
 away from $0$ form a Poisson process in the local time (Chapter XII of @revuzyor1999), and this gives
 $ PP(L_1 > M_1) = 1/2 integral_0^oo (1 + tanh l/2) e^(-l (1 + coth l) \/ 2) dif l approx 0.5721 . $
 So $L_1$ beats $M_1$, which beats $|B_1|$ two to one, and yet $|B_1|$ holds its own against $L_1$.
+
+// ================================================================ 6
+= Lean proofs <sec:lean>
+
+Parts of this paper are proved in Lean 4 with Mathlib. The code is in the paper's repository, at
+#align(center, block(above: 0.8em, below: 0.8em, text(size: 9.5pt, link("https://github.com/storopoli/papers/tree/main/2026-12-20-arcsine-rock-paper-scissors-49783446/ArcsineCycle")[`https://github.com/storopoli/papers/tree/main/` \ `2026-12-20-arcsine-rock-paper-scissors-49783446/ArcsineCycle`])))
+The README there lists the main theorems and what is not formalised. Lean checks the following.
+
+- @lem:sym for coin tossing and @lem:peak, for every $n$, and the cycle with margin at least $1/16$ for $3 <= n <= 18$. The cases $n >= 13$ use compiled evaluation, so there one also has to trust the Lean compiler.
+- The bounds of @app:hand. The formal statement starts from the formulas for $K_j$ and $R_j$ in @sec:brownian. It says that the functions $K_j (x, v) thin R_j (x, sqrt(2 + v^2))$ are integrable on $(0, oo)^2$, that $I_1 <= 0.774$ and $I_2 <= 0.7827$, and that $1 - (2\/pi) I_1 > 0.507$ and $1 - (2\/pi) I_2 > 0.501$.
+- The algebra and several of the elementary integrals behind @lem:fk, @cor:transforms, @lem:mix and @thm:zero, and the counterexample with exchangeable steps in @sec:open.
+
+@thm:all for all $n >= 3$, the enclosures of @app:bounds, and the probabilistic parts of @thm:limit, @cor:walk and @thm:zero
+are not formalised. In particular, Lean does not check that $p_1$ and $p_2$ are the probabilities in
+the Brownian limit.
 
 // ================================================================ appendices
 #counter(heading).update(0)
@@ -1350,7 +1373,139 @@ the IEEE standard.
 The computation for this appendix takes about $15$ minutes on $11$ processor threads, and the one for
 $500 < n <= 2500$ in @prop:exact about $45$ minutes on $8$ threads.
 
-We used version 1.13.4 of Julia. We have also proved @lem:sym and @lem:peak, and the cycle for
-$3 <= n <= 18$, in Lean 4. @thm:all itself has not been checked in Lean.
+We used version 1.13.4 of Julia. @sec:lean lists the parts of the paper that are proved in Lean; @thm:all
+itself is not among them.
+
+= A proof by hand that $p_1, p_2 > 1/2$ <app:hand>
+
+The bounds of @app:bounds need a computer. Here we prove weaker bounds by hand. They still give
+the cycle in the Brownian limit, and with @cor:walk they give the cycle @eq:cycle for all sufficiently
+large $n$. The bounds are also proved in Lean (@sec:lean).
+
+#proposition[
+  We have $I_1 <= 0.774$ and $I_2 <= 0.7827$. Both bounds are less than $pi\/4 = 0.78539 dots$, and
+  therefore $p_1 > 0.507$ and $p_2 > 0.501$.
+] <prop:hand>
+
+The true values are $I_1 approx 0.6939$ and $I_2 approx 0.7113$. For $v > 0$ we write
+$ r = sqrt(1 + v^2), quad omega = sqrt(2 + v^2), quad q = 1/r, quad s = v/r, $
+so that $s^2 + q^2 = 1$ and $dif s = q^3 dif v$. As $v$ runs through $(0, oo)$, $s$ runs through
+$(0, 1)$. Since $cosh^2 x + v^2 sinh^2 x = 1 + r^2 sinh^2 x$, the two kernels are
+$ K_1 = s^2 (sinh x)/(1 + r^2 sinh^2 x), quad quad
+  K_2 = q^2 (r^2 (cosh x - 1) + 1)/(1 + r^2 sinh^2 x) . $ <eq:Khand>
+All integrands are positive, so we may integrate over $x$ first.
+
+== Alice against Bob <sec:handA>
+
+*A bound for $R_1$.* With $C = cosh omega x$ and $S = sinh omega x$ we have
+$ 1/omega + (1 - 1/omega) 1/C - R_1 = ((omega - 1)(C - S)(C - 1))/(omega C (omega C + S)) >= 0 . $
+Hence $I_1 <= L + J$, where
+$ L = integral_0^oo 1/omega integral_0^oo K_1 dif x dif v, quad quad
+  J = integral_0^oo (1 - 1/omega) integral_0^oo K_1/(cosh omega x) dif x dif v . $
+
+*The integral $L$.* As a function of $x$, $v/(2 r^3) log ((r cosh x - v)/(r cosh x + v))$ is an
+antiderivative of $K_1$. It vanishes at infinity, and at $x = 0$ it equals $-r^(-3) v "arsinh" v$. So
+$ L = integral_0^oo (v "arsinh" v)/(r^3 omega) dif v
+    = [arctan v/omega + "arsinh" v/sqrt(2) - omega/r "arsinh" v]_0^oo = pi/4 - (log 2)/2 . $
+The antiderivative is checked by differentiation. At infinity we used
+$"arsinh" (v\/sqrt(2)) - "arsinh" v -> -log sqrt(2)$ and $(omega\/r - 1) "arsinh" v -> 0$.
+
+*The inner integral of $J$.* We claim that
+$ integral_0^oo K_1/(cosh omega x) dif x <= s^2 q^2 (pi/4 thin r/omega - 0.109) . $ <eq:innerJ>
+Since $t cosh t - sinh t$ increases from $0$, we have $sinh x <= x cosh x <= x cosh omega x$, and so
+$K_1 \/ cosh omega x <= s^2 x$. Also $K_1 <= s^2\/(2 r)$, because
+$2 r sinh x <= 1 + r^2 sinh^2 x$. We use the first bound for $x <= x_1 := 2\/(5 r)$ and the second
+for $x >= x_1$. With $z = omega x_1$ this gives
+$ integral_0^oo K_1/(cosh omega x) dif x <= (s^2 x_1^2)/2 + s^2/(2 r omega) (pi/2 - arctan sinh z) . $
+Here $arctan sinh z >= z - z^3\/6$. To see this, compare derivatives: $cosh z <= e^(z^2\/2)$ gives
+$1\/cosh z >= 1 - z^2\/2$. The right-hand side is therefore at most
+$ s^2 q^2 (2/25 + pi/4 thin r/omega - 1/5 + (2 omega^2)/(375 r^2)) . $
+As $omega^2 <= 2 r^2$ and $1/5 - 2/25 - 4/375 > 0.109$, this proves @eq:innerJ.
+
+*The outer integral of $J$.* Put $h = r\/omega = (2 - s^2)^(-1\/2)$, so that $1\/omega = q h$.
+For $0 <= s <= 1$,
+$ h <= 5/7 + (2 s^2)/7 quad "and" quad h^2 >= 1/2 + s^2/4 + s^4/8 . $
+The first inequality follows from
+$(5 + 2 t)^2 (2 - t) - 49 = (1 - t)(1 + 16 t + 4 t^2) >= 0$ with $t = s^2$, and the second by
+truncating a geometric series. We insert both in
+$ (1 - q h) (pi/4 h - 0.109) = pi/4 h - 0.109 - q (pi/4 h^2 - 0.109 h) $
+and use
+$ integral_0^oo s^2 q^2 dif v = pi/4, quad integral_0^oo s^4 q^2 dif v = (3 pi)/16, quad
+  integral_0^oo s^k q^3 dif v = 1/(k + 1) . $
+The result is
+$ J &<= pi/4 (5/7 dot pi/4 + 2/7 dot (3 pi)/16) - 0.109 pi/4
+     - pi/4 (1/6 + 1/20 + 1/56) + 0.109 (5/21 + 2/35) \
+    &= (13 pi^2)/224 - 0.109 pi/4 - (197 pi)/3360 + 0.109 dot 31/105 < 0.33517 . $
+Since $L < 0.43883$, this proves $I_1 <= 0.774$, and $p_1 >= 1 - (2\/pi) dot 0.774 > 0.507$.
+
+== Bob against Carol <sec:handB>
+
+In this game there is less room. We substitute $u = r x$ and write $C = cosh u$, $S = sinh u$ and
+$a = omega\/r = sqrt(1 + q^2)$. Then $R_2 = 1\/D$ with
+$ D = cosh a u + q/a sinh a u, $
+and @eq:Khand becomes
+$ K_2 = q^2/2 (1 + e), quad quad e = (1 - r^2 (cosh x - 1)^2)/(1 + r^2 sinh^2 x) . $
+
+#lemma[
+  Let $Y = (u^2\/4) e^u$. For $u > 0$,
+  $ e/D <= 1/((1 + u^2)(C + q S + q^2 Y)) . $
+] <lem:lower>
+
+#proof[
+  We may assume $e > 0$. As $r^2 (cosh x - 1)^2 >= r^2 x^4\/4 = q^2 u^4\/4$ and $r sinh x >= u$,
+  $ e <= (1 - q^2 u^4\/4)/(1 + u^2) <= 1/((1 + u^2)(1 + q^2 u^4\/4)) . $
+  Expand $D$ in powers of $u$, and use $a^(2 j) = (1 + q^2)^j >= 1 + j q^2$ in the even terms and
+  $a^(2 j) >= 1$ in the odd ones. This gives
+  $ D >= C + q^2 sum_(j >= 1) (j u^(2 j))/((2 j)!) + q S = C + q S + q^2 u/2 S, $
+  and hence $D (1 + q^2 u^4\/4) >= C + q S + q^2 ((u\/2) S + (u^4\/4) C)$. It remains to show that
+  $(u\/2) S + (u^4\/4) C >= Y = (u^2\/4) (C + S)$, that is, $(2 - u) S + (u^3 - u) C >= 0$.
+  For $u >= 2$ the left-hand side is at least $(u^3 - 2 u + 2) C > 0$, because $S <= C$. For $u < 2$
+  we use $(3 + u^2) S >= 3 u C$, which holds because the coefficient of $u^(2 j + 1)$ in the difference is
+  $4 j (j - 1)\/(2 j + 1)! >= 0$. It is then enough that
+  $3 (2 - u) + (u^2 - 1)(u^2 + 3) = u^4 + 2 u^2 - 3 u + 3 > 0$, and $2 u^2 - 3 u + 3$ has negative
+  discriminant.
+]
+
+#lemma[
+  For $0 <= q <= 1$ and $u >= 0$,
+  $ 1/(C + q S + q^2 Y) <= (1 - q)/C + q/(e^u + Y) . $
+] <lem:chord>
+
+#proof[
+  Let $delta = S + Y$, so that $e^u + Y = C + delta$ and $C + q S + q^2 Y = C + q delta - q (1 - q) Y$.
+  After multiplication by the denominators, the claim is that
+  $ (C + q delta - q (1 - q) Y)(C + (1 - q) delta) - C (C + delta) = q (1 - q) [delta^2 - Y (C + (1 - q) delta)] $
+  is non-negative. The bracket is at least
+  $delta^2 - Y delta - Y C = S^2 - Y (C - S) = S^2 - u^2\/4 >= 0$.
+]
+
+The two lemmas and $C >= 1 + u^2\/2$ give
+$ K_2 R_2 <= q^2/2 [1/D + (1 - q)/((1 + u^2)(1 + u^2\/2)) + (q e^(-u))/((1 + u^2)(1 + u^2\/4))] . $ <eq:KR>
+
+*The inner integrals.* We integrate the three terms over $x$, with $dif x = q dif u$.
+The function $q arctan(q (omega sinh omega x + cosh omega x))$ is an antiderivative of
+$R_2 = 1\/D$, so the first term gives $q (pi\/2 - arctan q)$. For the second, partial fractions give
+$ integral_0^oo (dif u)/((1 + u^2)(1 + u^2\/2)) = [2 arctan u - sqrt(2) arctan u/sqrt(2)]_0^oo
+  = pi - pi/sqrt(2) =: beta . $
+For the third let $P(u) = 10 + 8 u + 9 u^2 + 6 u^3$. We claim that
+$ (e^(-u))/((1 + u^2)(1 + u^2\/4)) <= - dif/(dif u) (5.7 e^(-u))/P(u), quad "so that" quad
+  integral_0^oo (e^(-u) dif u)/((1 + u^2)(1 + u^2\/4)) <= 0.57 . $ <eq:rho>
+The claim says that $5.7 (P + P')(1 + u^2)(4 + u^2) - 4 P^2 >= 0$. Ten times the left-hand side is
+$ 104 - 472 u + 1526 u^2 - 1782 u^3 + 1641 u^4 - 1128 u^5 + 99 u^6 + 342 u^7 . $
+With $macron(u) = 1 - u$ this polynomial equals
+$ 104 macron(u)^7 + 256 u macron(u)^6 + 878 u^2 macron(u)^5 + 2408 u^3 macron(u)^4 + 3973 u^4 macron(u)^3 + 3467 u^5 macron(u)^2 + 1164 u^6 macron(u) + 330 u^7, $
+which is positive for $0 <= u <= 1$. In powers of $t = u - 1$ it is
+$ 330 + 1146 t + 3413 t^2 + 7452 t^3 + 9456 t^4 + 6648 t^5 + 2493 t^6 + 342 t^7, $
+which is positive for $u >= 1$.
+
+*The outer integral.* By @eq:KR and the three inner integrals,
+$ I_2 <= 1/2 integral_0^oo [(pi/2 - arctan q) q^3 + beta (q^3 - q^4) + 0.57 q^4] dif v . $
+We have $integral_0^oo q^3 dif v = 1$ and $integral_0^oo q^4 dif v = pi\/4$. Integration by
+parts, with $q^3 dif v = dif s$, gives
+$ integral_0^oo (pi/2 - arctan q) q^3 dif v = pi/2 - integral_0^oo v^2/((1 + v^2)(2 + v^2)) dif v
+  = pi/2 - (pi/sqrt(2) - pi/2) = beta . $
+Therefore
+$ I_2 <= 1/2 (beta + beta (1 - pi/4) + 0.57 pi/4) = beta - pi/8 (beta - 0.57) < 0.7827, $
+and $p_2 >= 1 - (2\/pi) dot 0.7827 > 0.501$. This completes the proof of @prop:hand. #h(1fr) $square$
 
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])

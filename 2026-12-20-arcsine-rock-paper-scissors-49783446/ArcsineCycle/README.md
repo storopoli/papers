@@ -36,6 +36,13 @@ axioms behind the main statements.
 - Appendix A: the sign of the derivative of `R₁`;
 - the arithmetic from the enclosures of `I₁`, `I₂` to the bounds on `p₁`, `p₂`.
 
+`ArcsineCycle/Limit.lean`, all of Appendix C, that is, Proposition 20 and Lemmas 21 and 22:
+
+- the functions `K₁ R₁` and `K₂ R₂` of Theorem 6 are integrable on the quadrant `x, v > 0`, and
+  their integrals satisfy `I₁ ≤ 0.774` and `I₂ ≤ 0.7827` (`I₁_bound`, `I₂_bound`);
+- hence `1 - (2/π) I₁ > 0.507` and `1 - (2/π) I₂ > 0.501` (`p₁_gt`, `p₂_gt`), and both numbers are
+  larger than `1/2` (`half_lt_p₁`, `half_lt_p₂`). There is no numerical integration.
+
 `ArcsineCycle/Exchangeable.lean`, the counterexample in the remark on universality
 (Section 5), by evaluation of all `7!` orderings in the Lean kernel:
 
@@ -109,10 +116,12 @@ by `trustEvalAsAxioms` in `lakefile.toml`). Everything else uses only `propext`,
   dominates). The sign pattern in the number of upcrossings reported there is a computation,
   not a theorem.
 
-- Theorem 6, Corollary 7 and Theorem 12 as statements about Brownian motion. The path
+- Theorem 6, Corollary 7 and Theorem 12 as statements about Brownian motion. In `Limit.lean` the
+  numbers `p₁` and `p₂` are defined by the integrals; that they are the probabilities in the
+  Brownian limit, and the limits for random walks, is proved on paper only. The path
   decomposition at the maximum (Lemma 8), the martingale step of Lemma 9, the Laplace
   inversion in Lemma 11 and Donsker's theorem are not formalised.
-- The enclosures of `I₁` and `I₂` themselves; `bounds_p` takes them as hypotheses.
+- The sharper enclosures of `I₁` and `I₂` in Appendix A; `bounds_p` takes them as hypotheses.
 - The standard integral `∫₀^∞ dv/(v² + c²) = π/(2c)` and the changes of variable are used on
   paper only.
 - Proposition 4 for `19 ≤ n ≤ 2500`: an exact integer computation for `n ≤ 500`
