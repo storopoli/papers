@@ -144,7 +144,10 @@ a given model, the safeguard, and the code. The README in that folder has the fu
 
 ## Files
 
-- `paper.typ`, `refs.bib`: the paper. Build it with `typst compile paper.typ`. It reads its numbers from `data/`.
+- `paper.tex`, `refs.bib`: the paper. Build it with `tectonic paper.tex`.
+- `numbers.tex`: the numbers in the text and in the tables. `julia code/latex_numbers.jl` writes it from the files in
+  `data/`, so run that again after changing any of them. In the paper, `\val{stan.ends_median}` prints the entry
+  `ends_median` of `data/stan_numbers.toml`. The script says how to add a file.
 - `Squirrel/`: Lean 4 proofs.
 - `code/est.jl` is the method and `code/invert.jl` solves for quantiles.
 - `code/summary.jl`, `compare.jl`, `exact.jl`, `extra.jl`, `figdata.jl`, `interval_time.jl`, `scaling.jl` and
@@ -154,4 +157,5 @@ a given model, the safeguard, and the code. The README in that folder has the fu
   `holdout.tsv` and `by_posterior.tsv` the first one.
 - The benchmarks live in a repository of their own, `storopoli/squirrel-benchmarks`,
   with scripts that sample and run everything from a clean checkout. `code/` is a copy of its `estimator/` folder, `data/`
-  of its `data/` folder and `Squirrel/` of its `lean/` folder.
+  of its `data/` folder and `Squirrel/` of its `lean/` folder. Only `code/latex_numbers.jl` and the
+  `data/intervals_*.tsv` that it writes are not from there.

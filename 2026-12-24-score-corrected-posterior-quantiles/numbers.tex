@@ -1,0 +1,704 @@
+% Written by code/latex_numbers.jl from the files in data/. Do not edit.
+\makeatletter
+\@namedef{val@compare.common}{61}
+\@namedef{val@compare.outlier_corrected_z}{1.5}
+\@namedef{val@compare.outlier_plain_z}{4.6}
+\@namedef{val@compare.ratio_max}{2.4}
+\@namedef{val@compare.ratio_median}{0.99}
+\@namedef{val@compare.ratio_min}{0.67}
+\@namedef{val@compare.stan_median}{32,000}
+\@namedef{val@compare.turing_median}{35,000}
+\@namedef{val@cost.over_half}{9}
+\@namedef{val@cost.over_tenth}{18}
+\@namedef{val@cost.posteriors}{75}
+\@namedef{val@exact.bias_max}{0.0003}
+\@namedef{val@exact.bias_over_sd_max}{1.0}
+\@namedef{val@exact.coefficient_bias_max}{0.0001}
+\@namedef{val@exact.coefficient_gain_mse}{1,400,000}
+\@namedef{val@exact.coefficient_quantiles}{429}
+\@namedef{val@exact.coefficient_rmse_corrected}{$9.2 \cdot 10^{-6}$}
+\@namedef{val@exact.coefficient_rmse_corrected_max}{$2.9 \cdot 10^{-4}$}
+\@namedef{val@exact.coefficient_rmse_plain}{$9.4 \cdot 10^{-3}$}
+\@namedef{val@exact.coin_bias_max}{0.0003}
+\@namedef{val@exact.coin_gain_mse}{5,400}
+\@namedef{val@exact.coin_quantiles}{15}
+\@namedef{val@exact.coin_rmse_corrected}{$1.3 \cdot 10^{-4}$}
+\@namedef{val@exact.coin_rmse_corrected_max}{$7.7 \cdot 10^{-4}$}
+\@namedef{val@exact.coin_rmse_plain}{$9.9 \cdot 10^{-3}$}
+\@namedef{val@exact.corrected_over2}{170}
+\@namedef{val@exact.expected_over2}{27}
+\@namedef{val@exact.gain_mse_median}{570,000}
+\@namedef{val@exact.gain_variance_median}{600,000}
+\@namedef{val@exact.log_sigma_bias_max}{0.0002}
+\@namedef{val@exact.log_sigma_gain_mse}{2,600}
+\@namedef{val@exact.log_sigma_quantiles}{78}
+\@namedef{val@exact.log_sigma_rmse_corrected}{$2.2 \cdot 10^{-4}$}
+\@namedef{val@exact.log_sigma_rmse_corrected_max}{$1.1 \cdot 10^{-3}$}
+\@namedef{val@exact.log_sigma_rmse_plain}{$9.5 \cdot 10^{-3}$}
+\@namedef{val@exact.mse_worse}{0}
+\@namedef{val@exact.plain_over2}{20}
+\@namedef{val@exact.posteriors}{30}
+\@namedef{val@exact.quantiles}{522}
+\@namedef{val@exact.ratio_max}{2.1}
+\@namedef{val@exact.ratio_median}{1.0}
+\@namedef{val@exact.regressions}{26}
+\@namedef{val@exact.success_posteriors}{4}
+\@namedef{val@extra.ablation_quantiles}{1,155}
+\@namedef{val@extra.basic_median}{24}
+\@namedef{val@extra.basic_min}{0.71}
+\@namedef{val@extra.basic_posterior_median}{37}
+\@namedef{val@extra.basic_posterior_min}{1.1}
+\@namedef{val@extra.basic_worse}{16}
+\@namedef{val@extra.bias_max_in_sd}{0.42}
+\@namedef{val@extra.bias_median_in_sd}{0.07}
+\@namedef{val@extra.bias_over2}{5.5}
+\@namedef{val@extra.bias_over3}{1}
+\@namedef{val@extra.bias_quantiles}{381}
+\@namedef{val@extra.direction_median}{120}
+\@namedef{val@extra.direction_min}{0.92}
+\@namedef{val@extra.direction_posterior_median}{260}
+\@namedef{val@extra.direction_posterior_min}{4.0}
+\@namedef{val@extra.direction_worse}{4}
+\@namedef{val@extra.full_beats_marginal}{722}
+\@namedef{val@extra.full_median}{4,000}
+\@namedef{val@extra.full_min}{0.72}
+\@namedef{val@extra.full_posterior_median}{12,000}
+\@namedef{val@extra.full_posterior_min}{6.5}
+\@namedef{val@extra.full_worse}{3}
+\@namedef{val@extra.grid_over2_fine}{35}
+\@namedef{val@extra.grid_over2_standard}{170}
+\@namedef{val@extra.grid_quantiles}{522}
+\@namedef{val@extra.grid_shift_max}{$3.3 \cdot 10^{-6}$}
+\@namedef{val@extra.hierarchical_basic_posterior_median}{3.1}
+\@namedef{val@extra.hierarchical_direction_posterior_median}{30}
+\@namedef{val@extra.hierarchical_full_posterior_median}{46}
+\@namedef{val@extra.hierarchical_marginal_posterior_median}{37}
+\@namedef{val@extra.hierarchical_reference_posterior_median}{30}
+\@namedef{val@extra.linear_basic_posterior_median}{38}
+\@namedef{val@extra.linear_direction_posterior_median}{320}
+\@namedef{val@extra.linear_full_posterior_median}{190,000}
+\@namedef{val@extra.linear_marginal_posterior_median}{140,000}
+\@namedef{val@extra.linear_reference_posterior_median}{360}
+\@namedef{val@extra.marginal_median}{2,800}
+\@namedef{val@extra.marginal_min}{0.0042}
+\@namedef{val@extra.marginal_posterior_median}{12,000}
+\@namedef{val@extra.marginal_posterior_min}{2.4}
+\@namedef{val@extra.marginal_worse}{21}
+\@namedef{val@extra.marginal_worst_factor}{240}
+\@namedef{val@extra.other_basic_posterior_median}{44}
+\@namedef{val@extra.other_direction_posterior_median}{130}
+\@namedef{val@extra.other_full_posterior_median}{1,100}
+\@namedef{val@extra.other_marginal_posterior_median}{430}
+\@namedef{val@extra.other_reference_posterior_median}{290}
+\@namedef{val@extra.reference_median}{140}
+\@namedef{val@extra.reference_min}{0.95}
+\@namedef{val@extra.reference_posterior_median}{320}
+\@namedef{val@extra.reference_posterior_min}{3.9}
+\@namedef{val@extra.reference_worse}{3}
+\@namedef{val@extra.unguarded_median}{4,000}
+\@namedef{val@extra.unguarded_min}{0.0015}
+\@namedef{val@extra.unguarded_posterior_median}{12,000}
+\@namedef{val@extra.unguarded_posterior_min}{3.1}
+\@namedef{val@extra.unguarded_worse}{10}
+\@namedef{val@extra.unguarded_worst_factor}{670}
+\@namedef{val@families.hierarchical}{16}
+\@namedef{val@families.linear}{36}
+\@namedef{val@families.other}{23}
+\@namedef{val@hard.gain}{24}
+\@namedef{val@hard.xmax}{3.5995}
+\@namedef{val@hard.xmin}{1.701}
+\@namedef{val@own.good_est_over_actual}{0.98}
+\@namedef{val@own.good_max}{8,000,000,000,000}
+\@namedef{val@own.good_median}{3,800}
+\@namedef{val@own.good_min}{0.95}
+\@namedef{val@own.good_posterior_median}{19,000}
+\@namedef{val@own.good_posterior_min}{6.5}
+\@namedef{val@own.good_posteriors}{66}
+\@namedef{val@own.good_quantiles}{1,176}
+\@namedef{val@own.good_worse}{1}
+\@namedef{val@own.good_zv1_median}{1.3}
+\@namedef{val@own.good_zv2_median}{2.5}
+\@namedef{val@own.low_est_over_actual}{0.66}
+\@namedef{val@own.low_max}{13,000}
+\@namedef{val@own.low_median}{1.8}
+\@namedef{val@own.low_min}{0.035}
+\@namedef{val@own.low_posterior_median}{2.3}
+\@namedef{val@own.low_posterior_min}{0.70}
+\@namedef{val@own.low_posteriors}{9}
+\@namedef{val@own.low_quantiles}{231}
+\@namedef{val@own.low_worse}{56}
+\@namedef{val@own.low_zv1_median}{0.91}
+\@namedef{val@own.low_zv2_median}{0.99}
+\@namedef{val@own.posteriors}{75}
+\@namedef{val@own.short_better}{818}
+\@namedef{val@own.short_quantiles}{927}
+\@namedef{val@scaling.bound_ratio_max}{10}
+\@namedef{val@scaling.bound_ratio_min}{8}
+\@namedef{val@stan.agreeing_posteriors}{71}
+\@namedef{val@stan.chains}{3,000}
+\@namedef{val@stan.digits_median_gain}{3,980}
+\@namedef{val@stan.digits_quantiles}{1,155}
+\@namedef{val@stan.digits_ratio_median}{1.0}
+\@namedef{val@stan.digits_ratio_min}{0.99}
+\@namedef{val@stan.digits_worse}{3}
+\@namedef{val@stan.divergences}{9,049}
+\@namedef{val@stan.divergent_posteriors}{13}
+\@namedef{val@stan.ends}{254}
+\@namedef{val@stan.ends_below100}{54}
+\@namedef{val@stan.ends_median}{2,000}
+\@namedef{val@stan.ends_min}{0.78}
+\@namedef{val@stan.ends_worse}{2}
+\@namedef{val@stan.failed_chains}{0}
+\@namedef{val@stan.failed_posteriors}{0}
+\@namedef{val@stan.good_below10}{90}
+\@namedef{val@stan.good_est_over_actual}{0.99}
+\@namedef{val@stan.good_est_over_actual_p10}{0.72}
+\@namedef{val@stan.good_est_over_actual_p90}{1.35}
+\@namedef{val@stan.good_max}{16,000,000,000,000}
+\@namedef{val@stan.good_mean_squirrel}{2,400}
+\@namedef{val@stan.good_mean_zv1}{62}
+\@namedef{val@stan.good_mean_zv2}{30,000}
+\@namedef{val@stan.good_median}{4,000}
+\@namedef{val@stan.good_median_q05}{2,400}
+\@namedef{val@stan.good_median_q50}{11,000}
+\@namedef{val@stan.good_median_q95}{2,700}
+\@namedef{val@stan.good_min}{0.72}
+\@namedef{val@stan.good_paired_mean_n}{295}
+\@namedef{val@stan.good_paired_mean_posterior_wins}{29}
+\@namedef{val@stan.good_paired_mean_posteriors}{56}
+\@namedef{val@stan.good_paired_mean_squirrel}{10,000}
+\@namedef{val@stan.good_paired_mean_wins}{183}
+\@namedef{val@stan.good_paired_mean_zv1}{130}
+\@namedef{val@stan.good_paired_mean_zv2}{30,000}
+\@namedef{val@stan.good_paired_q_n}{885}
+\@namedef{val@stan.good_paired_q_posterior_wins}{56}
+\@namedef{val@stan.good_paired_q_posteriors}{56}
+\@namedef{val@stan.good_paired_q_squirrel}{17,000}
+\@namedef{val@stan.good_paired_q_wins}{882}
+\@namedef{val@stan.good_paired_q_zv1}{1.4}
+\@namedef{val@stan.good_paired_q_zv2}{2.5}
+\@namedef{val@stan.good_paired_var_n}{295}
+\@namedef{val@stan.good_paired_var_posterior_wins}{56}
+\@namedef{val@stan.good_paired_var_posteriors}{56}
+\@namedef{val@stan.good_paired_var_squirrel}{3,100}
+\@namedef{val@stan.good_paired_var_wins}{287}
+\@namedef{val@stan.good_paired_var_zv1}{0.97}
+\@namedef{val@stan.good_paired_var_zv2}{190}
+\@namedef{val@stan.good_posterior_below100}{11}
+\@namedef{val@stan.good_posterior_median}{12,000}
+\@namedef{val@stan.good_posterior_median_of_medians}{16,665}
+\@namedef{val@stan.good_posterior_min}{6.5}
+\@namedef{val@stan.good_posterior_q25}{670}
+\@namedef{val@stan.good_posterior_q75}{210,000}
+\@namedef{val@stan.good_posteriors}{65}
+\@namedef{val@stan.good_quantiles}{1,155}
+\@namedef{val@stan.good_var_squirrel}{900}
+\@namedef{val@stan.good_var_zv1}{0.97}
+\@namedef{val@stan.good_var_zv2}{190}
+\@namedef{val@stan.good_worse}{3}
+\@namedef{val@stan.good_worst_factor}{1.4}
+\@namedef{val@stan.good_z_over2}{4.1}
+\@namedef{val@stan.good_z_over4}{0}
+\@namedef{val@stan.good_zv1_median}{1.3}
+\@namedef{val@stan.good_zv2_median}{2.5}
+\@namedef{val@stan.hierarchical_ends}{36}
+\@namedef{val@stan.hierarchical_ends_corrected_sd}{0.0143}
+\@namedef{val@stan.hierarchical_ends_median}{31}
+\@namedef{val@stan.hierarchical_ends_median_tens}{30}
+\@namedef{val@stan.hierarchical_ends_plain_sd}{0.080}
+\@namedef{val@stan.hierarchical_posterior_median}{46}
+\@namedef{val@stan.hierarchical_posteriors}{9}
+\@namedef{val@stan.hierarchical_quantiles}{270}
+\@namedef{val@stan.hierarchical_sd_ratio}{6}
+\@namedef{val@stan.hierarchical_worse}{0}
+\@namedef{val@stan.inv_corr_sd}{0.0021}
+\@namedef{val@stan.inv_median}{2,600}
+\@namedef{val@stan.inv_min}{0.78}
+\@namedef{val@stan.inv_plain_sd}{0.088}
+\@namedef{val@stan.inv_quantiles}{381}
+\@namedef{val@stan.inv_ratio}{1.00}
+\@namedef{val@stan.inv_ratio_p5}{0.82}
+\@namedef{val@stan.inv_ratio_p95}{1.20}
+\@namedef{val@stan.inv_worse}{3}
+\@namedef{val@stan.linear_ends}{144}
+\@namedef{val@stan.linear_ends_corrected_sd}{0.0015}
+\@namedef{val@stan.linear_ends_median}{3,300}
+\@namedef{val@stan.linear_ends_plain_sd}{0.088}
+\@namedef{val@stan.linear_posterior_median}{190,000}
+\@namedef{val@stan.linear_posteriors}{36}
+\@namedef{val@stan.linear_quantiles}{645}
+\@namedef{val@stan.linear_worse}{0}
+\@namedef{val@stan.low_below10}{153}
+\@namedef{val@stan.low_est_over_actual}{0.73}
+\@namedef{val@stan.low_est_over_actual_p10}{0.33}
+\@namedef{val@stan.low_est_over_actual_p90}{1.06}
+\@namedef{val@stan.low_max}{59}
+\@namedef{val@stan.low_mean_squirrel}{1.3}
+\@namedef{val@stan.low_mean_zv1}{1.2}
+\@namedef{val@stan.low_mean_zv2}{4.7}
+\@namedef{val@stan.low_median}{1.7}
+\@namedef{val@stan.low_median_q05}{1.7}
+\@namedef{val@stan.low_median_q50}{1.6}
+\@namedef{val@stan.low_median_q95}{1.8}
+\@namedef{val@stan.low_min}{0.021}
+\@namedef{val@stan.low_paired_mean_n}{14}
+\@namedef{val@stan.low_paired_mean_posterior_wins}{1}
+\@namedef{val@stan.low_paired_mean_posteriors}{2}
+\@namedef{val@stan.low_paired_mean_squirrel}{2.5}
+\@namedef{val@stan.low_paired_mean_wins}{2}
+\@namedef{val@stan.low_paired_mean_zv1}{2.8}
+\@namedef{val@stan.low_paired_mean_zv2}{4.7}
+\@namedef{val@stan.low_paired_q_n}{42}
+\@namedef{val@stan.low_paired_q_posterior_wins}{2}
+\@namedef{val@stan.low_paired_q_posteriors}{2}
+\@namedef{val@stan.low_paired_q_squirrel}{1.8}
+\@namedef{val@stan.low_paired_q_wins}{31}
+\@namedef{val@stan.low_paired_q_zv1}{1.1}
+\@namedef{val@stan.low_paired_q_zv2}{1.1}
+\@namedef{val@stan.low_paired_var_n}{14}
+\@namedef{val@stan.low_paired_var_posterior_wins}{2}
+\@namedef{val@stan.low_paired_var_posteriors}{2}
+\@namedef{val@stan.low_paired_var_squirrel}{1.1}
+\@namedef{val@stan.low_paired_var_wins}{10}
+\@namedef{val@stan.low_paired_var_zv1}{0.88}
+\@namedef{val@stan.low_paired_var_zv2}{0.79}
+\@namedef{val@stan.low_posterior_below100}{6}
+\@namedef{val@stan.low_posterior_median}{1.9}
+\@namedef{val@stan.low_posterior_min}{0.56}
+\@namedef{val@stan.low_posterior_q25}{1.4}
+\@namedef{val@stan.low_posterior_q75}{2.3}
+\@namedef{val@stan.low_posteriors}{6}
+\@namedef{val@stan.low_quantiles}{162}
+\@namedef{val@stan.low_var_squirrel}{1.5}
+\@namedef{val@stan.low_var_zv1}{0.93}
+\@namedef{val@stan.low_var_zv2}{0.79}
+\@namedef{val@stan.low_worse}{36}
+\@namedef{val@stan.low_worst_factor}{47}
+\@namedef{val@stan.low_z_over2}{6.8}
+\@namedef{val@stan.low_z_over4}{0}
+\@namedef{val@stan.low_zv1_median}{0.99}
+\@namedef{val@stan.low_zv2_median}{1.1}
+\@namedef{val@stan.maxtree_accel_gp_percent}{54}
+\@namedef{val@stan.maxtree_diamonds_percent}{81}
+\@namedef{val@stan.maxtree_kilpisjarvi_percent}{32}
+\@namedef{val@stan.maxtree_largest_percent}{81}
+\@namedef{val@stan.maxtree_posteriors}{5}
+\@namedef{val@stan.maxtree_transitions}{74,311}
+\@namedef{val@stan.missing}{0}
+\@namedef{val@stan.mixed_below10}{62}
+\@namedef{val@stan.mixed_est_over_actual}{0.27}
+\@namedef{val@stan.mixed_est_over_actual_p10}{0.00}
+\@namedef{val@stan.mixed_est_over_actual_p90}{0.78}
+\@namedef{val@stan.mixed_max}{590}
+\@namedef{val@stan.mixed_mean_squirrel}{1.6}
+\@namedef{val@stan.mixed_mean_zv1}{1.9}
+\@namedef{val@stan.mixed_mean_zv2}{12}
+\@namedef{val@stan.mixed_median}{1.7}
+\@namedef{val@stan.mixed_median_q05}{1.6}
+\@namedef{val@stan.mixed_median_q50}{2.1}
+\@namedef{val@stan.mixed_median_q95}{1.5}
+\@namedef{val@stan.mixed_min}{0.35}
+\@namedef{val@stan.mixed_paired_mean_n}{20}
+\@namedef{val@stan.mixed_paired_mean_posterior_wins}{2}
+\@namedef{val@stan.mixed_paired_mean_posteriors}{3}
+\@namedef{val@stan.mixed_paired_mean_squirrel}{3.4}
+\@namedef{val@stan.mixed_paired_mean_wins}{7}
+\@namedef{val@stan.mixed_paired_mean_zv1}{7.3}
+\@namedef{val@stan.mixed_paired_mean_zv2}{12}
+\@namedef{val@stan.mixed_paired_q_n}{60}
+\@namedef{val@stan.mixed_paired_q_posterior_wins}{2}
+\@namedef{val@stan.mixed_paired_q_posteriors}{3}
+\@namedef{val@stan.mixed_paired_q_squirrel}{8.3}
+\@namedef{val@stan.mixed_paired_q_wins}{48}
+\@namedef{val@stan.mixed_paired_q_zv1}{1.1}
+\@namedef{val@stan.mixed_paired_q_zv2}{1.0}
+\@namedef{val@stan.mixed_paired_var_n}{20}
+\@namedef{val@stan.mixed_paired_var_posterior_wins}{1}
+\@namedef{val@stan.mixed_paired_var_posteriors}{3}
+\@namedef{val@stan.mixed_paired_var_squirrel}{4.9}
+\@namedef{val@stan.mixed_paired_var_wins}{7}
+\@namedef{val@stan.mixed_paired_var_zv1}{0.99}
+\@namedef{val@stan.mixed_paired_var_zv2}{7.4}
+\@namedef{val@stan.mixed_posterior_below100}{4}
+\@namedef{val@stan.mixed_posterior_median}{2.7}
+\@namedef{val@stan.mixed_posterior_min}{1.0}
+\@namedef{val@stan.mixed_posterior_q25}{1.1}
+\@namedef{val@stan.mixed_posterior_q75}{8.3}
+\@namedef{val@stan.mixed_posteriors}{4}
+\@namedef{val@stan.mixed_quantiles}{90}
+\@namedef{val@stan.mixed_var_squirrel}{1.3}
+\@namedef{val@stan.mixed_var_zv1}{1.0}
+\@namedef{val@stan.mixed_var_zv2}{7.4}
+\@namedef{val@stan.mixed_worse}{15}
+\@namedef{val@stan.mixed_z_over2}{16.3}
+\@namedef{val@stan.mixed_z_over4}{1}
+\@namedef{val@stan.mixed_zv1_median}{1.1}
+\@namedef{val@stan.mixed_zv2_median}{1.0}
+\@namedef{val@stan.not_linear_ends}{110}
+\@namedef{val@stan.not_linear_ends_corrected_sd}{0.0075}
+\@namedef{val@stan.not_linear_ends_median}{120}
+\@namedef{val@stan.not_linear_ends_plain_sd}{0.087}
+\@namedef{val@stan.not_linear_posterior_median}{450}
+\@namedef{val@stan.not_linear_posteriors}{29}
+\@namedef{val@stan.not_linear_quantiles}{510}
+\@namedef{val@stan.not_linear_sd_ratio}{12}
+\@namedef{val@stan.not_linear_worse}{3}
+\@namedef{val@stan.other_ends}{74}
+\@namedef{val@stan.other_ends_corrected_sd}{0.0038}
+\@namedef{val@stan.other_ends_median}{450}
+\@namedef{val@stan.other_ends_plain_sd}{0.089}
+\@namedef{val@stan.other_posterior_median}{1,100}
+\@namedef{val@stan.other_posteriors}{20}
+\@namedef{val@stan.other_quantiles}{240}
+\@namedef{val@stan.other_worse}{3}
+\@namedef{val@stan.posteriors}{75}
+\@namedef{val@stan.ref_corr_over2}{3.9}
+\@namedef{val@stan.ref_corr_over4}{0}
+\@namedef{val@stan.ref_plain_over2}{3.4}
+\@namedef{val@stan.ref_posteriors}{52}
+\@namedef{val@stan.ref_quantiles}{825}
+\@namedef{val@stan.rule_all_quantiles}{1,407}
+\@namedef{val@stan.rule_all_worse}{25}
+\@namedef{val@stan.rule_median}{1,900}
+\@namedef{val@stan.rule_min}{0.71}
+\@namedef{val@stan.rule_on_median}{1,900}
+\@namedef{val@stan.rule_posteriors_off}{0}
+\@namedef{val@stan.rule_quantiles}{1,317}
+\@namedef{val@stan.rule_runs}{95}
+\@namedef{val@stan.rule_unchanged}{0}
+\@namedef{val@stan.rule_worse}{25}
+\@namedef{val@stan.rule_worst_factor}{1.4}
+\@namedef{val@stan.sd_ratio}{41}
+\@namedef{val@stan.time_chain_s}{4}
+\@namedef{val@stan.time_correction_ms}{7}
+\@namedef{val@time.interval_ms}{10}
+\@namedef{val@time.interval_ms_max}{82}
+\@namedef{val@time.posteriors}{65}
+\@namedef{val@turing.chains}{2,760}
+\@namedef{val@turing.divergences}{15,233}
+\@namedef{val@turing.divergent_posteriors}{59}
+\@namedef{val@turing.ends}{238}
+\@namedef{val@turing.ends_below100}{50}
+\@namedef{val@turing.ends_median}{2,400}
+\@namedef{val@turing.ends_min}{0.74}
+\@namedef{val@turing.ends_worse}{1}
+\@namedef{val@turing.failed_chains}{0}
+\@namedef{val@turing.failed_posteriors}{0}
+\@namedef{val@turing.good_below10}{76}
+\@namedef{val@turing.good_est_over_actual}{0.99}
+\@namedef{val@turing.good_est_over_actual_p10}{0.71}
+\@namedef{val@turing.good_est_over_actual_p90}{1.37}
+\@namedef{val@turing.good_max}{19,000,000,000,000}
+\@namedef{val@turing.good_mean_squirrel}{2,600}
+\@namedef{val@turing.good_mean_zv1}{78}
+\@namedef{val@turing.good_mean_zv2}{42,000}
+\@namedef{val@turing.good_median}{8,200}
+\@namedef{val@turing.good_median_q05}{3,300}
+\@namedef{val@turing.good_median_q50}{13,000}
+\@namedef{val@turing.good_median_q95}{3,700}
+\@namedef{val@turing.good_min}{0.82}
+\@namedef{val@turing.good_paired_mean_n}{277}
+\@namedef{val@turing.good_paired_mean_posterior_wins}{29}
+\@namedef{val@turing.good_paired_mean_posteriors}{53}
+\@namedef{val@turing.good_paired_mean_squirrel}{19,000}
+\@namedef{val@turing.good_paired_mean_wins}{186}
+\@namedef{val@turing.good_paired_mean_zv1}{140}
+\@namedef{val@turing.good_paired_mean_zv2}{42,000}
+\@namedef{val@turing.good_paired_q_n}{831}
+\@namedef{val@turing.good_paired_q_posterior_wins}{53}
+\@namedef{val@turing.good_paired_q_posteriors}{53}
+\@namedef{val@turing.good_paired_q_ratio}{14,617}
+\@namedef{val@turing.good_paired_q_squirrel}{38,000}
+\@namedef{val@turing.good_paired_q_wins}{830}
+\@namedef{val@turing.good_paired_q_zv1}{1.4}
+\@namedef{val@turing.good_paired_q_zv2}{2.4}
+\@namedef{val@turing.good_paired_var_n}{277}
+\@namedef{val@turing.good_paired_var_posterior_wins}{53}
+\@namedef{val@turing.good_paired_var_posteriors}{53}
+\@namedef{val@turing.good_paired_var_squirrel}{6,900}
+\@namedef{val@turing.good_paired_var_wins}{271}
+\@namedef{val@turing.good_paired_var_zv1}{0.98}
+\@namedef{val@turing.good_paired_var_zv2}{240}
+\@namedef{val@turing.good_posterior_below100}{9}
+\@namedef{val@turing.good_posterior_median}{35,000}
+\@namedef{val@turing.good_posterior_median_of_medians}{31,645}
+\@namedef{val@turing.good_posterior_min}{7.4}
+\@namedef{val@turing.good_posterior_q25}{1,500}
+\@namedef{val@turing.good_posterior_q75}{290,000}
+\@namedef{val@turing.good_posteriors}{61}
+\@namedef{val@turing.good_quantiles}{1,071}
+\@namedef{val@turing.good_var_squirrel}{1,700}
+\@namedef{val@turing.good_var_zv1}{0.97}
+\@namedef{val@turing.good_var_zv2}{240}
+\@namedef{val@turing.good_worse}{1}
+\@namedef{val@turing.good_z_over2}{4.3}
+\@namedef{val@turing.good_z_over4}{1}
+\@namedef{val@turing.good_zv1_median}{1.3}
+\@namedef{val@turing.good_zv2_median}{2.4}
+\@namedef{val@turing.hierarchical_ends}{36}
+\@namedef{val@turing.hierarchical_ends_corrected_sd}{0.0144}
+\@namedef{val@turing.hierarchical_ends_median}{23}
+\@namedef{val@turing.hierarchical_ends_plain_sd}{0.080}
+\@namedef{val@turing.hierarchical_posterior_median}{37}
+\@namedef{val@turing.hierarchical_posteriors}{9}
+\@namedef{val@turing.hierarchical_quantiles}{270}
+\@namedef{val@turing.hierarchical_worse}{0}
+\@namedef{val@turing.inv_corr_sd}{0.0018}
+\@namedef{val@turing.inv_median}{3,300}
+\@namedef{val@turing.inv_min}{0.74}
+\@namedef{val@turing.inv_plain_sd}{0.085}
+\@namedef{val@turing.inv_quantiles}{357}
+\@namedef{val@turing.inv_ratio}{0.98}
+\@namedef{val@turing.inv_ratio_p5}{0.81}
+\@namedef{val@turing.inv_ratio_p95}{1.24}
+\@namedef{val@turing.inv_worse}{1}
+\@namedef{val@turing.linear_ends}{144}
+\@namedef{val@turing.linear_ends_corrected_sd}{0.0014}
+\@namedef{val@turing.linear_ends_median}{3,700}
+\@namedef{val@turing.linear_ends_plain_sd}{0.086}
+\@namedef{val@turing.linear_posterior_median}{210,000}
+\@namedef{val@turing.linear_posteriors}{36}
+\@namedef{val@turing.linear_quantiles}{645}
+\@namedef{val@turing.linear_worse}{0}
+\@namedef{val@turing.low_below10}{119}
+\@namedef{val@turing.low_est_over_actual}{0.83}
+\@namedef{val@turing.low_est_over_actual_p10}{0.40}
+\@namedef{val@turing.low_est_over_actual_p90}{1.21}
+\@namedef{val@turing.low_max}{11}
+\@namedef{val@turing.low_mean_squirrel}{1.3}
+\@namedef{val@turing.low_mean_zv1}{1.1}
+\@namedef{val@turing.low_median}{1.9}
+\@namedef{val@turing.low_median_q05}{2.3}
+\@namedef{val@turing.low_median_q50}{1.5}
+\@namedef{val@turing.low_median_q95}{2.0}
+\@namedef{val@turing.low_min}{0.030}
+\@namedef{val@turing.low_paired_mean_n}{0}
+\@namedef{val@turing.low_paired_mean_posterior_wins}{0}
+\@namedef{val@turing.low_paired_mean_posteriors}{0}
+\@namedef{val@turing.low_paired_mean_wins}{0}
+\@namedef{val@turing.low_paired_q_n}{0}
+\@namedef{val@turing.low_paired_q_posterior_wins}{0}
+\@namedef{val@turing.low_paired_q_posteriors}{0}
+\@namedef{val@turing.low_paired_q_wins}{0}
+\@namedef{val@turing.low_paired_var_n}{0}
+\@namedef{val@turing.low_paired_var_posterior_wins}{0}
+\@namedef{val@turing.low_paired_var_posteriors}{0}
+\@namedef{val@turing.low_paired_var_wins}{0}
+\@namedef{val@turing.low_posterior_below100}{4}
+\@namedef{val@turing.low_posterior_median}{1.8}
+\@namedef{val@turing.low_posterior_min}{0.95}
+\@namedef{val@turing.low_posterior_q25}{1.3}
+\@namedef{val@turing.low_posterior_q75}{2.4}
+\@namedef{val@turing.low_posteriors}{4}
+\@namedef{val@turing.low_quantiles}{120}
+\@namedef{val@turing.low_var_squirrel}{1.9}
+\@namedef{val@turing.low_var_zv1}{0.91}
+\@namedef{val@turing.low_worse}{20}
+\@namedef{val@turing.low_z_over2}{6.7}
+\@namedef{val@turing.low_z_over4}{0}
+\@namedef{val@turing.low_zv1_median}{0.94}
+\@namedef{val@turing.maxtree_diamonds_percent}{19}
+\@namedef{val@turing.maxtree_kilpisjarvi_percent}{15}
+\@namedef{val@turing.maxtree_largest_percent}{19}
+\@namedef{val@turing.maxtree_posteriors}{5}
+\@namedef{val@turing.maxtree_transitions}{19,216}
+\@namedef{val@turing.missing}{6}
+\@namedef{val@turing.mixed_below10}{99}
+\@namedef{val@turing.mixed_est_over_actual}{0.16}
+\@namedef{val@turing.mixed_est_over_actual_p10}{0.00}
+\@namedef{val@turing.mixed_est_over_actual_p90}{0.57}
+\@namedef{val@turing.mixed_max}{38}
+\@namedef{val@turing.mixed_mean_squirrel}{1.2}
+\@namedef{val@turing.mixed_mean_zv1}{1.4}
+\@namedef{val@turing.mixed_mean_zv2}{3.1}
+\@namedef{val@turing.mixed_median}{1.3}
+\@namedef{val@turing.mixed_median_q05}{1.2}
+\@namedef{val@turing.mixed_median_q50}{1.3}
+\@namedef{val@turing.mixed_median_q95}{1.3}
+\@namedef{val@turing.mixed_min}{0.035}
+\@namedef{val@turing.mixed_paired_mean_n}{24}
+\@namedef{val@turing.mixed_paired_mean_posterior_wins}{0}
+\@namedef{val@turing.mixed_paired_mean_posteriors}{3}
+\@namedef{val@turing.mixed_paired_mean_squirrel}{1.5}
+\@namedef{val@turing.mixed_paired_mean_wins}{4}
+\@namedef{val@turing.mixed_paired_mean_zv1}{1.9}
+\@namedef{val@turing.mixed_paired_mean_zv2}{3.1}
+\@namedef{val@turing.mixed_paired_q_n}{72}
+\@namedef{val@turing.mixed_paired_q_posterior_wins}{2}
+\@namedef{val@turing.mixed_paired_q_posteriors}{3}
+\@namedef{val@turing.mixed_paired_q_squirrel}{1.4}
+\@namedef{val@turing.mixed_paired_q_wins}{53}
+\@namedef{val@turing.mixed_paired_q_zv1}{1.2}
+\@namedef{val@turing.mixed_paired_q_zv2}{0.78}
+\@namedef{val@turing.mixed_paired_var_n}{24}
+\@namedef{val@turing.mixed_paired_var_posterior_wins}{2}
+\@namedef{val@turing.mixed_paired_var_posteriors}{3}
+\@namedef{val@turing.mixed_paired_var_squirrel}{1.1}
+\@namedef{val@turing.mixed_paired_var_wins}{16}
+\@namedef{val@turing.mixed_paired_var_zv1}{1.1}
+\@namedef{val@turing.mixed_paired_var_zv2}{1.0}
+\@namedef{val@turing.mixed_posterior_below100}{4}
+\@namedef{val@turing.mixed_posterior_median}{1.2}
+\@namedef{val@turing.mixed_posterior_min}{0.71}
+\@namedef{val@turing.mixed_posterior_q25}{0.95}
+\@namedef{val@turing.mixed_posterior_q75}{1.7}
+\@namedef{val@turing.mixed_posteriors}{4}
+\@namedef{val@turing.mixed_quantiles}{102}
+\@namedef{val@turing.mixed_var_squirrel}{1.0}
+\@namedef{val@turing.mixed_var_zv1}{0.98}
+\@namedef{val@turing.mixed_var_zv2}{1.0}
+\@namedef{val@turing.mixed_worse}{30}
+\@namedef{val@turing.mixed_z_over2}{20.2}
+\@namedef{val@turing.mixed_z_over4}{4}
+\@namedef{val@turing.mixed_zv1_median}{1.0}
+\@namedef{val@turing.mixed_zv2_median}{0.78}
+\@namedef{val@turing.not_linear_ends}{94}
+\@namedef{val@turing.not_linear_ends_corrected_sd}{0.0063}
+\@namedef{val@turing.not_linear_ends_median}{160}
+\@namedef{val@turing.not_linear_ends_plain_sd}{0.082}
+\@namedef{val@turing.not_linear_posterior_median}{870}
+\@namedef{val@turing.not_linear_posteriors}{25}
+\@namedef{val@turing.not_linear_quantiles}{426}
+\@namedef{val@turing.not_linear_worse}{1}
+\@namedef{val@turing.other_ends}{58}
+\@namedef{val@turing.other_ends_corrected_sd}{0.0022}
+\@namedef{val@turing.other_ends_median}{1,700}
+\@namedef{val@turing.other_ends_plain_sd}{0.086}
+\@namedef{val@turing.other_posterior_median}{3,000}
+\@namedef{val@turing.other_posteriors}{16}
+\@namedef{val@turing.other_quantiles}{156}
+\@namedef{val@turing.other_worse}{1}
+\@namedef{val@turing.posteriors}{69}
+\@namedef{val@turing.ref_corr_over2}{3.9}
+\@namedef{val@turing.ref_corr_over4}{0}
+\@namedef{val@turing.ref_plain_over2}{3.9}
+\@namedef{val@turing.ref_posteriors}{48}
+\@namedef{val@turing.ref_quantiles}{741}
+\@namedef{val@turing.rule_all_quantiles}{1,293}
+\@namedef{val@turing.rule_all_worse}{2}
+\@namedef{val@turing.rule_median}{2,300}
+\@namedef{val@turing.rule_min}{0.91}
+\@namedef{val@turing.rule_on_median}{2,300}
+\@namedef{val@turing.rule_posteriors_off}{0}
+\@namedef{val@turing.rule_quantiles}{1,191}
+\@namedef{val@turing.rule_runs}{96}
+\@namedef{val@turing.rule_unchanged}{0}
+\@namedef{val@turing.rule_worse}{2}
+\@namedef{val@turing.time_correction_ms}{7}
+\@namedef{val@turing_exact.bias_max}{0.0003}
+\@namedef{val@turing_exact.bias_over_sd_max}{0.96}
+\@namedef{val@turing_exact.coefficient_bias_max}{0.0001}
+\@namedef{val@turing_exact.coefficient_gain_mse}{1,300,000}
+\@namedef{val@turing_exact.coefficient_quantiles}{429}
+\@namedef{val@turing_exact.coefficient_rmse_corrected}{$9.5 \cdot 10^{-6}$}
+\@namedef{val@turing_exact.coefficient_rmse_corrected_max}{$3.8 \cdot 10^{-4}$}
+\@namedef{val@turing_exact.coefficient_rmse_plain}{$9.3 \cdot 10^{-3}$}
+\@namedef{val@turing_exact.coin_bias_max}{0.0001}
+\@namedef{val@turing_exact.coin_gain_mse}{7,000}
+\@namedef{val@turing_exact.coin_quantiles}{15}
+\@namedef{val@turing_exact.coin_rmse_corrected}{$1.3 \cdot 10^{-4}$}
+\@namedef{val@turing_exact.coin_rmse_corrected_max}{$7.8 \cdot 10^{-4}$}
+\@namedef{val@turing_exact.coin_rmse_plain}{$8.6 \cdot 10^{-3}$}
+\@namedef{val@turing_exact.corrected_over2}{172}
+\@namedef{val@turing_exact.gain_mse_median}{620,000}
+\@namedef{val@turing_exact.gain_variance_median}{620,000}
+\@namedef{val@turing_exact.log_sigma_bias_max}{0.0003}
+\@namedef{val@turing_exact.log_sigma_gain_mse}{2,500}
+\@namedef{val@turing_exact.log_sigma_quantiles}{78}
+\@namedef{val@turing_exact.log_sigma_rmse_corrected}{$2.1 \cdot 10^{-4}$}
+\@namedef{val@turing_exact.log_sigma_rmse_corrected_max}{$1.3 \cdot 10^{-3}$}
+\@namedef{val@turing_exact.log_sigma_rmse_plain}{$9.8 \cdot 10^{-3}$}
+\@namedef{val@turing_exact.mse_worse}{0}
+\@namedef{val@turing_exact.plain_over2}{27}
+\@namedef{val@turing_exact.posteriors}{30}
+\@namedef{val@turing_exact.quantiles}{522}
+\@namedef{val@turing_exact.ratio_max}{1.8}
+\@namedef{val@turing_exact.ratio_median}{1.0}
+\@namedef{val@turing_exact.regressions}{26}
+\@namedef{val@typical.gain}{2,000}
+\@namedef{val@typical.xmax}{5.4127}
+\@namedef{val@typical.xmin}{5.0353}
+\makeatother
+\newcommand{\scalingrows}{%
+  100 & 260 & $1.4 \cdot 10^{-1}$ & $2.1 \cdot 10^{-3}$ & $5.4 \cdot 10^{-3}$ & $5.5 \cdot 10^{-2}$ \\
+  400 & 3,700 & $2.7 \cdot 10^{-2}$ & $2.2 \cdot 10^{-4}$ & $1.1 \cdot 10^{-3}$ & $1.0 \cdot 10^{-2}$ \\
+  1,600 & 14,000 & $1.1 \cdot 10^{-2}$ & $5.1 \cdot 10^{-5}$ & $5.6 \cdot 10^{-4}$ & $4.3 \cdot 10^{-3}$ \\
+  6,400 & 73,000 & $2.1 \cdot 10^{-3}$ & $1.1 \cdot 10^{-5}$ & $8.3 \cdot 10^{-5}$ & $8.1 \cdot 10^{-4}$ \\
+}
+\newcommand{\posteriorrows}{%
+  \texttt{GLMM1\_\allowbreak{}model (GLMM)} & 237 & 1484 & 1.00 & 220 & 5.3 & 0/30 & 817 & 1.00 & 280 & 24 & 0/30 \\
+  \texttt{Rate\_\allowbreak{}2\_\allowbreak{}model (Rate\_\allowbreak{}2)} & 2 & 942 & 1.00 & 1,500 & 140 & 0/6 & 1011 & 1.00 & 1,500 & 200 & 0/6 \\
+  \texttt{low\_\allowbreak{}dim\_\allowbreak{}gauss\_\allowbreak{}mix} & 5 & 904 & 1.00 & 3,100 & 460 & 0/15 & 656 & 1.00 & 3,900 & 630 & 0/15 \\
+  \texttt{kidscore\_\allowbreak{}interaction\_\allowbreak{}z (kidiq\_\allowbreak{}with\_\allowbreak{}mom\_\allowbreak{}work)} & 5 & 903 & 1.00 & 190,000 & 670 & 0/15 & 676 & 1.00 & 190,000 & 1,200 & 0/15 \\
+  \texttt{gp\_\allowbreak{}regr (gp\_\allowbreak{}pois\_\allowbreak{}regr)} & 3 & 890 & 1.00 & 220 & 44 & 0/9 & 1355 & 1.00 & 190 & 42 & 0/9 \\
+  \texttt{kidscore\_\allowbreak{}interaction\_\allowbreak{}c (kidiq\_\allowbreak{}with\_\allowbreak{}mom\_\allowbreak{}work)} & 5 & 856 & 1.00 & 170,000 & 680 & 0/15 & 963 & 1.00 & 200,000 & 1,400 & 0/15 \\
+  \texttt{hmm\_\allowbreak{}drive\_\allowbreak{}1 (bball\_\allowbreak{}drive\_\allowbreak{}event\_\allowbreak{}1)} & 6 & 702 & 1.00 & 490 & 7.3 & 0/18 & -- & -- & -- & -- & -- \\
+  \texttt{radon\_\allowbreak{}pooled (radon\_\allowbreak{}mn)} & 3 & 697 & 1.00 & 300,000 & 2,100 & 0/9 & 856 & 1.00 & 400,000 & 2,500 & 0/9 \\
+  \texttt{radon\_\allowbreak{}pooled (radon\_\allowbreak{}all)} & 3 & 652 & 1.00 & 19,000,000 & 30,000 & 0/9 & 1131 & 1.00 & 15,000,000 & 42,000 & 0/9 \\
+  \texttt{rats\_\allowbreak{}model (rats)} & 65 & 630 & 1.00 & 66 & 27 & 0/30 & 573 & 1.00 & 60 & 11 & 0/30 \\
+  \texttt{arK} & 7 & 609 & 1.00 & 45,000 & 420 & 0/21 & 675 & 1.00 & 49,000 & 360 & 0/21 \\
+  \texttt{hmm\_\allowbreak{}example} & 4 & 598 & 1.00 & 250 & 41 & 0/12 & -- & -- & -- & -- & -- \\
+  \texttt{nes (nes1976)} & 10 & 536 & 1.00 & 2,300,000 & 2,300 & 0/30 & 514 & 1.00 & 2,200,000 & 2,600 & 0/30 \\
+  \texttt{logmesquite\_\allowbreak{}logvolume (mesquite)} & 3 & 529 & 1.00 & 1,700 & 93 & 0/9 & 476 & 1.00 & 1,600 & 88 & 0/9 \\
+  \texttt{nes (nes1980)} & 10 & 522 & 1.00 & 820,000 & 1,500 & 0/30 & 575 & 1.00 & 760,000 & 1,100 & 0/30 \\
+  \texttt{nes (nes2000)} & 10 & 499 & 1.00 & 370,000 & 780 & 0/30 & 389 & 1.00 & 330,000 & 830 & 0/30 \\
+  \texttt{kidscore\_\allowbreak{}interaction\_\allowbreak{}c2 (kidiq\_\allowbreak{}with\_\allowbreak{}mom\_\allowbreak{}work)} & 5 & 498 & 1.00 & 220,000 & 960 & 0/15 & 615 & 1.00 & 220,000 & 810 & 0/15 \\
+  \texttt{nes (nes1972)} & 10 & 496 & 1.00 & 3,200,000 & 2,900 & 0/30 & 482 & 1.00 & 2,600,000 & 3,700 & 0/30 \\
+  \texttt{garch11 (garch)} & 4 & 491 & 1.00 & 21 & 1.6 & 0/12 & 384 & 1.00 & 21 & 2.6 & 0/12 \\
+  \texttt{GLM\_\allowbreak{}Binomial\_\allowbreak{}model (GLM\_\allowbreak{}Binomial)} & 3 & 491 & 1.00 & 110,000 & 9,400 & 0/9 & 536 & 1.00 & 97,000 & 11,000 & 0/9 \\
+  \texttt{Rate\_\allowbreak{}1\_\allowbreak{}model (Rate\_\allowbreak{}1)} & 1 & 479 & 1.00 & 7,300 & 5,300 & 0/3 & 415 & 1.00 & 13,000 & 5,400 & 0/3 \\
+  \texttt{nes (nes1988)} & 10 & 470 & 1.00 & 1,900,000 & 2,600 & 0/30 & 527 & 1.00 & 1,800,000 & 2,000 & 0/30 \\
+  \texttt{nes (nes1984)} & 10 & 468 & 1.00 & 2,500,000 & 3,200 & 0/30 & 564 & 1.00 & 1,900,000 & 2,900 & 0/30 \\
+  \texttt{nes (nes1992)} & 10 & 463 & 1.00 & 3,100,000 & 4,300 & 0/30 & 553 & 1.00 & 2,600,000 & 2,300 & 0/30 \\
+  \texttt{Rate\_\allowbreak{}5\_\allowbreak{}model (Rate\_\allowbreak{}5)} & 1 & 462 & 1.00 & 21,000 & 17,000 & 0/3 & 425 & 1.00 & 50,000 & 21,000 & 0/3 \\
+  \texttt{mesquite} & 8 & 456 & 1.00 & 2,000 & 53 & 0/24 & 461 & 1.00 & 2,400 & 80 & 0/24 \\
+  \texttt{dogs} & 3 & 448 & 1.00 & 670 & 140 & 0/9 & 406 & 1.00 & 990 & 150 & 0/9 \\
+  \texttt{logmesquite (mesquite)} & 8 & 415 & 1.00 & 2,400 & 55 & 0/24 & 342 & 1.00 & 2,300 & 51 & 0/24 \\
+  \texttt{nes (nes1996)} & 10 & 406 & 1.00 & 1,700,000 & 2,400 & 0/30 & 451 & 1.00 & 1,900,000 & 2,500 & 0/30 \\
+  \texttt{kidscore\_\allowbreak{}momhsiq (kidiq)} & 4 & 402 & 1.00 & 180,000 & 950 & 0/12 & 594 & 1.00 & 180,000 & 700 & 0/12 \\
+  \texttt{sesame\_\allowbreak{}one\_\allowbreak{}pred\_\allowbreak{}a (sesame)} & 3 & 402 & 1.00 & 42,000 & 650 & 0/9 & 471 & 1.00 & 42,000 & 760 & 0/9 \\
+  \texttt{logearn\_\allowbreak{}interaction\_\allowbreak{}z (earnings)} & 5 & 401 & 1.00 & 1,200,000 & 2,500 & 0/15 & 470 & 1.00 & 1,500,000 & 3,900 & 0/15 \\
+  \texttt{Rate\_\allowbreak{}3\_\allowbreak{}model (Rate\_\allowbreak{}3)} & 1 & 398 & 1.00 & 1,700 & 660 & 0/3 & 457 & 1.00 & 2,200 & 1,100 & 0/3 \\
+  \texttt{log10earn\_\allowbreak{}height (earnings)} & 3 & 366 & 1.00 & 510,000 & 2,900 & 0/9 & 382 & 1.00 & 370,000 & 3,000 & 0/9 \\
+  \texttt{radon\_\allowbreak{}variable\_\allowbreak{}intercept\_\allowbreak{}centered (radon\_\allowbreak{}mn)} & 89 & 366 & 1.00 & 30 & 5.8 & 0/30 & 280 & 1.00 & 29 & 5.8 & 0/30 \\
+  \texttt{gp\_\allowbreak{}pois\_\allowbreak{}regr} & 13 & 360 & 1.00 & 7.5 & 1.3 & 0/30 & 132 & 1.01 & 7.4 & 0.82 & 1/30 \\
+  \texttt{logmesquite\_\allowbreak{}logvas (mesquite)} & 8 & 359 & 1.00 & 2,600 & 95 & 0/24 & 322 & 1.00 & 2,200 & 55 & 0/24 \\
+  \texttt{kidscore\_\allowbreak{}momhs (kidiq)} & 3 & 349 & 1.00 & 91,000 & 520 & 0/9 & 414 & 1.00 & 81,000 & 920 & 0/9 \\
+  \texttt{kidscore\_\allowbreak{}mom\_\allowbreak{}work (kidiq\_\allowbreak{}with\_\allowbreak{}mom\_\allowbreak{}work)} & 5 & 349 & 1.00 & 210,000 & 1,000 & 0/15 & 364 & 1.00 & 290,000 & 1,200 & 0/15 \\
+  \texttt{logmesquite\_\allowbreak{}logva (mesquite)} & 5 & 349 & 1.00 & 1,700 & 65 & 0/15 & 384 & 1.00 & 2,000 & 58 & 0/15 \\
+  \texttt{eight\_\allowbreak{}schools\_\allowbreak{}noncentered (eight\_\allowbreak{}schools)} & 10 & 346 & 1.00 & 46 & 1.3 & 0/30 & 592 & 1.00 & 37 & 1.9 & 0/30 \\
+  \texttt{logmesquite\_\allowbreak{}logvash (mesquite)} & 7 & 342 & 1.00 & 3,000 & 120 & 0/21 & 312 & 1.00 & 2,400 & 110 & 0/21 \\
+  \texttt{dogs\_\allowbreak{}hierarchical (dogs)} & 2 & 340 & 1.00 & 450 & 110 & 0/6 & 444 & 1.00 & 420 & 140 & 0/6 \\
+  \texttt{earn\_\allowbreak{}height (earnings)} & 3 & 338 & 1.00 & 380,000 & 1,700 & 0/9 & 329 & 1.00 & 630,000 & 2,900 & 0/9 \\
+  \texttt{diamonds} & 26 & 334 & 1.00 & 110,000 & 2,100 & 0/30 & 256 & 1.00 & 95,000 & 2,700 & 0/30 \\
+  \texttt{wells\_\allowbreak{}dist100\_\allowbreak{}model (wells)} & 2 & 315 & 1.00 & 32,000 & 14,000 & 0/6 & 294 & 1.00 & 35,000 & 15,000 & 0/6 \\
+  \texttt{radon\_\allowbreak{}partially\_\allowbreak{}pooled\_\allowbreak{}centered (radon\_\allowbreak{}mn)} & 88 & 315 & 1.00 & 24 & 3.9 & 0/30 & 171 & 1.00 & 23 & 4.3 & 0/30 \\
+  \texttt{kidscore\_\allowbreak{}momiq (kidiq)} & 3 & 300 & 1.00 & 72,000 & 1,000 & 0/9 & 349 & 1.00 & 90,000 & 1,200 & 0/9 \\
+  \texttt{logearn\_\allowbreak{}interaction (earnings)} & 5 & 297 & 1.00 & 200,000 & 3,300 & 0/15 & 235 & 1.00 & 170,000 & 2,600 & 0/15 \\
+  \texttt{logearn\_\allowbreak{}height (earnings)} & 3 & 278 & 1.00 & 530,000 & 2,900 & 0/9 & 313 & 1.00 & 350,000 & 2,400 & 0/9 \\
+  \texttt{logearn\_\allowbreak{}height\_\allowbreak{}male (earnings)} & 4 & 265 & 1.00 & 580,000 & 2,400 & 0/12 & 269 & 1.00 & 690,000 & 2,600 & 0/12 \\
+  \texttt{lotka\_\allowbreak{}volterra (hudson\_\allowbreak{}lynx\_\allowbreak{}hare)} & 8 & 255 & 1.00 & 40 & 17 & 0/24 & -- & -- & -- & -- & -- \\
+  \texttt{dugongs\_\allowbreak{}model (dugongs)} & 4 & 247 & 1.00 & 14 & 3.8 & 0/12 & 374 & 1.00 & 20 & 7.5 & 0/12 \\
+  \texttt{logearn\_\allowbreak{}logheight\_\allowbreak{}male (earnings)} & 4 & 231 & 1.00 & 74,000 & 3,200 & 0/12 & 236 & 1.00 & 73,000 & 4,400 & 0/12 \\
+  \texttt{accel\_\allowbreak{}gp (mcycle\_\allowbreak{}gp)} & 66 & 213 & 1.00 & 6.5 & 0.72 & 3/30 & -- & -- & -- & -- & -- \\
+  \texttt{wells\_\allowbreak{}dist (wells)} & 2 & 210 & 1.00 & 38,000 & 17,000 & 0/6 & 192 & 1.00 & 30,000 & 13,000 & 0/6 \\
+  \texttt{blr (sblrc)} & 6 & 196 & 1.00 & 12,000 & 160 & 0/18 & 259 & 1.00 & 15,000 & 150 & 0/18 \\
+  \texttt{nes\_\allowbreak{}logit\_\allowbreak{}model} & 2 & 192 & 1.00 & 5,800 & 2,200 & 0/6 & 214 & 1.00 & 8,700 & 3,500 & 0/6 \\
+  \texttt{blr (sblri)} & 6 & 190 & 1.00 & 12,000 & 170 & 0/18 & 165 & 1.00 & 11,000 & 210 & 0/18 \\
+  \texttt{surgical\_\allowbreak{}model (surgical)} & 14 & 185 & 1.00 & 11 & 3.2 & 0/30 & 175 & 1.00 & 7.8 & 2.8 & 0/30 \\
+  \texttt{radon\_\allowbreak{}variable\_\allowbreak{}intercept\_\allowbreak{}slope\_\allowbreak{}noncentered (radon\_\allowbreak{}mn)} & 175 & 181 & 1.00 & 870 & 4.2 & 0/30 & 148 & 1.00 & 870 & 4.3 & 0/30 \\
+  \texttt{kidscore\_\allowbreak{}interaction (kidiq)} & 5 & 180 & 1.00 & 170,000 & 1,100 & 0/15 & 221 & 1.00 & 250,000 & 750 & 0/15 \\
+  \texttt{kilpisjarvi (kilpisjarvi\_\allowbreak{}mod)} & 3 & 176 & 1.00 & 1,200 & 96 & 0/9 & 154 & 1.00 & 1,400 & 110 & 0/9 \\
+  \texttt{radon\_\allowbreak{}variable\_\allowbreak{}slope\_\allowbreak{}noncentered (radon\_\allowbreak{}mn)} & 89 & 161 & 1.00 & 9,600 & 3.0 & 0/30 & 181 & 1.00 & 11,000 & 5.3 & 0/30 \\
+  \texttt{radon\_\allowbreak{}hierarchical\_\allowbreak{}intercept\_\allowbreak{}noncentered (radon\_\allowbreak{}mn)} & 90 & 142 & 1.00 & 28 & 2.0 & 0/30 & 252 & 1.00 & 27 & 2.6 & 0/30 \\
+  \texttt{irt\_\allowbreak{}2pl} & 144 & 84 & 1.01 & 2.3 & 0.95 & 1/30 & 79 & 1.01 & 2.7 & 1.2 & 0/30 \\
+  \texttt{seeds\_\allowbreak{}centered\_\allowbreak{}model (seeds)} & 26 & 71 & 1.01 & 2.4 & 1.1 & 0/30 & 35 & 1.02 & 1.4 & 0.030 & 7/30 \\
+  \texttt{one\_\allowbreak{}comp\_\allowbreak{}mm\_\allowbreak{}elim\_\allowbreak{}abs} & 4 & 56 & 1.01 & 12 & 1.4 & 0/12 & -- & -- & -- & -- & -- \\
+  \texttt{seeds\_\allowbreak{}stanified\_\allowbreak{}model (seeds)} & 26 & 37 & 1.01 & 1.3 & 0.30 & 9/30 & 88 & 1.01 & 2.3 & 1.1 & 0/30 \\
+  \texttt{seeds\_\allowbreak{}model (seeds)} & 26 & 31 & 1.02 & 0.56 & 0.021 & 15/30 & 34 & 1.02 & 0.95 & 0.094 & 13/30 \\
+  \texttt{eight\_\allowbreak{}schools\_\allowbreak{}centered (eight\_\allowbreak{}schools)} & 10 & 21 & 1.04 & 1.5 & 0.11 & 11/30 & 13 & 1.07 & 1.4 & 0.084 & 11/30 \\
+  \texttt{pilots} & 18 & 17 & 1.10 & 21 & 0.67 & 1/30 & 8 & 1.36 & 2.4 & 1.1 & 0/30 \\
+  \texttt{GLMM\_\allowbreak{}Poisson\_\allowbreak{}model (GLMM\_\allowbreak{}Poisson)} & 45 & 14 & 1.07 & 1.2 & 0.48 & 11/30 & 13 & 1.05 & 0.71 & 0.035 & 18/30 \\
+  \texttt{hmm\_\allowbreak{}drive\_\allowbreak{}0 (bball\_\allowbreak{}drive\_\allowbreak{}event\_\allowbreak{}0)} & 6 & 8 & 1.07 & 4.2 & 0.35 & 3/18 & -- & -- & -- & -- & -- \\
+  \texttt{arma11 (arma)} & 4 & 4 & 42.09 & 1.0 & 1.0 & 0/12 & 4 & 43.83 & 1.0 & 1.00 & 1/12 \\
+}
