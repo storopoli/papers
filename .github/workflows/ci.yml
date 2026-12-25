@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 6 * * 1" # weekly, to catch new Typst, Lean and Mathlib releases
+    - cron: "17 6 * * 1" # weekly, to catch new Tectonic, Lean and Mathlib releases
   workflow_dispatch:
 
 permissions:
@@ -37,12 +37,13 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
           git config core.quotePath false
-          documents=$(git ls-files -- '*.typ')
+          # A document is a .tex file with a \documentclass, so files that it inputs don't count.
+          documents=$(git grep -l '^\\documentclass' -- '*.tex')
           projects=$(git ls-files -- '*/lean-toolchain' | xargs -r -n1 dirname)
           # Without a usable base (weekly run, force push), keep everything.
           if [[ -n $BASE ]] && changed=$(git diff --name-only --no-renames "$BASE" HEAD); then
             # A change to the checks themselves also keeps everything they check.
-            if ! grep -qE '^\.github/(workflows/ci\.yml|scripts/build-pdfs\.sh)' <<<"$changed"; then
+            if ! grep -qE '^\.github/(workflows/ci\.yml|scripts/(build-pdfs|install-tectonic)\.sh)' <<<"$changed"; then
               # Any file in a paper's folder can end up in its PDFs, such as data or references.
               documents=$(while IFS= read -r d; do
                 if grep -qF "${d%%/*}/" <<<"$changed"; then echo "$d"; fi
@@ -66,8 +67,8 @@ jobs:
 
   # One job per document, since an unzipped artifact can only hold a single file.
   # This way each PDF can be downloaded on its own.
-  typst:
-    name: Typst (${{ matrix.document }})
+  latex:
+    name: LaTeX (${{ matrix.document }})
     needs: changes
     if: needs.changes.outputs.documents != '[]'
     strategy:
@@ -80,7 +81,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+      - run: .github/scripts/install-tectonic.sh
+      # Tectonic downloads only the TeX files that a document uses. The preamble decides which
+      # ones those are, so a new preamble starts from an older cache and saves a new one.
+      - id: key
+        run: |
+          preamble=$(sed '/^\\begin{document}/q' "$DOCUMENT" | sha256sum | cut -d' ' -f1)
+          echo "version=$(tectonic --version | tr ' ' '-')" >>"$GITHUB_OUTPUT"
+          echo "preamble=$preamble" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/tectonic
+          key: ${{ steps.key.outputs.version }}-${{ steps.key.outputs.preamble }}
+          restore-keys: ${{ steps.key.outputs.version }}-
       - run: .github/scripts/build-pdfs.sh pdfs "$DOCUMENT"
       - uses: actions/upload-artifact@v7
         with:
@@ -104,24 +117,55 @@ jobs:
       PROJECT: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install elan
+      # The project's own build, saved only when the job passes. The key covers everything the
+      # job depends on, so an exact hit means that these same files already passed.
+      - id: build
+        uses: actions/cache@v6
+        with:
+          path: ${{ matrix.project }}/.lake/build
+          key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**', matrix.project), '.github/scripts/*lean*', '.github/workflows/ci.yml') }}
+          restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
+      - name: Decide whether to check
+        env:
+          PASSED: ${{ steps.build.outputs.cache-hit }}
+        run: |
+          # The weekly and manual runs check everything again.
+          if [[ $PASSED == true && $GITHUB_EVENT_NAME != schedule && $GITHUB_EVENT_NAME != workflow_dispatch ]]; then
+            echo "::notice::Already passed with the same files and Lean version, so not checked again"
+          else
+            echo "CHECK=true" >>"$GITHUB_ENV"
+          fi
+      - name: Install elan and link the dependencies
+        if: env.CHECK
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
             sh -s -- -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >>"$GITHUB_PATH"
-      # Only the project's own build. Mathlib comes from its own cache and is too big for this one.
-      - uses: actions/cache@v6
+          # All projects use the same Mathlib, so they can share one cache of its source.
+          mkdir -p ~/lake-packages "$PROJECT/.lake"
+          ln -s ~/lake-packages "$PROJECT/.lake/packages"
+      # Saved before the check downloads Mathlib's compiled files, which are too big to keep here.
+      - id: deps
+        if: env.CHECK
+        uses: actions/cache/restore@v6
         with:
-          path: ${{ matrix.project }}/.lake/build
-          key: lean-${{ env.VERSION }}-${{ matrix.project }}-${{ hashFiles(format('{0}/**/*.lean', matrix.project)) }}
-          restore-keys: lean-${{ env.VERSION }}-${{ matrix.project }}-
-      - run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
+          path: ~/lake-packages
+          key: lean-deps-${{ env.VERSION }}-${{ hashFiles('.github/scripts/fetch-lean-deps.sh') }}
+      - if: env.CHECK && steps.deps.outputs.cache-hit != 'true'
+        run: .github/scripts/fetch-lean-deps.sh "$PROJECT" "$VERSION"
+      - if: env.CHECK && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/lake-packages
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+      - if: env.CHECK
+        run: .github/scripts/check-lean.sh "$PROJECT" "$VERSION"
 
   # The one check that the rules on main require, since the other job names change with
   # what was touched. A skipped job is fine: it means that there was nothing for it to check.
   passed:
     name: CI passed
-    needs: [changes, typst, lean]
+    needs: [changes, latex, lean]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

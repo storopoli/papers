@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.Group.MinMax
+import Mathlib.Data.List.Nodup
+import Mathlib.Tactic.Ring
 
 /-!
 # The coin-tossing game: definitions and general lemmas

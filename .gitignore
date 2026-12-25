@@ -1,1 +1,12 @@
 *.pdf
+
+# Left behind by TeX tools other than Tectonic
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc

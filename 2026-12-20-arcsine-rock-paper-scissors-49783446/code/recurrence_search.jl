@@ -1,4 +1,4 @@
-# Is there a generating-function proof of Conjecture 5?  (notes/conjecture-5-attempt.typ)
+# Is there a generating-function proof of Conjecture 5?  (notes/conjecture-5-attempt.tex)
 #
 # If the number of paths on which Alice beats Bob satisfied a linear recurrence with polynomial
 # coefficients, positivity of the net count could be attacked through that recurrence.  This

@@ -1,5 +1,5 @@
 # Can the injection asked for by the refined conjecture, in its exchangeable form
-# (notes/conjecture-5-attempt.typ, "An exchangeable strengthening of (A)"), be a local move?
+# (notes/conjecture-5-attempt.tex, "An exchangeable strengthening of (A)"), be a local move?
 #
 # For a vector x of n real numbers and a level v, the losers are the orderings of x with
 # P⁺ = v < T⁺ and the winners are the orderings with T⁺ = v < P⁺.  For each family of moves

@@ -1,5 +1,5 @@
 # Exchangeable form of the game between Alice (P⁺) and Bob (T⁺); see the section
-# "An exchangeable strengthening" of notes/conjecture-5-attempt.typ.
+# "An exchangeable strengthening" of notes/conjecture-5-attempt.tex.
 #
 # For a vector x of n real increments, sum over all n! orderings of x and put
 #   N_A(x)    = #{P⁺ > T⁺} − #{P⁺ < T⁺},
