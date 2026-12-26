@@ -8,6 +8,8 @@ numbers. Some papers also have Lean proofs of part of their results.
 |---|---|---|---|
 | 2026-12-18 | Sharp tail bounds for adapted sums in terms of their compensators | [`2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7`](2026-12-18-adaptive-rare-event-probability-bounds-9b7386d7) | [arXiv:2612.33035 \[math.PR\]](https://arxiv.org/abs/2612.33035) |
 | 2026-12-20 | The arcsine laws play rock–paper–scissors | [`2026-12-20-arcsine-rock-paper-scissors-49783446`](2026-12-20-arcsine-rock-paper-scissors-49783446) | [arXiv:2612.36888 \[math.PR\]](https://arxiv.org/abs/2612.36888) |
+| 2026-12-22 | Selection explains no more than it rejects | [`2026-12-22-selection-bias-rejection-rate-a74241c9`](2026-12-22-selection-bias-rejection-rate-a74241c9) | |
+| 2026-12-22 | Two random balls meet at least two thirds of the time | [`2026-12-22-random-balls-56e68462`](2026-12-22-random-balls-56e68462) | |
 | 2026-12-24 | SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes | [`2026-12-24-score-corrected-posterior-quantiles`](2026-12-24-score-corrected-posterior-quantiles) | |
 
 ## Building

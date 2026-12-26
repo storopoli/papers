@@ -1,0 +1,5 @@
+rejected 0.01: bound 0.100, normal traits -0.0327, simulated -0.0322 (standard error about 0.0010)
+rejected 0.05: bound 0.224, normal traits -0.1052, simulated -0.1045 (standard error about 0.0010)
+rejected 0.10: bound 0.316, normal traits -0.1682, simulated -0.1672 (standard error about 0.0011)
+rejected 0.25: bound 0.500, normal traits -0.3032, simulated -0.3027 (standard error about 0.0012)
+rejected 0.50: bound 0.707, normal traits -0.4669, simulated -0.4652 (standard error about 0.0014)
