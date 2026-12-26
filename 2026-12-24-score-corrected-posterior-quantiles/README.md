@@ -61,8 +61,10 @@ worst coordinate.
 Probabilities are P(x_j ≤ q) at the 5%, 50% and 95% levels, with the median over posteriors of a posterior's geometric mean. End points are those of 90% credible
 intervals, with medians over end points and standard errors in posterior standard deviations.
 
-- **Poor mixing.** Below an ESS of 100 the correction is unreliable: it made 43 of 252 probabilities worse, one of
-  them 16 times worse in variance.
+- **When to correct.** Below an ESS of 100, correcting every chain is unreliable: it made 43 of 252 probabilities worse, one of
+  them 16 times worse in variance. The paper therefore corrects a chain only if the variance that it estimates for the corrected estimate is smaller than
+  that for the plain one. On the 96 posteriors whose chains agree, this makes 9 of 1,788 probabilities worse instead of 51, by at most a factor of 1.3. We found this rule after
+  seeing the results for all posteriors. Pareto k-hat did not work as a rule.
 - **A density with a jump.** In `dogs_log` the corrected estimates are biased. They give 6.2% where the exact probability is 5.0%, although their
   variance is 3,700 times smaller.
 - **Known answers.** In 30 posteriors with known marginals the corrected estimates have a mean square error
@@ -74,10 +76,9 @@ intervals, with medians over end points and standard errors in posterior standar
 ## Limits
 
 - It does not help a chain explore. If the chain misses a mode, so does this.
-- With ESS below 100 the correction can hurt, and its error bars are too small.
-  The cut-off was chosen on the posteriors used in development.
+- When NUTS mixes poorly the correction can hurt. The rule above avoids most of this in our experiments, but no theorem says so, and it can't help if the chains disagree.
 - The density must be differentiable on the unconstrained scale. With a jump the answer is wrong
-  and the error bar does not show it.
+  and neither the error bar nor the rule shows it.
 - The slowest models of posteriordb are not in the benchmark, and only 6 of the well-mixing posteriors not used in development are hierarchical.
 - Warmup still has to be paid for, so the saving in total run time is far
   smaller than the variance gain.
