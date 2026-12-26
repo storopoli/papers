@@ -1,5 +1,6 @@
-% Version for the Bulletin of the Brazilian Mathematical Society. paper.tex is the arXiv version.
-% This one adds the affiliations and the "Statements and Declarations" that the journal requires.
+% Version for Mathematika. paper.tex is the arXiv version. They differ in the affiliations and in the
+% account of AI use: the journal requires a Methodology text in or right after the introduction, which
+% replaces the section "Use of AI".
 \documentclass[11pt]{amsart}
 
 \usepackage[utf8]{inputenc}
@@ -150,6 +151,16 @@ Dong, Li and Li \cite{dong2014} proved distribution-free inequalities for two in
 space with a common law, which compare the laws of $X + Y$ and $X - Y$. We searched for \Cref{thm:main} online, in papers and in
 contest problems, and did not find it. Given the geometric fact it takes one line, so we would not
 be surprised to learn that it is known.
+
+\paragraph{Methodology.}
+This paper was written with the assistance of Anthropic's Claude (Opus 5.6). Separate agents in Claude Code
+checked the drafts for errors, and the drafts were then revised. The Lean proofs and Julia code were written
+using Claude Code. The author initially drafted, reviewed, verified and proofread the manuscript, and takes
+full responsibility for its content.
+
+One proof relies on a computer: \Cref{prop:six} (b) rests on an exact integer computation by a Julia program.
+\Cref{tab:gauss} comes from numerical integration. The other proofs are complete as printed, and most of them have
+also been checked in Lean 4. \Cref{sec:check} says which ones, and links to the code.
 
 \section{Four points, three pairings}\label{sec:four}
 
@@ -492,23 +503,6 @@ $10^7$ samples up to sampling error. \Cref{prop:six} (b) rests on the Julia prog
 the program agrees with direct enumeration, and for the law on $64$ points with a simulation. This program and the one for
 \Cref{tab:gauss} and the simulation of \Cref{prop:gauss} are at
 \url{https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/code}.
-
-\section*{Use of AI}
-
-This paper was written with the assistance of Anthropic’s Claude (Opus 5.6). Separate
-agents in Claude Code checked the drafts for errors, and the drafts were then revised. The Lean proofs
-and Julia code were written using Claude Code. The author initially drafted, reviewed, verified and proofread
-the manuscript, and takes full responsibility for its content.
-
-\section*{Statements and Declarations}
-
-\noindent\textbf{Funding.} No funding was received for this work.
-
-\noindent\textbf{Competing interests.} The author has no competing interests to declare that are relevant to the
-content of this article.
-
-\noindent\textbf{Data and code availability.} The Lean proofs, the Julia programs and their output are at
-\url{https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462}.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
