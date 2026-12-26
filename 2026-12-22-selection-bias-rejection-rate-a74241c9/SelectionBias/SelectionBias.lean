@@ -617,8 +617,8 @@ lemma W_eq (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) {φ ψ : X × Y → ℝ}
   have : 1 - α ≠ 0 := by linarith
   field_simp; ring
 
-/-- Formula (6). -/
-lemma formula6 (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
+/-- Formula (9). -/
+lemma group_cov (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
     let p := cov[f, row ν w; μ]; let q := cov[g, col μ w; ν]; let s := α * (1 - α)
     W μ ν w f₁ g₂ = -(p * q) / s ∧ W μ ν w f₁ f₁ = Var[f; μ] - p ^ 2 / s ∧
       W μ ν w g₂ g₂ = Var[g; ν] - q ^ 2 / s := by
@@ -653,7 +653,7 @@ lemma formula6 (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) 
 /-- Theorem 3. -/
 theorem theorem3 (hw : Rule w) (hα : 0 < α) (hα1 : α < 1) (hf : MemLp f 2 μ) (hg : MemLp g 2 ν) :
     W μ ν w f₁ g₂ ^ 2 ≤ max α (1 - α) * W μ ν w f₁ f₁ * W μ ν w g₂ g₂ := by
-  obtain ⟨a, b, c⟩ := formula6 hw hα hα1 hf hg
+  obtain ⟨a, b, c⟩ := group_cov hw hα hα1 hf hg
   have s0 : 0 < α * (1 - α) := mul_pos hα (sub_pos.2 hα1)
   have h := mul_le_mul_of_nonneg_left (pq_bound hw hf hg) (inv_nonneg.2 (sq_nonneg (α * (1 - α))))
   rw [a, b, c]
@@ -675,7 +675,7 @@ lemma or_equality {G : Set X} {H : Set Y} (hG : MeasurableSet G) (hH : Measurabl
     .of_forall fun z ↦ by simp
   have hf : AEMeasurable (G.indicator (1 : X → ℝ)) μ := (measurable_const.indicator hG).aemeasurable
   have hg : AEMeasurable (H.indicator (1 : Y → ℝ)) ν := (measurable_const.indicator hH).aemeasurable
-  have e := formula6 (μ := μ) (ν := ν) (f := G.indicator 1) (g := H.indicator 1) (rule_or hG hH)
+  have e := group_cov (μ := μ) (ν := ν) (f := G.indicator 1) (g := H.indicator 1) (rule_or hG hH)
   simp only [c, ← covariance_self hf, ← covariance_self hg, cov_ind hG hG i i, cov_ind hH hH j j,
     inter_self, cov_ind hG hG i (.of_forall (row_or (ν := ν) hH)),
     cov_ind hH hH j (.of_forall (row_or (ν := μ) hG)), rate_or hG hH] at e

@@ -7,7 +7,7 @@ import SelectionBias
 #print axioms Rule.assoc
 #print axioms theorem2
 #print axioms cube
-#print axioms formula6
+#print axioms group_cov
 #print axioms theorem3
 #print axioms theorem3_attained
 #print axioms cov_ge

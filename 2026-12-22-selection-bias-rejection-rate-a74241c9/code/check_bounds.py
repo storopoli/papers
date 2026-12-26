@@ -224,7 +224,7 @@ def theorem5(trials):
 
 
 def worst_pair(trials):
-    """Formulas (8) and (9), from q alone."""
+    """Formulas (11) and (12), from q alone."""
     bad = 0
     for _ in range(trials):
         c = F(RNG.randint(1, 20), 20)
@@ -328,7 +328,7 @@ if __name__ == "__main__":
     print(f"Theorem 1, two traits in Y: {vec[0]} cases, {vec[1]} violations")
     print(f"Theorem 3: {t3a[0] + t3b[0]} cases, {t3a[1] + t3b[1]} violations, "
           f"largest ratio to the bound {float(max(t3a[2], t3b[2])):.4f}")
-    print(f"Lemma 4 on 40000 rules, formula (6) on the {t3a[4] + t3b[4]} with 0 < alpha < 1: "
+    print(f"Lemma 4 on 40000 rules, formula (9) on the {t3a[4] + t3b[4]} with 0 < alpha < 1: "
           f"{t3a[3] + t3b[3]} failures")
     print(f"Lemma 6: {l6a[0] + l6b[0]} cases, {l6a[1] + l6b[1]} violations")
     print(f"Theorem 5: {t5a[2] + t5b[2]} cases with a negative correlation, out of {t5a[0] + t5b[0]}, "

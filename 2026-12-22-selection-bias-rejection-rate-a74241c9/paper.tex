@@ -53,7 +53,7 @@
 \email{jose@storopoli.com}
 \keywords{selection bias, Berkson's paradox, collider bias, maximal correlation, association inequalities}
 \subjclass[2020]{62H20, 60E15, 62D05}
-\date{January 2027}
+\date{December 2026}
 
 \begin{document}
 \begin{abstract}
@@ -63,16 +63,14 @@ limited by the share of the population that was turned away. If a fraction $1 - 
 rejected, and a higher value of one trait never lowers anybody's chance of admission, then
 among the admitted neither trait explains more than a fraction \mbox{$1 - \alpha$} of the variance of
 the other, whatever the distributions and however the traits are coded. Rejecting one person
-in a hundred can therefore create a correlation of $0.1$, and no more. The proof is a few lines
-long. The bound on the correlation of two real traits also follows from an inequality of Fei and
-Ferreira Pinto. New, as far as we know, are the bounds for arbitrary codings of both traits, the case of
+in a hundred can therefore create a correlation of $0.1$, and no more. The bound on the correlation of
+two real traits also follows from an inequality of Fei and Ferreira Pinto. New, as far as we know, are the bounds for arbitrary codings of both traits, the case of
 equality, and a bound for arbitrary rules. Equality holds only for the rule ``admit whoever has at least one
 of two qualities''. For a rule with no monotonicity at all, the partial correlation of the two
 traits given admission is at most $\sqrt{\max(\alpha, 1 - \alpha)}$, and this is sharp too. If nobody
 is admitted at a rate above $\beta$, the first bound improves to $1 - \alpha/\beta$. We also treat
 traits that are associated in the population. If both help with admission, selection cannot push
-their correlation below $-\sqrt{1 - \alpha}$, but it can raise it from almost $0$ to $1$. The
-theorems are checked in Lean 4.
+their correlation below $-\sqrt{1 - \alpha}$, but it can raise it from almost $0$ to $1$.
 \end{abstract}
 \maketitle
 
@@ -111,16 +109,16 @@ $b(Y) \le \beta$ almost surely. We can always take $\beta = 1$, and always $\bet
 \begin{theorem}\label{thm:main}
 Suppose that $w(x, y)$ is nondecreasing in $y$ for every $x$. Let $f$ and $g$ be measurable
 functions such that $f(X)$ and $g(Y)$ have finite variance among the admitted. Then
-\begin{align*}
-  \Vs (\Es [f(X) \mid Y]) &\le \mleft(1 - \frac{\alpha}{\beta}\mright) \, \Vs f(X), \\
-  \Vs (\Es [g(Y) \mid X]) &\le \mleft(1 - \frac{\alpha}{\beta}\mright) \, \Vs g(Y), \\
-  \Rs (f(X), g(Y))^2 &\le 1 - \frac{\alpha}{\beta},
-\end{align*}
-the last one when neither variance is zero. In particular all three hold with the
+\begin{align}
+  \Vs (\Es [f(X) \mid Y]) &\le \mleft(1 - \frac{\alpha}{\beta}\mright) \, \Vs f(X), \label{eq:fromY} \\
+  \Vs (\Es [g(Y) \mid X]) &\le \mleft(1 - \frac{\alpha}{\beta}\mright) \, \Vs g(Y), \label{eq:fromX} \\
+  \Rs (f(X), g(Y))^2 &\le 1 - \frac{\alpha}{\beta}, \label{eq:corr}
+\end{align}
+where \eqref{eq:corr} needs both variances to be positive. In particular all three hold with the
 rejected share $1 - \alpha$ on the right.
 \end{theorem}
 
-The left side of the first line is the variance explained by the best possible prediction of
+The left side of \eqref{eq:fromY} is the variance explained by the best possible prediction of
 $f(X)$ from $Y$, linear or not. So the theorem bounds an $R^2$, and the title is its short form.
 
 It can also be read backwards. If two traits are independent in the population and have
@@ -130,24 +128,22 @@ has to argue that at least a quarter of the population was turned away. (In a fi
 is sampling error on top of this.)
 
 A part of \Cref{thm:main} is known. Fei and Ferreira Pinto \cite{fei2025} study random walks on the hypercube,
-and an inequality of theirs implies the third line when $g$ is nondecreasing. So the
+and an inequality of theirs implies \eqref{eq:corr} when $g$ is nondecreasing. So the
 bound of $0.1$ for the correlation of two real traits is a consequence of their work, although they do not
-speak of selection. For nondecreasing $g$ the second line follows as well. As far as we know, the
+speak of selection. For nondecreasing $g$ the bound \eqref{eq:fromX} follows as well. As far as we know, the
 following is new.
 
 \begin{itemize}
-  \item The second and third lines of \Cref{thm:main} for functions $g$ that are not monotone, and the first line.
-    The best prediction of $f(X)$ need not be monotone in $Y$, even if $f$ is, so the first line
+  \item The bounds \eqref{eq:fromX} and \eqref{eq:corr} for functions $g$ that are not monotone, and the bound \eqref{eq:fromY}.
+    The best prediction of $f(X)$ need not be monotone in $Y$, even if $f$ is, so \eqref{eq:fromY}
     does not follow from the known case directly. (If $w$ is monotone in both traits, one can exchange
-    them. Then the first line with $1 - \alpha$ on the right is known for monotone $f$.)
+    them. Then \eqref{eq:fromY} with $1 - \alpha$ on the right is known for monotone $f$.)
   \item \Cref{thm:equality}, which says that the example of the school is the only kind of example where the
     bound $1 - \alpha$ is attained.
   \item \Cref{thm:partial}, a sharp bound for rules that need not be monotone. It is about the partial
     correlation given admission, and it rests on an inequality for the two admission rates,
     \Cref{lem:cube}.
 \end{itemize}
-
-\Cref{sec:related} says in more detail what is theirs and what is ours.
 
 In practice two traits are rarely independent. \Cref{thm:assoc} is about traits that are \emph{associated} in
 the population. This is more than being positively correlated; \Cref{sec:assoc} has the definition, and
@@ -186,16 +182,15 @@ $(w(x, Y) - w(x, Y'))(w(x', Y) - w(x', Y')) \ge 0$. Putting the three displays t
 \[
   2 \alpha R \ge \frac{1}{\beta} \mathrm{E} [D \, a(X) a(X')] = \frac{2 \alpha^2}{\beta} V,
 \]
-that is, $R \ge (\alpha/\beta) V$. Since $\Vs (\Es [f(X) \mid Y]) = V - R$, this is the first line of
-\Cref{thm:main}.
+that is, $R \ge (\alpha/\beta) V$. Since $\Vs (\Es [f(X) \mid Y]) = V - R$, this is \eqref{eq:fromY}.
 
-For the other two lines, put $h(Y) = \Es [f(X) \mid Y]$. Then
+For \eqref{eq:fromX} and \eqref{eq:corr}, put $h(Y) = \Es [f(X) \mid Y]$. Then
 $\Cs (f(X), g(Y)) = \Cs (h(Y), g(Y))$, and by the Cauchy--Schwarz inequality
 \begin{equation}\label{eq:cs}
   \Cs (f(X), g(Y))^2 \le \Vs h(Y) \cdot \Vs g(Y) \le \mleft(1 - \frac{\alpha}{\beta}\mright) \, \Vs f(X) \cdot \Vs g(Y).
 \end{equation}
-This is the third line. Now choose $f(X) = \Es [g(Y) \mid X]$. The covariance on the left becomes
-$\Vs f(X)$, and dividing by it gives the second line. (If it is zero, there is nothing to prove.) \hfill\qedsymbol
+This is \eqref{eq:corr}. Now choose $f(X) = \Es [g(Y) \mid X]$. The covariance on the left becomes
+$\Vs f(X)$, and dividing by it gives \eqref{eq:fromX}. (If it is zero, there is nothing to prove.) \hfill\qedsymbol
 
 There is another way to read this proof. Start from an admitted person with $X = x$. Draw $Y$ from
 its law among the admitted with this $x$, and then draw $X''$ from the law of $X$ among the admitted
@@ -256,7 +251,7 @@ For the other, take $\beta = 1$ and suppose that every inequality of the last se
 equality. Let $H = \{y : b(y) = 1\}$, which is an upper set because $b$ is nondecreasing. We leave out
 ``almost every'' where no confusion can arise. The equalities say three things.
 
-\begin{enumerate}
+\begin{enumerate}[label=(\roman*)]
   \item By \eqref{eq:within}, if $y \notin H$ then $f$ takes a single value on the people $x$ with $w(x, y) > 0$.
   \item By \eqref{eq:assoc}, if $f(x) \ne f(x')$ then $\mathrm{E}[w(x, Y) w(x', Y)] = a(x) a(x')$.
   \item By \eqref{eq:cs}, $g(Y)$ is an affine function of $\Es [f(X) \mid Y]$.
@@ -281,7 +276,7 @@ the third point $g$ has one value on $H$ and one off $H$.
 \end{proof}
 
 With $g(Y) = \Es [f(X) \mid Y]$ or $f(X) = \Es [g(Y) \mid X]$, the theorem also describes the cases of
-equality in the first two lines of \Cref{thm:main} when $\beta = 1$.
+equality in \eqref{eq:fromY} and \eqref{eq:fromX} when $\beta = 1$.
 
 The bound $1 - \alpha/\beta$ is attained as well. Take an or-rule and keep each person that it
 admits with probability $\beta$, independently. The law of the admitted does not change, the
@@ -602,14 +597,14 @@ $\ind\{g \ge t\}$, and because $b(Y) \le \beta$,
   P_*(f(X) \ge s, g(Y) \ge t) \ge P_*(f(X) \ge s) \, P(g(Y) \ge t)
   \ge \frac{\alpha}{\beta} \, P_*(f(X) \ge s) \, P_*(g(Y) \ge t),
 \]
-so \eqref{eq:fei} holds with $c = \alpha/\beta$. Their theorem, applied to $f$ and to $-f$, gives the third
-line of \Cref{thm:main} for arbitrary $f$ and nondecreasing $g$. With $f(X) = \Es [g(Y) \mid X]$ it gives the
-second line for nondecreasing $g$. It does not give the first line, because the best
+so \eqref{eq:fei} holds with $c = \alpha/\beta$. Their theorem, applied to $f$ and to $-f$, gives
+\eqref{eq:corr} for arbitrary $f$ and nondecreasing $g$. With $f(X) = \Es [g(Y) \mid X]$ it gives
+\eqref{eq:fromX} for nondecreasing $g$. It does not give \eqref{eq:fromY}, because the best
 prediction of $f(X)$ need not be monotone in $Y$. For instance, let $X$ and $Y$ be uniform on $\{0, 1, 2\}$.
 Admit everybody with $X = 0$, those with $X = 1$ if $Y = 2$, and those with $X = 2$ if $Y \ge 1$. Let $f$ be the
 indicator of $X = 2$. Then the prediction is $0$, $1/2$ and
 $1/3$ for $Y = 0, 1, 2$. Only if $X$ is real, $w$ is monotone in both arguments and $f$ is monotone can we
-exchange the roles of $X$ and $Y$. Then the first line follows as well, but with a bound for $a(X)$ in
+exchange the roles of $X$ and $Y$. Then \eqref{eq:fromY} follows as well, but with a bound for $a(X)$ in
 place of $\beta$. As far as we know the rest of \Cref{thm:main} is new, and so are the case of equality and \Cref{thm:partial}. Equality in
 \Cref{lem:fei} is a different matter, since it is attained by laws that do not come from or-rules
 (their Example 4).

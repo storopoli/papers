@@ -22,18 +22,18 @@ the admitted.
 
 | Paper | Lean |
 |---|---|
-| Theorem 1, all three lines, with `β` | `theorem1` |
+| Theorem 1, bounds (1), (2) and (3), with `β` | `theorem1` |
 | Chebyshev's inequality, for the hypothesis `ha` of `theorem1` | `Rule.assoc` |
 | Theorem 2, both directions | `theorem2` |
 | Lemma 4 | `cube` |
-| Formula (6) | `formula6` |
+| Formula (9) | `group_cov` |
 | Theorem 3 | `theorem3` |
 | Theorem 3, equality for every `α` in `(0, 1)` | `theorem3_attained` |
 | Lemma 6 (Fei and Ferreira Pinto), with essentially the proof in the paper | `cov_ge` |
 | Theorem 5, for any number of associated traits | `theorem5` |
 | Independent traits are associated (Harris's inequality) | `Assoc.one`, `Assoc.prod` |
 
-The Lean statements differ in form from the printed ones. `theorem1` assumes `ha`, which is formula (3),
+The Lean statements differ in form from the printed ones. `theorem1` assumes `ha`, which is formula (6),
 and `Rule.assoc` derives it for monotone rules when `Y` is real or takes values in any other linear
 order. `theorem5` is about two nondecreasing functions of any number of associated traits.
 Correlations are written without division, as `cov² ≤ c · Var · Var` in Theorems 1 to 3 and as
@@ -44,22 +44,22 @@ values in `[0, 1]`, which is the same as all bounded measurable ones after resca
 
 ## How the proofs are organized
 
-- **Theorem 1.** `pair` is the computation with two independent copies. `R` is what is lost in (2) and in
-  the Cauchy-Schwarz step (4), `Q` is what is lost in (3), and `slack` adds up the losses exactly.
+- **Theorem 1.** `pair` is the computation with two independent copies. `R` is what is lost in (5) and in
+  the Cauchy-Schwarz step (7), `Q` is what is lost in (6), and `slack` adds up the losses exactly.
 - **Theorem 2.** A squared correlation of `1 - α` means that nothing is lost, so `R` and `Q` vanish. The
   rest follows the paper.
 - **Theorem 3.** `poly` is the inequality for three numbers at the end of the proof of Lemma 4.
-  `pq_bound` is the theorem in terms of `p` and `q`, and `formula6` translates it.
+  `pq_bound` is the theorem in terms of `p` and `q`, and `group_cov` translates it.
 - **Lemma 6.** `hoeffding` is Hoeffding's formula, and `quantile` gives a nonincreasing function on
   `(0, 1)` with a given law. `V` computes the paper's `V` from `u` and from a number in `(0, 1)` that plays
-  the role of `c W`. `worst` and `draws` are (8) and (9), and `model` puts the worst pair together.
+  the role of `c W`. `worst` and `draws` are (11) and (12), and `model` puts the worst pair together.
 - **Theorem 5.** The proof checks the hypothesis of Lemma 6.
 
 ## What is not proved
 
 - The remarks after the proof of Theorem 1: Doeblin's condition, the list of extensions, and the
   exchange of the two traits.
-- The minus sign in formula (5). `theorem2` is about the square of the correlation.
+- The minus sign in formula (8). `theorem2` is about the square of the correlation.
 - The closed formula at the end of the proof of Lemma 4. `poly` shows directly that the sum of the
   three terms is not negative.
 - The bound on the mutual information in Section 4.
@@ -68,7 +68,7 @@ values in `[0, 1]`, which is the same as all bounded measurable ones after resca
   `../code/check_bounds.py` computes them exactly for some values.
 - The upper bound for traits `X` and `-Y` that are associated (end of Section 5).
 - Pitt's theorem that normal traits with a nonnegative correlation are associated. It is only quoted.
-- The claims after the proof of Theorem 2: equality in the first two lines of Theorem 1, that the
+- The claims after the proof of Theorem 2: equality in (1) and (2), that the
   bound `1 - α/β` is attained by an or-rule followed by a coin toss, and the other example of equality.
 - The example with `X = Y` in Section 4. `../code/check_bounds.py` computes it exactly.
 - The formula for normal traits and the numbers in Section 6. `../code/gaussian.py` compares the
