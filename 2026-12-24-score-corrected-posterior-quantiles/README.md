@@ -1,4 +1,4 @@
-# SQUIRREL: posterior quantiles and credible intervals from the gradients that HMC already computes
+# SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes
 
 **S**core-corrected **QU**antiles and **I**ntervals by **R**eusing **RE**corded
 **L**og-density gradients.
@@ -39,70 +39,50 @@ combination of coordinates. It is for this simple version, not for the fitted me
 
 ## Results
 
-"Gain" is the variance of the plain estimate divided by the variance of the corrected one, over
-40 independent chains of 1,000 draws, for P(x_j ≤ q) at the 5%, 50% and 95% quantiles. The gain of a
-posterior is the geometric mean over its quantiles. ESS is the worst coordinate's, per 1,000 draws.
+The benchmark has 106 posteriors from posteriordb, sampled with Stan at its default settings: 40 independent chains of 1,000 draws each. We used 75
+of the posteriors while we developed the method, and the other 31 played no part in it.
 
-Posteriors with ESS of at least 100:
+"Gain" is the variance of the plain estimate over the 40 chains divided by the variance of the corrected one: how many times as many draws the plain
+estimate would need for the same precision. The table has the 87 posteriors where NUTS mixes well, with an effective sample size (ESS) of at least 100 per 1,000 draws in the
+worst coordinate.
 
-| Sampler | Posteriors | Median gain | Smallest | Quantiles made worse |
-|---|---|---|---|---|
-| Stan, default settings | 65 | 12,000 | 6.5 | 3 of 1,155 |
-| Turing.jl, default settings | 61 | 35,000 | 7.4 | 1 of 1,071 |
-| Our own NUTS, used to develop the method (blocks of 4 long chains) | 66 | 19,000 | 6.5 | 1 of 1,176 |
+| | Posteriors | Gain, probabilities | Made worse | Gain, end points | Standard error, plain | corrected |
+|---|---|---|---|---|---|---|
+| **Used in development** | | | | | | |
+| linear regressions | 36 | 180,000 | 0 of 645 | 3,900 | 0.087 | 0.0014 |
+| hierarchical | 9 | 42 | 0 of 270 | 27 | 0.076 | 0.0134 |
+| other | 19 | 1,200 | 6 of 216 | 640 | 0.093 | 0.0039 |
+| **Not used in development** | | | | | | |
+| linear regressions | 1 | 250 | 0 of 30 | 150 | 0.074 | 0.0101 |
+| hierarchical | 6 | 40 | 2 of 180 | 19 | 0.080 | 0.0175 |
+| other | 16 | 2,200 | 0 of 195 | 4,200 | 0.086 | 0.0011 |
+| **All** | 87 | 5,500 | 8 of 1,536 | 1,500 | 0.086 | 0.0022 |
 
-These medians are driven by linear regressions, which are more than half of the collection. By type
-of model, with Stan, for the end points of 90% credible intervals:
+Probabilities are P(x_j ≤ q) at the 5%, 50% and 95% levels, with the median over posteriors of a posterior's geometric mean. End points are those of 90% credible
+intervals, with medians over end points and standard errors in posterior standard deviations.
 
-| | Posteriors | Median gain, end points | Standard error, plain | corrected |
-|---|---|---|---|---|
-| linear regressions | 36 | 3,300 | 0.088 | 0.0015 |
-| hierarchical | 9 | 31 | 0.080 | 0.014 |
-| other | 20 | 450 | 0.089 | 0.0038 |
-| all | 65 | 2,000 | 0.088 | 0.0021 |
-
-Standard errors are in posterior standard deviations.
-
-**Posteriors not used in development.** We ran the unchanged method on 31 more posteriors from posteriordb, chosen by a rule that we wrote
-down before sampling from them ([protocol](https://github.com/storopoli/squirrel-benchmarks/blob/main/heldout/PROTOCOL.md)). Of these, 22 have an ESS of at least 100:
-
-| | Posteriors | Median gain | Median gain, end points | Standard error, plain | corrected |
-|---|---|---|---|---|---|
-| hierarchical | 5 | 45 | 44 | 0.073 | 0.012 |
-| other | 16 | 2,500 | 4,300 | 0.082 | 0.0012 |
-| all, with one linear regression | 22 | 860 | 470 | 0.081 | 0.0034 |
-
-One of their 375 quantiles was made worse. In one of the 22, `dogs_log`, the density has a jump and the corrected estimates are biased: they give
-6.2% where the exact probability is 5.0%, although their variance is 3,700 times smaller.
-
-**Stein reweighting and thinning.** On 105 posteriors we compared with seven versions of reweighting and thinning by the kernel Stein
-discrepancy. Where the ESS is at least 100 (87 posteriors), the best version has a median gain in mean square error of 1.9, and SQUIRREL is better in all
-but one posterior. Where the ESS is below 100, the best version in hindsight beats SQUIRREL in 4 of 11 posteriors, but never by much.
-
-Below an ESS of 100 the correction is unreliable: with Stan it made 36 of 162 quantiles worse, one of
-them 47 times worse in variance.
-
-Other findings: in 30 posteriors with known marginals the corrected estimates have a mean square error
-about 570,000 times smaller (median), and a tiny bias from the numerical integration. For linear regressions most
-of the gain comes from directions that vary with x; for the other models these add much less. Reading the quantiles off the fitted reference without step 2 has the same
-median gain, but can be 240 times worse than the plain estimate.
-
-The rules for judging the Stan and Turing runs were written before their results:
-`stan/PROTOCOL.md` and `turing/PROTOCOL.md` in the [benchmark repository](https://github.com/storopoli/squirrel-benchmarks).
+- **Poor mixing.** Below an ESS of 100 the correction is unreliable: it made 43 of 252 probabilities worse, one of
+  them 16 times worse in variance.
+- **A density with a jump.** In `dogs_log` the corrected estimates are biased. They give 6.2% where the exact probability is 5.0%, although their
+  variance is 3,700 times smaller.
+- **Known answers.** In 30 posteriors with known marginals the corrected estimates have a mean square error
+  about 600,000 times smaller (median), and a tiny bias from the numerical integration.
+- **Stein reweighting and thinning.** Where NUTS mixes well, the best of seven versions has a median gain in mean square error of 1.8, and SQUIRREL is better in all
+  but 1 posterior.
+- **Cost.** O(nd²) operations per coordinate for n draws of d parameters, whatever the number of observations.
 
 ## Limits
 
 - It does not help a chain explore. If the chain misses a mode, so does this.
 - With ESS below 100 the correction can hurt, and its error bars are too small.
-  The cut-off was chosen after seeing failures in the first benchmark.
+  The cut-off was chosen on the posteriors used in development.
 - The density must be differentiable on the unconstrained scale. With a jump the answer is wrong
   and the error bar does not show it.
-- Most results are for the 75 posteriors that the method was developed on. The test on others has only 22 that mix well, and leaves out nine
-  that were too slow to sample.
+- The slowest models of posteriordb are not in the benchmark, and only 6 of the well-mixing posteriors not used in development are hierarchical.
 - Warmup still has to be paid for, so the saving in total run time is far
   smaller than the variance gain.
-- For posterior means, quadratic control variates have the larger median gain (30,000 against
-  10,000 with Stan), though ours is better for 183 of 295 coordinates.
+- For posterior means, quadratic control variates have the larger median gain (34,000 against
+  3,900), though ours is better for 197 of 362 coordinates.
 - Simplex and correlation-matrix entries are not covered; monotone transforms are.
 
 ## Prior work
@@ -150,7 +130,7 @@ Not found in any of these, so possibly new:
   "unlikely to be helpful" for indicator functions.
 - Learning both u and ρ from the same run, with cross-fitting and a safeguard.
 - The variance bound (π/8)·D, uniform in q. It is a short step from the known lemma.
-- The 75-posterior benchmark.
+- The benchmark.
 
 ## Formal verification
 
