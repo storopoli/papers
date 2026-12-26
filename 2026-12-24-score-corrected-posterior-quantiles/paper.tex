@@ -1,0 +1,912 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
+\usepackage{newtxtext,newtxmath} % Times for the text and the math
+\usepackage{mleftright}
+\usepackage{microtype}
+\DeclareMicrotypeSet[protrusion]{notmono}{family={rm*,sf*}} % program names and options stay out of the margin
+\UseMicrotypeSet[protrusion]{notmono}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array,longtable}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{doi} % links the DOIs in the bibliography
+\usepackage{cleveref}
+
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+% After a \subsection that a \paragraph follows at once: keeps the two on one page.
+\newcommand{\keepnext}{\leavevmode\par\nobreak\vskip\medskipamount\@nobreaktrue}
+\makeatother
+
+\tolerance=1000 \emergencystretch=2em % looser lines rather than text in the margin
+
+\hypersetup{
+  colorlinks,
+  allcolors=[HTML]{1D4F91},
+  pdftitle={SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes},
+  pdfauthor={Jose Storopoli},
+  pdfkeywords={Markov chain Monte Carlo, Hamiltonian Monte Carlo, credible intervals, control variates, Stein's method},
+}
+
+\makeatletter % the caption of the long table, set like the other captions
+\def\LT@makecaption#1#2#3{\LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{\normalsize\noindent{\scshape #2}.\enspace #3\endgraf\vskip\baselineskip}\hss}}}
+\makeatother
+\hyphenation{CmdStan}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+% Without this, cleveref calls lemmas and propositions theorems in TeX Live 2025, arXiv's default.
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/thebibliography/begin}{\interlinepenalty=10000 }
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\Div}{div}
+
+% The numbers in the text and in the tables come from storopoli/squirrel-benchmarks. Its
+% estimator/latex_numbers.jl writes numbers.tex and data/. \val{x} prints the number called x, and \gainrow{x} a row of the table of gains.
+\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{No number called #1 in numbers.tex}\fi}
+\input{numbers}
+\newcommand{\rulerow}[1]{\val{rulerow.#1}}
+\newcommand{\gainrow}[1]{\val{row.#1}}
+
+\definecolor{blue}{HTML}{1F5FA8}
+\definecolor{orange}{HTML}{C4501B}
+\definecolor{green}{HTML}{4C8C4A}
+
+\title[SQUIRREL: posterior quantiles from recorded gradients]{SQUIRREL: posterior quantiles and credible intervals \\ from the gradients that Hamiltonian Monte Carlo already computes}
+\author{Jose Storopoli}
+\email{jose@storopoli.com}
+\keywords{Markov chain Monte Carlo, Hamiltonian Monte Carlo, credible intervals, control variates, Stein's method}
+\subjclass[2020]{62F15, 65C05, 62-08}
+\date{December 2026}
+
+\begin{document}
+\begin{abstract}
+Credible intervals from Markov chain Monte Carlo are noisy: fit a model twice and their end points differ.
+SQUIRREL (score-corrected quantiles and intervals by reusing recorded log-density gradients) makes them more precise without more draws.
+Hamiltonian Monte Carlo and its No-U-Turn sampler (NUTS) compute the gradient of the log posterior density at every draw and discard it.
+After the run we use these gradients to correct the quantiles of one parameter at a time.
+With Stan's default settings we ran $40$ chains of $1{,}000$ draws on \val{stan.posteriors} posteriors from posteriordb. On the \val{stan.good_posteriors} that mixed well,
+the median standard error of an end point of a $90\%$ credible interval was \val{stan.inv_plain_sd} posterior standard deviations with the usual estimate and \val{stan.inv_corr_sd} with ours.
+NUTS alone would need about \val{stan.ends_median} times the draws to match this: \val{stan.linear_ends_median} for linear regressions, \val{stan.hierarchical_ends_median} for hierarchical models, where group effects and their standard deviations can gain far less, and \val{stan.other_ends_median} for the others.
+For single probabilities, the best of eight versions of Stein reweighting and thinning has a median gain of \val{stein.all_good_top_mse_median} in mean square error. On the \val{normal.all_posteriors} posteriors that allow it, a normal approximation with corrected mean and variance has \val{normal.all_median}, and our method \val{normal.all_squirrel}.
+When NUTS mixes poorly the correction can do harm, so each chain decides by its estimated variances whether to use it, a rule chosen after seeing the results. On the \val{rules.agree_posteriors} posteriors with $\hat{R} \le 1.05$ this leaves \val{rules.agree_gain_worse} of \val{rules.agree_probabilities} probabilities less precise, instead of \val{rules.agree_always_worse}. If the density has a jump, the correction is biased.
+The identity is known in molecular simulation. For a basic form we prove that the variance per independent draw of a corrected probability $\PP(x \le q)$ is at most $\pi/8$ times the whitened Fisher divergence between the posterior and a normal distribution,
+for every $q$ and every linear combination $x$ of the parameters. The proofs are checked in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Bayesian analyses often report posterior medians and equal-tailed credible intervals, and these are
+quantiles. When the posterior is sampled with Markov chain Monte Carlo (MCMC), a quantile is
+estimated by sorting the draws \cite{chen1999}, and a probability $\PP(x_j \le q)$ by the fraction of the draws with $x_j \le q$. We call these the \emph{plain} estimates. Their error falls like $1/\sqrt{n}$ for $n$ independent draws. With $1{,}000$ independent draws the
+standard error of the $97.5\%$ quantile of a normal posterior is about $8\%$ of a posterior standard
+deviation. An error of this size rarely changes a conclusion, but it does change the digits in a table, and
+two runs of the same model print two different intervals.
+
+Most Bayesian software samples with Hamiltonian Monte Carlo (HMC), usually in the form of the No-U-Turn sampler (NUTS) of \cite{hoffman2014}. NUTS is the main sampler of Stan
+\cite{carpenter2017}, the default for continuous parameters in PyMC \cite{abrilpla2023}, the sampler that nutpie implements \cite{seyboldt2026}, and is available in Turing \cite{ge2018}. It computes the gradient of the log posterior density
+at every draw, uses it to move, and throws it away. From the draws and their gradients one can
+compute, after the run, corrected quantiles and credible intervals with a much smaller variance. No
+further gradients are needed, and since the sampler is not touched, the full set of posterior draws is still there for everything else.
+We call the method SQUIRREL, for \emph{score-corrected quantiles and intervals by reusing recorded
+log-density gradients}, because it hoards gradients. \Cref{fig:method} gives an overview.
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize, >={Stealth[length=2mm]}, line width=0.6pt,
+      box/.style={draw=blue, rounded corners=2pt, align=center, inner sep=4pt, minimum height=1.5cm},
+      half/.style={draw=black!55, minimum width=1.7cm, minimum height=0.75cm, inner sep=0pt}]
+    \node[half, fill=blue!16] (a) at (0, 0.375) {half A};
+    \node[half, fill=blue!4] (b) at (0, -0.375) {half B};
+    \node[align=center, above] at (0, 0.8) {draws $x^{(i)}$ and\\gradients $s^{(i)}$};
+    \node[box, text width=3.4cm] (fit) at (4.0, 1.3) {\textbf{fit on A}\\regress $s_j$ on the other gradients and on $x_j$: direction $u$, reference $\rho$};
+    \node[box, text width=3.9cm] (avg) at (4.25, -1.3) {\textbf{average over B}\\$F(q)$ minus the mean of\\$f_q(x_j) \, (u \cdot s + \Div u - r(x_j))$};
+    \node[box, text width=2.9cm] (guard) at (9.0, -1.3) {\textbf{safeguard}\\weight from $0$, the plain estimate, to $1$};
+    \node[box, text width=2.1cm] (solve) at (12.7, -1.3) {\textbf{solve}\\$\hat{P}(q) = \alpha$\\for $q$};
+    \draw[->, blue] (a.east) -| ++(0.5, 0.925) -- (fit.west);
+    \draw[->, blue] (b.east) -| ++(0.5, -0.925) -- (avg.west);
+    \draw[->, blue] (4.0, 0.5) -- (4.0, -0.5) node[midway, right, black] {$u$, $\rho$, $F$, $f_q$};
+    \draw[->, blue] (fit.east) -| (guard.north) node[pos=0.75, right, black, align=left] {judged on draws of A\\that a trial fit has not seen};
+    \draw[->, blue] (avg) -- (guard);
+    \draw[->, blue] (guard) -- (solve);
+  \end{tikzpicture}
+  \caption{Overview of SQUIRREL. The two halves of a chain also swap roles, and $\hat{P}(q)$ is the mean of the two results; $\alpha$ is the level of the quantile. The plain estimate sorts the draws $x_j^{(i)}$ and discards the gradients. Nothing is evaluated in the model after the run. The chain uses the result if its estimated variance is smaller than that of the plain estimate and the two do not differ too much.}\label{fig:method}
+\end{figure}
+
+
+The identity behind the method is not new. In molecular simulation the
+gradient of the log density is the force on the particles, and forces have been used to estimate
+densities for two decades \cite{adib2005,rotenberg2020}. Basner and Jarzynski \cite{basner2008} write a marginal density as a reference density, which one may choose freely, plus a correction. We start from the version of Purohit,
+Schultz and Kofke \cite{purohit2019}; our quantile
+version is its integral. The general direction field that we use goes back to den Otter \cite{denotter2000}, and Zhang and
+Ma \cite{zhangma2012} use it for densities. In one dimension the identity is also known in Stein's method \cite{leyswan2013}, and without a reference it has been used in tests of goodness of fit \cite{betsch2021}.
+
+Gradients have been used on MCMC output in statistics too. They help to judge convergence \cite{fan2006} and to move a sampler between modes \cite{chopin2012}. For posterior means, gradients serve
+as control variates \cite{assaraf1999,mira2013,oates2017,south2023}, and Papamarkou, Mira and Girolami \cite{papamarkou2014} point out that HMC has already computed them. For probabilities, and hence for quantiles, such control variates
+have not looked promising: when the interest is in an indicator function, South and Sutton write in their survey \cite{south2024}, gradient-based
+control variates ``are unlikely to be helpful''. An exception is a recent method for tail probabilities, which needs a special sampler \cite{titsias2026}. For the polynomial control
+variates that are used in practice we find the same if they are applied to the indicator: quadratic ones are worth about \val{stan.good_paired_q_zv2} times as many draws, and linear ones less. They do much better if they correct the mean and the variance and one reads the probability off a normal distribution, but this is biased when the marginal is not normal (\Cref{sec:means}). The correction in this paper is a control variate of the same type, but its function is neither a polynomial nor a kernel expansion. It solves a one-dimensional equation that contains the indicator, and it gains far more (\Cref{sec:means}).
+
+As far as we know, the following is new.
+
+\begin{enumerate}
+  \item The identity is used to reduce the variance of posterior quantiles and credible intervals.
+  \item The reference density and the direction field are fitted together, by one regression on one half of the chain, and used in the identity on the other half, with a safeguard for the
+    cases where this goes wrong and a rule by which a chain decides whether to use the result (\Cref{sec:method}). Zhang and Ma \cite{zhangma2012} already take a reference from the same simulation, and the regression is known in molecular coarse-graining as force matching \cite{izvekov2005,noid2008}, also with a fitted projection of the forces \cite{kramer2023}. There the fit is the end product, whereas here the identity removes its bias.
+  \item For a basic form of the method with a normal reference, the variance of the corrected probability $\PP(x_j \le q)$ has a bound that holds for every $q$ at once, in terms of the Fisher
+    divergence between the posterior and that normal distribution (\Cref{sec:bound}). It is a short step from a bound of Ley and Swan \cite{leyswan2013} on the distance between two distribution functions.
+  \item The method is benchmarked with Stan on \val{stan.posteriors} posteriors, of which \val{stan.new_all} played no part in the development of the correction (\Cref{sec:results}), and compared with
+    Stein reweighting and thinning (\Cref{sec:reweighting}) and with control variates (\Cref{sec:means}) on the same draws.
+\end{enumerate}
+
+Every numbered statement in the paper has been proved in the Lean theorem prover \cite{moura2021} with its library
+Mathlib \cite{mathlib2020}. \Cref{sec:lean} says what the formal proofs leave out.
+
+\section{The identity}
+
+Let $p$ be the posterior density on $\RR^d$ and $s = \nabla \log p$ its score. Models with constrained parameters
+are sampled on an unconstrained scale, for example $\log \sigma$ instead of $\sigma$, and $p$ is
+the density on that scale. Quantiles pass through monotone transformations, so a quantile of $\log \sigma$
+gives the one of $\sigma$. A decreasing transformation turns the $\alpha$ quantile into the $1 - \alpha$ quantile.
+
+Fix a coordinate $j$ and a point $q \in \RR$. We want $P = \PP_p(x_j \le q)$. Choose any
+\emph{reference}: a positive differentiable probability density $\rho$ on the line, with distribution function $F$
+and score $r = (\log \rho)'$. Put
+\begin{equation}\label{eq:stein}
+  f_q(x) = \frac{F(\min(x, q)) - F(x) F(q)}{\rho(x)}.
+\end{equation}
+This solves the Stein equation
+\begin{equation}\label{eq:steineq}
+  f'_q(x) + r(x) f_q(x) = \ind(x \le q) - F(q), \quad x \ne q,
+\end{equation}
+as one checks by differentiating; see \cite{chenshao2005} for the normal case and \cite{anastasiou2023} for the
+many uses of such equations in statistics. It is the only continuous solution for which $f_q \rho$ vanishes at $\pm \infty$, and for a normal reference it is bounded
+(\Cref{lem:stein}). It is positive, because $F$ lies strictly between $0$ and $1$.
+
+\begin{theorem}[after \cite{purohit2019} and \cite{zhangma2012}]\label{thm:identity}
+Let $p$ be positive and differentiable on $\RR^d$, and let $u$ be a differentiable vector field with $u_j = 1$. If $f_q(x_j) r(x_j)$ and, for every $k$, each of
+$f_q(x_j) u_k$, $f_q(x_j) u_k s_k$ and $f_q(x_j) \partial_k u_k$ is integrable under $p$, then
+\begin{equation}\label{eq:identity}
+  \PP_p(x_j \le q) = F(q) - \EE_p [f_q(x_j) (u \cdot s + \Div u - r(x_j))].
+\end{equation}
+The same holds for a linear combination $a \cdot x$ in place of $x_j$, with a constant $u$ such that $a \cdot u = 1$, if $f_q(a \cdot x)$ and $f_q(a \cdot x)(u \cdot s - r(a \cdot x))$ are integrable.
+\end{theorem}
+
+\begin{proof}
+The divergence of $f_q(x_j) \, p \, u$ is $(f'_q(x_j) + f_q(x_j) (u \cdot s + \Div u)) p$, because $u_j = 1$. It integrates to
+zero, since the field and its divergence are integrable, and the field is continuous with its only kink at $x_j = q$. So
+$\EE_p [f'_q(x_j) + f_q(x_j) (u \cdot s + \Div u)] = 0$. Replace $f'_q$ by means of \eqref{eq:steineq}. For $a \cdot x$, change variables linearly so that it becomes a coordinate.
+\end{proof}
+
+It is not enough that the expectation in \eqref{eq:identity} exists. If $d = 2$, $j = 1$, $p$ and $\rho$ are standard normal and $u = (1, F(x_2)/\rho(x_2))$, the bracket $u \cdot s + \Div u - r(x_j)$ is $1$ everywhere, and
+the right-hand side is too small. We call $u$ the \emph{direction field}, or the direction. The method uses polynomial directions. With them the field $f_q(x_j) \, p \, u$ is integrable when $f_q$ is bounded and $p$ has a few moments, and the identity then holds whenever the expectation exists. But the expectation itself need not exist. In a hierarchical model with $\theta_k \sim N(\mu, \tau^2)$ and a prior density for $\tau$ that is positive at zero,
+$\partial \log p/\partial \theta_k$ is of size $1/\tau$, and its absolute value has an infinite mean under the posterior. The term under the expectation in \eqref{eq:identity} then has no mean for almost any direction. \Cref{sec:limits} returns to this case and to densities with a jump, for which the identity fails and the gradients do not show it.
+
+The reference does not have to resemble the posterior. A poor $\rho$ or a poor $u$ makes the variance of the estimate
+large, sometimes larger than that of the plain estimate, but the identity stays exact as long as its terms are integrable. When both are good the bracket is small at every draw, and so is the error of its average (\Cref{fig:draw_values}).
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+        group style={group size=2 by 1, horizontal sep=0.9cm, yticklabels at=edge left}, width=6.1cm, height=4.4cm, scale only axis,
+        xmin=-3.4, xmax=3.4, ymin=-0.12, ymax=1.12, ytick={0, 0.5, 1}, tick align=outside, tick pos=left,
+        ymajorgrids, grid style={line width=0.3pt, black!16}, xlabel={$x_j$, standardised}, ylabel={},
+        tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-1ex, text depth=0.25em},
+        legend style={draw=black!30, font=\scriptsize}, legend cell align=left]
+      \nextgroupplot[title={linear regression}, ylabel={value for one draw}]
+      \addplot[only marks, mark=x, mark size=0.045cm, orange, opacity=0.8] table[x=x, y=plain] {data/illustration_typical.tsv};
+      \addplot[only marks, mark=*, mark size=0.03cm, blue, opacity=0.6] table[x=x, y=corrected] {data/illustration_typical.tsv};
+      \nextgroupplot[title={hierarchical model}]
+      \addplot[only marks, mark=x, mark size=0.045cm, orange, opacity=0.8] table[x=x, y=plain] {data/illustration_hard.tsv}; \addlegendentry{plain, $\ind(x_j \le q)$}
+      \addplot[only marks, mark=*, mark size=0.03cm, blue, opacity=0.6] table[x=x, y=corrected] {data/illustration_hard.tsv}; \addlegendentry{corrected}
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Why the corrected average is less noisy. Both estimates of $\PP_p(x_j \le q)$ are averages over the draws of a chain, here with the median of $x_j$ as $q$. The plain one averages zeros and ones. The corrected one averages the values $F(q) - f_q(x_j)(u \cdot s + \Div u - r(x_j))$, with $\rho$ and $u$ fitted as in \Cref{sec:method}, and most of these lie near the answer.
+    Left: the log residual standard deviation in a linear regression (\texttt{kidscore\_momhs}). The corrected values have a standard deviation of \val{illustration.typical_sd}, and the zeros and ones have one of $0.5$. Right: the same parameter in a hierarchical model (\texttt{radon\_hierarchical\_intercept\_noncentered}), where the corrected values have one of \val{illustration.hard_sd}. Each panel shows every second draw of one chain.}\label{fig:draw_values}
+\end{figure}
+
+To see how this relates to \cite{purohit2019}, take $u$ to be the $j$-th unit vector and differentiate
+\eqref{eq:identity} in $q$. Since $\partial f_q(x)/\partial q = \rho(q)(\ind(q \le x) - F(x)) / \rho(x)$, the marginal density $p_j$ satisfies
+\[
+  p_j(q) = \rho(q) - \EE_p \mleft[\frac{\rho(q)}{\rho(x_j)} (\ind(q \le x_j) - F(x_j)) (s_j - r(x_j))\mright],
+\]
+which is the identity behind the estimator of their Equations (16)--(18), with a different integration constant: they work in a periodic box, whereas here the
+density vanishes at infinity.
+
+\subsection{How to choose the reference and the direction}
+
+Write $T = u \cdot s + \Div u$. The same integration by parts with a smooth function $\varphi$ in
+place of $f_q$ gives, under similar conditions,
+\begin{equation}\label{eq:score}
+  \EE_p [\varphi(x_j) T] = -\EE_p [\varphi' (x_j)],
+\end{equation}
+so the average of $T$ given $x_j$ is the score of the marginal density $p_j$, whichever $u$ was chosen. This too is known. In molecular simulation it is the formula for the mean force along a reaction coordinate, for a general direction field in \cite{denotter2000}, \cite{ciccotti2005} and Equation (5) of \cite{zhangma2012}; see also Lemma 1 of \cite{fan2006} for a unit vector, and Equations (10)--(11) of \cite{chopin2012} for functions of $x$ other than a coordinate.
+The natural reference is therefore the
+marginal itself. With it, what remains in the bracket of \eqref{eq:identity} is the part of $T$ that
+$x_j$ does not explain, and a good direction $u$ makes this part small. Both can be found by one least-squares fit.
+
+\begin{proposition}[the fit is score matching]\label{prop:fit}
+Let $r$ be differentiable. If \eqref{eq:score} holds for $\varphi = r$ and the terms are integrable, then
+\[
+  \EE_p [(T - r(x_j))^2] = \EE_p [T^2] + \EE_p [r(x_j)^2 + 2 r' (x_j)].
+\]
+\end{proposition}
+
+\begin{proof}
+Expand the square and use \eqref{eq:score} for the cross term.
+\end{proof}
+
+The last term is twice the objective of Hyvärinen's score matching \cite{hyvarinen2005}. For a fixed direction, regressing $T$ on
+functions of $x_j$ thus fits the reference to the marginal density without knowing that density or its
+normalising constant. For a fixed reference, least squares over the direction minimises the mean square of the bracket in \eqref{eq:identity}.
+
+In molecular simulation this fit is called force matching \cite{izvekov2005,noid2008}. Its minimiser is the mean force, whatever projection of the forces is used, if the divergence term is included \cite{kalligiannaki2015}, and Krämer et al.~\cite{kramer2023} choose a constant projection by least squares to reduce the noise.
+
+\section{A bound on the variance}\label{sec:bound}
+
+Let $\rho$ be the normal density with mean $m_j$ and variance $\Sigma_{j j}$ for some
+$m \in \RR^d$ and positive definite $\Sigma$, and let $u = \Sigma e_j / \Sigma_{j j}$, where $e_j$ is the $j$-th unit vector. We call this the \emph{basic form}. It is the best choice
+when $p$ is normal with mean $m$ and covariance $\Sigma$. Let
+\begin{equation}\label{eq:D}
+  g(x) = s(x) + \Sigma^{-1}(x - m), \quad D = \EE_p [g \cdot \Sigma g].
+\end{equation}
+The vector $g$ is the difference between the score of $p$ and that of the normal distribution, and $D$ is their Fisher
+divergence after whitening. A sampler that adapts its mass matrix by the method of \cite{seyboldt2026}, as nutpie
+does, minimises a divergence of this kind.
+
+\begin{lemma}[Lemma 2.2 of \cite{chenshao2005}]\label{lem:stein}
+If $\rho$ is the standard normal density, then $0 < f_q(x) \le \sqrt{2 \pi}/4$ for all $q$ and $x$.
+\end{lemma}
+
+\begin{theorem}\label{thm:bound}
+Let $p$ be positive and differentiable and let $D$ be finite. For every point $q$ and every coordinate $j$,
+$F(q) - f_q(x_j) (u \cdot s - r(x_j))$ has mean $\PP_p(x_j \le q)$ and variance at most $(\pi/8) D$ under $p$. The same
+holds when $x_j$ is replaced by any linear combination $a \cdot x$ with $a \ne 0$, with $u = \Sigma a/(a \cdot \Sigma a)$ and $\rho$ normal with mean $a \cdot m$ and
+variance $a \cdot \Sigma a$.
+\end{theorem}
+
+\begin{proof}
+Let $\varsigma^2 = a \cdot \Sigma a$. By substitution, $u \cdot s - r(a \cdot x) = (a \cdot \Sigma g)/\varsigma^2$. Rescaling \Cref{lem:stein}
+gives $0 < f_q \le \varsigma \sqrt{2 \pi}/4$. The variance is at most the second moment, so it is at most
+$(2 \pi/16) \, \EE[(a \cdot \Sigma g)^2]/\varsigma^2$. By the Cauchy--Schwarz inequality $(a \cdot \Sigma g)^2 \le \varsigma^2 \, (g \cdot \Sigma g)$. In particular $f_q$ is bounded and the bracket is square integrable, so \Cref{thm:identity} applies and gives the mean.
+\end{proof}
+
+The constant is known. In one dimension Ley and Swan \cite{leyswan2013} combine the bound of \Cref{lem:stein} with the Fisher divergence to bound the largest difference between the distribution functions of $p$ and $\rho$ by $(\sqrt{2 \pi}/4) \sqrt{D}$. That is a bound on the mean of the bracket times $f_q$, and \Cref{thm:bound} bounds its second moment. For a different estimator, which needs an independent Metropolis sampler, Liu, Dellaportas and Titsias \cite{liu2026} bound the variance for all bounded functions at once by the Kullback--Leibler divergence.
+
+For a normal posterior with mean $m$ and covariance $\Sigma$ we have $g = 0$, and every single draw gives the exact answer. In general one number, which can be estimated from the draws,
+bounds the variance of the estimated distribution functions of all linear combinations at all points. The plain estimate $\ind(x_j \le q)$ has
+variance $P(1 - P)$ per draw, which does not get smaller as the posterior becomes more normal, but $D$ does.
+In a regular model with $N$ observations the posterior score differs from that of its normal limit by a relative
+amount of order $N^{-1/2}$, so $D$ should be of order $1/N$. We have not proved this, but
+\Cref{sec:scaling} checks it numerically.
+
+Four things limit what the bound says. First, it concerns the estimated probability; the variance of the quantile itself is roughly that of the probability divided by $p_j(q)^2$, and so is large in the tails, where $p_j(q)$ is small. Second, it guarantees an improvement on
+the plain estimate only if $(\pi/8) D < P(1 - P)$, and $D$ adds up over all coordinates. For a single linear combination the proof gives the smaller bound $(\pi/8) \, \EE_p[(a \cdot \Sigma g)^2]/(a \cdot \Sigma a)$, which does not add up. Third, $D$ can be infinite, as in the hierarchical model above, although every estimate of it from draws is finite. Fourth, the bound is for the basic form and independent draws. The method of the next section learns the reference and the direction, and has no such bound.
+
+\section{The method}\label{sec:method}
+
+Given a chain of $n$ draws $x^{(1)}, \dots, x^{(n)}$ and their scores, we estimate the quantiles of one coordinate in seven steps. Their constants were fixed during development, before we sampled the \val{stan.new_all} posteriors that played no part in it. Those of the rule at the end of this section were chosen later, after we had seen all results (\Cref{sec:poor}). All are the same everywhere in this paper.
+
+\paragraph{1. Split.}
+Cut the chain into a first and a second half. Fit on one half and average on the other, then swap the halves and
+take the mean of the two results.
+
+\paragraph{2. Fit.}
+Standardise each coordinate with the mean and standard deviation of the fitting half; write $z_k$ for the standardised
+coordinates and $t_k$ for the scores on that scale. Regress $t_j$ by ridge regression on
+
+\begin{itemize}
+  \item direction terms, for every $k \ne j$: the small set has only $t_k$; the middle set adds $1 + t_k z_k$ and $t_k z_j$; the large set also adds
+    $z_j(1 + t_k z_k)$ and $t_k(z_j^2 - 1)$;
+  \item functions of $z_j$: either $1, z_j$ or $1, z_j, \tanh z_j, 1/(1 + z_j^2), z_j/(1 + z_j^2)$.
+\end{itemize}
+
+Each direction term is $v t_k + \partial v/\partial z_k$ for some function $v$. Subtracting the fitted direction terms from $t_j$ therefore gives $u \cdot s + \Div u$ for a direction field $u$ as in
+\Cref{thm:identity}, and the fitted function of $z_j$ is the score $r$ of the reference. By \Cref{prop:fit} the regression finds both at once.
+
+The columns are scaled to unit mean square. The direction terms get a ridge penalty of $\lambda$ times the number of draws, with $\lambda$ equal to $10^{-6}$, $10^{-3}$ or $10^{-1}$, and the functions of $z_j$ are practically unpenalised ($10^{-9}$).
+To choose the set of directions, the set of functions and $\lambda$, we cut the fitting half into two parts of equal length, train all combinations on the first part and keep the one with the smallest squared error on the second part, among those with a coefficient of $z_j$ below $-10^{-3}$. If there is none, we take the small set, the functions $1, z_j$ and $\lambda = 10^{-6}$. A set of
+directions is left out if it alone has at least $n/4$ columns. The chosen combination is then fitted to the whole half.
+
+\paragraph{3. Integrate.}
+Integrate $r$ by the trapezoid rule on a grid from $-12$ to $12$ with step $0.01$, in standardised units, to get $\rho$ and $F$, and from the right to get $1 - F$, which keeps its precision in the upper tail. Interpolate linearly between grid points. Draws outside the grid are moved to its nearer end. If the fitted
+coefficient of $z_j$ is not below $-10^{-3}$, $\rho$ need not be a density, and we take the standard normal reference and keep the direction.
+
+\paragraph{4. Average.}
+Average \eqref{eq:identity} over the other half. We compute $f_q$ as $F(x)(1 - F(q))/\rho(x)$ for $x \le q$ and as $(1 - F(x))F(q)/\rho(x)$ for $x > q$, which avoids differences of nearly equal numbers. No density or normalising constant of $p$ is needed.
+
+\paragraph{5. Safeguard.}
+At each point $q$ the correction gets a weight $w$, which is computed inside the fitting half. Fit the chosen combination on the first part alone, standardised with the mean and standard deviation of that part. At the draws of the second part, compute the plain values $\ind(x_j \le q)$ and the corrected values, the terms that are averaged in step 4. Average both in batches of $b = \lfloor\sqrt{n/4}\rfloor$ draws, and let $V_0$ be the variance of the batch means of the plain values and $V_1$ that of the corrected values. If
+\[
+  V_1 < \frac{1}{4} \max(V_0, F(q)(1 - F(q))/b),
+\]
+then $w = 1$. The second term is the variance expected under the reference, for the case that few draws fall on one side of $q$. Otherwise $w$ is the number in $[0, 1]$ that minimises the variance of the batch means of $1 - w$ times the plain values plus $w$ times the corrected values. With $w = 0$ we get the plain estimate back. The second part has already served to choose the combination in step 2, so this test is a little optimistic. The draws that are averaged in step 4 play no role in it.
+
+\paragraph{6. Error bar.}
+The variance of the average over each half comes from batch means of the values with their weights, with
+batches of length $\lfloor\sqrt{n/2}\rfloor$ \cite{flegal2010}, and the two halves are treated as independent. The estimate is not confined to $[0, 1]$, and on chains that mix poorly it can fall outside.
+
+\paragraph{7. Quantile.}
+For the quantile at level $\alpha$ we solve $\hat{P}(q) = \alpha$, where $\hat{P}(q)$ is the estimate from the steps above. It need not increase with $q$, so there can be more than one solution. Fix the weights at their values for the plain quantile and start there. Move up if $\hat{P} < \alpha$ and down if $\hat{P} > \alpha$, in steps of a twentieth of the standard deviation of the chain's draws of $x_j$, until $\hat{P}$ crosses $\alpha$,
+and bisect the last step. The standard error of the solution is approximately that of
+$\hat{P}$ divided by the marginal density, as for ordinary MCMC quantiles \cite{doss2014} and for others found by inverting a corrected distribution function \cite{chu2012}. We estimate the density by the fitted reference at the solution, $\rho(z)/\sigma_j$ with the standard deviation $\sigma_j$ of step 2, averaged over the two halves.
+
+\begin{proposition}[cross-fitting]\label{prop:crossfit}
+Let $\theta$ be everything that is learned from the fitting half, and let $\psi_\theta(x)$ be the corrected value at
+the draw $x$. Suppose that each draw in the other half has distribution $p$ and is independent of $\theta$, that $\EE_p [\psi_\theta(x)] = P$ for every fixed $\theta$, and that $\psi_\theta(x)$ is integrable jointly in $\theta$ and $x$. Then the average of
+$\psi_\theta$ over the other half has mean $P$.
+\end{proposition}
+
+\begin{proof}
+Condition on $\theta$.
+\end{proof}
+
+This is the split estimator of \cite{oates2017,south2023}, used in both directions. \Cref{thm:identity} supplies the second assumption for every fitted reference, direction and weight for which its terms are integrable, because a weighted mean of two exact identities
+is exact. So at a fixed $q$, fitting causes no bias when the halves are independent and the integrals of step 3 are exact. The two halves of one
+Markov chain are not quite independent: the draws next to the cut are correlated. We test for bias in \Cref{sec:checks}.
+
+\paragraph{When to use the result.}
+The correction needs a chain that has explored the posterior, and it can fail when the chain mixes poorly or the posterior has heavy tails (\Cref{sec:limits}). Each chain therefore decides by the following \emph{rule} whether to use it. It uses the corrected $\hat{P}(q)$ only
+if two conditions hold. The estimated variance from step 6 must be smaller than that of the plain estimate, computed from the same draws in the same way. And the two estimates must differ by less than five standard errors of the plain one. Otherwise we keep the plain estimate.
+If few draws fall on one side of $q$, the variance of the plain estimate is underestimated and can even be zero. As in step 5 we therefore use a lower bound: the variance of its average over each half is taken to be at least $F(q)(1 - F(q))/(n/2)$.
+
+For a quantile we compare the two variances at the plain quantile. This comparison does not use the lower bound. The fraction of the draws below the corrected quantile must differ from $\alpha$ by less than five standard errors, which are those of the plain estimate at the plain quantile, with the lower bound. If step 7 finds no solution within $20$ standard deviations, we also keep the plain quantile.
+
+With several chains, we correct each chain by itself and average the results. The standard error of the average over $m$ chains is the square root of the sum of the squared standard errors, divided by $m$. Our experiments measure the precision of the estimate from one chain.
+
+\paragraph{Cost and storage.}
+Each half needs up to $18$ ridge regressions and two more fits, with at most $5(d - 1) + 5$ columns; \Cref{sec:cost} counts the operations. The
+gradients have to be kept, which doubles the storage. CmdStan writes them to a file when \texttt{diagnostic\_file} is set, which in CmdStanR and CmdStanPy is the option \texttt{save\_latent\_dynamics}, and
+in Turing a callback of a few lines can read them from the state of the sampler. Both store them with the opposite sign. With the right sign the average of $(x_j - \bar{x}_j) s_j$ over the draws is close to $-1$, by \eqref{eq:score}.
+
+\section{Experiments}\label{sec:results}
+
+\subsection{Design}\keepnext
+
+\paragraph{Posteriors.}
+We use \val{stan.posteriors} posteriors from posteriordb \cite{magnusson2024}, each a Stan program with its data, with between $1$ and \val{bench.largest_d} parameters. By our count \val{families.linear} are linear regressions, \val{families.hierarchical} are hierarchical models, and the other \val{families.other} include logistic regressions, time series, hidden Markov models and Gaussian processes.
+We used \val{stan.dev_all} of them while we developed the method. They comprise $57$ with reference draws in posteriordb and $18$ others, mostly hierarchical models that are harder to sample. The remaining \val{stan.new_all} played no part in the development of the correction, but we had seen their results when we found the rule for when to correct (\Cref{sec:poor}). \Cref{app:selection} says how we chose them.
+\Cref{tab:main} reports the two sets separately, because results on posteriors that shaped a method tend to flatter it. 
+\paragraph{Sampling.}
+We ran CmdStan 2.40.0 at its default settings: NUTS with $1{,}000$ warmup iterations, which are discarded, and $1{,}000$ sampling iterations per chain. Each posterior got $40$ independent chains, each with its own warmup and random starting values.
+We read the gradients from the diagnostic file that CmdStan can write, and had it print $18$ digits instead of $8$. \Cref{app:selection} lists the compiler options.
+
+\paragraph{What we estimate.}
+For each posterior we take up to $10$ coordinates, evenly spaced in Stan's order from the first to the last, and the levels $5\%$, $50\%$ and $95\%$, and for each level the point $q$ that is the quantile of all chains together. Each chain gives a plain estimate of $\PP_p(x_j \le q)$, the fraction
+of its draws up to $q$, and a corrected one. For the first and the last coordinate of each posterior we also compute the three quantiles themselves, plain and corrected.
+We leave out five coordinates, the effects of groups without data in two radon models. Their posterior is their normal prior, the correction is exact, and a gain would only measure rounding errors.
+Except where we name the rule, the corrected estimate is that of steps 1 to 7 in every chain, whether the chain would use it or not, so that the tables also show where the correction fails.
+
+\paragraph{Gain.}
+Throughout, the \emph{gain} compares the two estimates of the same quantity from the same draws. If $\hat{P}^{\mathrm{plain}}_c$ and $\hat{P}^{\mathrm{corr}}_c$ are the estimates from chain $c$, it is
+\begin{equation}\label{eq:gain}
+  \text{gain} = \frac{\operatorname{Var}_c \bigl(\hat{P}^{\mathrm{plain}}_c\bigr)}{\operatorname{Var}_c \bigl(\hat{P}^{\mathrm{corr}}_c\bigr)},
+\end{equation}
+where $\operatorname{Var}_c$ is the sample variance over the $40$ chains. The gain of an end point of an interval is the same ratio for the plain and the corrected quantile. Since the variance of an MCMC average falls like $1/n$, a gain of $100$ means that the plain estimate would need $100$ times as many draws to be as precise as the corrected one, and that its standard error is $10$ times as large. A gain below $1$ means that the correction did harm.
+
+The gain multiplies the effective sample size (ESS). The plain estimate from a chain has variance $P(1 - P)/\mathrm{ESS}$, where the ESS is that of the indicator $\ind(x_j \le q)$. The corrected estimate therefore has the variance that the plain estimate would have with $\text{gain} \times \mathrm{ESS}$ independent draws. The ESS says how well the sampler did, and the gain says what the correction adds to it.
+The gain of a posterior is the geometric mean over its probabilities.
+
+\paragraph{Why 40 chains.}
+The chains are replicates for measuring the variances in \eqref{eq:gain}. A user of the method needs no more chains than usual. The relative standard error of a variance estimated from $40$ independent and roughly normal values is $\sqrt{2/39}$, or $23\%$. If the two estimates were independent, the ratio of their variances would then be known to within a factor of about $1.9$, with $95\%$ confidence.
+This is enough here, because the gains range over many orders of magnitude and we summarise them by medians over many posteriors. To halve the error would take four times as many chains. Counts of gains below $1$ are less certain, because a gain near $1$ can fall on either side by chance.
+
+\paragraph{Mixing.}
+We sort the posteriors by how well NUTS mixes. We say that the chains of a posterior \emph{disagree} if the classical $\hat{R}$ \cite{gelman1992} over the $40$ chains exceeds $1.05$ for some coordinate. For the others we take the ESS for the mean of each coordinate, per $1{,}000$ draws, from batch means of $250$ draws over all chains. The smallest over the coordinates is the ESS of the posterior, and we say that NUTS mixes well if it is at least $100$. With the usual four chains this makes the total of $400$ that \cite{vehtari2021} recommend as a lower limit, although we compute the ESS in another way. The $\hat{R}$ and the ESS use all $40$ chains, which a user would not have; we need them only to sort the posteriors. This leaves \val{stan.good_posteriors} posteriors where NUTS mixes well, \val{stan.low_posteriors} with an ESS below $100$, and \val{stan.mixed_posteriors} whose chains disagree.
+
+\subsection{Gains}\label{sec:gains}
+
+\begin{table}[bp]
+  \centering\small
+  \caption{Gains of the corrected over the plain estimates, by type of model. The gain \eqref{eq:gain} is the variance of the plain estimate over $40$ chains divided by that of the corrected one, that is, how many times as many draws the plain estimate would need for the same precision.
+    \emph{Probabilities} are $\PP_p(x_j \le q)$ at the $5\%$, $50\%$ and $95\%$ levels: the table has the median over posteriors of a posterior's gain. \emph{End points} are those of $90\%$ credible intervals: the table has medians over end points of the gain and of the two standard errors, in posterior standard deviations. \emph{Worse} counts probabilities with a gain below $1$. The other models not used in development include \texttt{dogs\_log}, whose corrected estimates are biased (\Cref{sec:limits}).}\label{tab:main}
+  \begin{tabular}{lcrrrrr}
+    \toprule
+    & & \multicolumn{2}{c}{probabilities} & \multicolumn{3}{c}{end points} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}
+    & posteriors & gain & worse & gain & plain error & corrected \\
+    \midrule
+    \multicolumn{7}{l}{\emph{NUTS mixes well, used in development}} \\
+    linear regressions & \gainrow{dev_linear} \\
+    hierarchical & \gainrow{dev_hierarchical} \\
+    other & \gainrow{dev_other} \\
+    \midrule
+    \multicolumn{7}{l}{\emph{NUTS mixes well, not used in development}} \\
+    linear regressions & \gainrow{new_linear} \\
+    hierarchical & \gainrow{new_hierarchical} \\
+    other & \gainrow{new_other} \\
+    \midrule
+    all that mix well & \gainrow{all} \\
+    \midrule
+    \multicolumn{7}{l}{\emph{NUTS mixes poorly}} \\
+    ESS below $100$ & \gainrow{low} \\
+    chains disagree & \gainrow{mixed} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{loglogaxis}[
+        width=12.6cm, height=6.4cm, scale only axis,
+        xmin=3.162, xmax=5623, ymin=0.1, ymax=1e8,
+        xtick={5, 10, 30, 100, 300, 1000, 3000}, xticklabels={5, 10, 30, 100, 300, 1000, 3000},
+        ytick={1e-1, 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8}, ymajorgrids, grid style={line width=0.3pt, black!16},
+        minor tick style={draw=none}, major tick style={black}, tick align=outside, tick pos=left,
+        axis on top=false, set layers,
+        xlabel={ESS of the worst coordinate per $1{,}000$ draws}, ylabel={gain},
+        tick label style={font=\scriptsize}, label style={font=\footnotesize},
+        legend pos=north west, legend cell align=left, legend style={draw=none, fill=none, font=\footnotesize},
+        scatter/classes={linear={mark=*, mark size=0.07cm, blue}, hierarchical={mark=triangle*, mark size=0.1cm, orange}, other={mark=square*, mark size=0.065cm, green},
+          linear-new={mark=o, mark size=0.07cm, blue, line width=0.7pt}, hierarchical-new={mark=triangle, mark size=0.1cm, orange, line width=0.7pt}, other-new={mark=square, mark size=0.065cm, green, line width=0.7pt}},
+        % points outside the frame are moved to its edge
+        table/x expr={min(max(\thisrow{ess}, 3.5), 5200)}, table/y expr={min(max(\thisrow{gain}, 0.13), 7.5e7)}]
+      \begin{pgfonlayer}{axis background}
+        \fill[black!4] (axis cs:100, 0.1) rectangle (axis cs:5623, 1e8);
+      \end{pgfonlayer}
+      \draw[black!65, line width=0.7pt] (axis cs:3.162, 1) -- (axis cs:5623, 1);
+      \draw[black!65, line width=0.7pt, dashed] (axis cs:100, 0.1) -- (axis cs:100, 1e8);
+      \addplot[scatter, only marks, scatter src=explicit symbolic, forget plot] table[meta=class] {data/gains.tsv};
+      \addlegendimage{only marks, mark=*, mark size=0.07cm, blue} \addlegendentry{linear regressions}
+      \addlegendimage{only marks, mark=triangle*, mark size=0.1cm, orange} \addlegendentry{hierarchical models}
+      \addlegendimage{only marks, mark=square*, mark size=0.065cm, green} \addlegendentry{other models}
+    \end{loglogaxis}
+  \end{tikzpicture}
+  \caption{Gain and mixing, one point per posterior. Open symbols are the posteriors that we did not use in development. To the left of the dashed line, at an ESS of $100$, NUTS mixes poorly. Below the solid line, at a gain of $1$, the
+    correction does harm.}\label{fig:ess}
+\end{figure}
+
+\Cref{tab:main} and \Cref{fig:ess} show the result, and \Cref{tab:all} in \Cref{app:all} lists every posterior. On the \val{stan.good_posteriors} posteriors where NUTS mixes well the median gain for probabilities is \val{stan.good_posterior_median}, and \val{stan.good_worse} of \val{stan.good_quantiles} probabilities were made worse. Seven of these are in two models of the same motorcycle data, a Gaussian process (\texttt{accel\_gp}) and its version with splines (\texttt{accel\_splines}), and one is in another Gaussian process (\texttt{gp\_pois\_regr}); the largest increase in variance was by a factor of \val{stan.good_worst_factor}.
+
+The median hides large differences between types of model. A quarter of the gains are below \val{stan.good_posterior_q25} and a quarter above \val{stan.good_posterior_q75}. The posteriors of linear regressions are close to normal, and their median gain is \val{stan.linear_posterior_median}. This is of little practical use for \val{exact.regressions} of them, whose marginals are known in closed form (\Cref{sec:checks}). For hierarchical models it is \val{stan.hierarchical_posterior_median}, and for all \val{stan.not_linear_posteriors} posteriors that are not linear regressions \val{stan.not_linear_posterior_median}.
+Someone who wants to know what to expect should look at the row for their type of model.
+
+All these medians describe this collection and are uncertain as statements about models in general. The \val{stan.good_posteriors} posteriors use \val{sets.names} data sets, and many of these are related: nine, for example, come from one election survey. We sorted them into \val{sets.good} groups of the same or related data. Posteriors of one group tend to gain similar amounts. If every group counts once, with the geometric mean of its posteriors, the median is \val{sets.median}. If we draw the groups at random with replacement, the median over posteriors lies between \val{sets.boot_low} and \val{sets.boot_high} in $95\%$ of the cases.
+
+Among the posteriors that played no part in the development, hierarchical models gain about as much as in the development set. The other models gain more, but \val{new.known_data_word} of the \val{stan.new_other_posteriors} use data that also occur in the development set, \val{new.wells_word} of them logistic regressions for the same data on wells. The \val{new.fresh_word} well-mixing posteriors with new data include no linear regression, and one of them (\texttt{Rate\_4}) has data of the same kind as four development posteriors. Their median is \val{new.fresh_data_median}, against \val{new.dev_not_linear_median} for the development posteriors that are not linear regressions. With so few posteriors these comparisons are rough.
+The only linear regression among the new posteriors has $87$ parameters, too many for the middle and the large set of directions (\Cref{sec:limits}), so that only constant directions are fitted, and it gains less than any in the development set.
+
+\paragraph{Group effects and their standard deviations.}
+In a hierarchical model the gain depends on the parameter. In nine of the \val{scales.posteriors} hierarchical models where NUTS mixes well, Stan samples standardised effects $\eta_k$ and not the effects that one reports, and half of our evenly spaced coordinates in the \val{scales.posteriors} models are such $\eta_k$. The others are mostly effects of single groups, regression coefficients and residual standard deviations.
+
+In \val{effects.models_word} of the nine models, eight schools and five models of radon levels, the effects are $\theta_k = \mu + \tau \eta_k$, and there we also corrected the $\theta_k$. The other three have spline coefficients, effects without a mean and pairs of correlated effects. The chain rule gives the gradient in the coordinates $(\mu, \log \tau, \theta)$, and nothing has to be sampled again. Over the same coordinates and levels, \val{effects.probabilities} probabilities, the median gain is \val{effects.standardised_median} for the $\eta_k$ and \val{effects.rule_median} for the $\theta_k$ with the rule of \Cref{sec:method}. In two of the radon models the geometric means of the gains for $\theta_k$ are \val{effects.large}, and in the other four models only \val{effects.small}. In each of these four a standard deviation $\tau$ can come close to zero. The gradient for $\theta_k$ then has the heavy tails described after \Cref{thm:identity}, and only the rule limits the damage. Without the rule the correction made \val{effects.always_worse} of the \val{effects.probabilities} probabilities worse, and with it \val{effects.rule_worse}.
+
+We also estimated the standard deviations between groups, or in one model those of spline coefficients, on the unconstrained scale and at the same three levels, in all \val{scales.posteriors} models. Their median gain is only \val{scales.median}, and \val{scales.worse} of the \val{scales.quantiles} probabilities became less precise. In \val{scales.below3} of the \val{scales.posteriors} models no gain reached $3$, and in the other \val{scales.above3_word} the median was \val{scales.above3_median}.
+
+\paragraph{Levels.}
+The tails gain less than the centre. Over all well-mixing posteriors, the median gain is \val{stan.good_median_q50} at the $50\%$ level, \val{stan.good_median_q05} at $5\%$ and \val{stan.good_median_q95} at $95\%$. For the first and the last coordinate of each posterior we also tried levels further out. The median gain is \val{levels.g05} at $5\%$ and $95\%$ together, \val{levels.g025} at $2.5\%$ and $97.5\%$, and \val{levels.g005} at $0.5\%$ and $99.5\%$, where \val{levels.worse005} of \val{levels.n005} probabilities became less precise.
+
+\subsection{Credible intervals}\label{sec:intervals}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+        group style={group size=2 by 2, horizontal sep=0.5cm, vertical sep=2cm},
+        width=6.1cm, height=4.1cm, scale only axis,
+        y dir=reverse, ymin=0.3, ymax=40.7, ytick=\empty, tick pos=left, tick align=outside,
+        scaled x ticks=false, max space between ticks=60,
+        tick label style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+        label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-1ex, text depth=0.25em},
+        % one line per chain, from the 5% to the 95% quantile, and a dot at the median
+        ends/.style n args={2}{no marks, line width=0.9pt, #1, quiver={u=\thisrow{#2_q95} - \thisrow{#2_q05}, v=0}},
+        middle/.style={only marks, mark=*, mark size=0.035cm, black}]
+      \nextgroupplot[xmin=\val{typical.xmin}, xmax=\val{typical.xmax}, title={regression, plain}, xlabel={$\log \sigma$}]
+      \addplot[ends={orange}{plain}] table[x=plain_q05, y=chain] {data/intervals_typical.tsv};
+      \addplot[middle] table[x=plain_q50, y=chain] {data/intervals_typical.tsv};
+      \nextgroupplot[xmin=\val{typical.xmin}, xmax=\val{typical.xmax}, title={regression, corrected}, xlabel={$\log \sigma$}]
+      \addplot[ends={blue}{corrected}] table[x=corrected_q05, y=chain] {data/intervals_typical.tsv};
+      \addplot[middle] table[x=corrected_q50, y=chain] {data/intervals_typical.tsv};
+      \nextgroupplot[xmin=\val{hard.xmin}, xmax=\val{hard.xmax}, title={hierarchical, plain}, xlabel={$\log \sigma_y$}]
+      \addplot[ends={orange}{plain}] table[x=plain_q05, y=chain] {data/intervals_hard.tsv};
+      \addplot[middle] table[x=plain_q50, y=chain] {data/intervals_hard.tsv};
+      \nextgroupplot[xmin=\val{hard.xmin}, xmax=\val{hard.xmax}, title={hierarchical, corrected}, xlabel={$\log \sigma_y$}]
+      \addplot[ends={blue}{corrected}] table[x=corrected_q05, y=chain] {data/intervals_hard.tsv};
+      \addplot[middle] table[x=corrected_q50, y=chain] {data/intervals_hard.tsv};
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Credible intervals from $40$ independent chains, one line per chain. The ends are the $5\%$ and $95\%$ quantiles and the dot is the median. Top: the log residual standard deviation in a linear regression with $3$ parameters (\texttt{kidscore\_momhs}), where the geometric mean of the gains of the two end points is \val{typical.gain}. Bottom: the same parameter in a hierarchical model of radon levels with $90$ parameters (\texttt{radon\_hierarchical\_intercept\_noncentered}), where it is \val{hard.gain}.}\label{fig:intervals}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{loglogaxis}[
+        width=8.4cm, height=5.2cm, scale only axis, xmin=90, xmax=1110, ymin=0.0007, ymax=0.5,
+        xtick={100, 200, 500, 1000}, xticklabels={100, 200, 500, 1000}, ytick={0.001, 0.01, 0.1}, yticklabels={0.001, 0.01, 0.1},
+        ymajorgrids, grid style={line width=0.3pt, black!16}, minor tick style={draw=none}, tick align=outside, tick pos=left,
+        xlabel={draws after warmup}, ylabel={standard error of an end point},
+        tick label style={font=\scriptsize}, label style={font=\footnotesize},
+        legend pos=outer north east, legend cell align=left, legend style={draw=none, fill=none, font=\footnotesize},
+        every axis plot/.append style={line width=0.9pt, mark size=0.07cm}]
+      \addplot[black, dashed, mark=*, mark options={solid}] table[x=draws, y=plain] {data/draws.tsv}; \addlegendentry{plain, all models}
+      \addplot[orange, mark=triangle*, mark size=0.1cm] table[x=draws, y=hierarchical] {data/draws.tsv}; \addlegendentry{corrected, hierarchical}
+      \addplot[green, mark=square*] table[x=draws, y=other] {data/draws.tsv}; \addlegendentry{corrected, other}
+      \addplot[blue, mark=*] table[x=draws, y=linear] {data/draws.tsv}; \addlegendentry{corrected, linear}
+    \end{loglogaxis}
+  \end{tikzpicture}
+  \caption{Precision and the number of draws: median standard error of the end points of $90\%$ credible intervals, in posterior standard deviations, from the first $100$, $200$, $500$ and all $1{,}000$ draws of each chain, for the posteriors where NUTS mixes well.}\label{fig:draws}
+\end{figure}
+
+For quantiles the gains are about the same as for probabilities: the ratio of the two at the same level has median \val{stan.inv_ratio}, and $90\%$ of the ratios lie between \val{stan.inv_ratio_p5} and \val{stan.inv_ratio_p95}. Where NUTS mixes well, the median standard error of an end point of a $90\%$ credible interval falls from \val{stan.inv_plain_sd} to
+\val{stan.inv_corr_sd} posterior standard deviations, and the median gain is \val{stan.ends_median} (\val{sets.ends_boot_low} to \val{sets.ends_boot_high} if we resample the groups of related data).
+By type of model it is \val{stan.linear_ends_median} for linear regressions, \val{stan.hierarchical_ends_median} for hierarchical models and \val{stan.other_ends_median} for the others. For the linear regressions the first coordinate is a coefficient and the last is $\log \sigma$, and their median gains are \val{ends.linear_first} and \val{ends.linear_last}.
+Of the \val{stan.ends} end points, \val{stan.ends_worse} became less precise, and \val{stan.ends_below100} have a gain below $100$. \Cref{fig:intervals} shows two examples. We ranked the coordinates by the geometric mean of the gains of their two end points and took one from the middle of the ranking and one from the 10th percentile.
+
+With $1{,}000$ draws the median standard error of a plain end point is already below a tenth of a posterior standard deviation, so the correction will rarely change the conclusion of an analysis. Its use is that more of the reported digits become reproducible.
+The median standard error falls by a factor of about \val{stan.sd_ratio}, so two runs of the same model typically agree to one or two more digits. For models that are not linear regressions the factor is about \val{stan.not_linear_sd_ratio}, and for hierarchical models about \val{stan.hierarchical_sd_ratio}.
+
+For models that are not hierarchical the correction also makes short runs usable (\Cref{fig:draws}). The corrected end points from the first $200$ draws of a chain are more precise than the plain ones from all $1{,}000$ in \val{draws.short200_linear}\% of the cases for linear regressions and in \val{draws.short200_other}\% for the other models that are not hierarchical. For hierarchical models this holds in only \val{draws.short200_hierarchical}\% of the cases, and with $500$ draws in \val{draws.short500_hierarchical}\%. The regression then has too few draws to learn from: with $200$ draws, \val{draws.worse200} of the \val{draws.end_points} corrected end points are less precise than the plain ones from the same draws, against \val{stan.ends_worse} with $1{,}000$.
+
+\subsection{When to correct a chain}\label{sec:poor}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Rules for when to correct a chain, on the posteriors with $\hat{R} \le 1.05$: \val{rules.agree_posteriors} with Stan and \val{turules.agree_posteriors} with Turing. Where a rule says no, the chain keeps its plain estimate. \emph{Corrected} is the share of the estimates that are corrected, \emph{worse} is the number of probabilities, out of \val{rules.agree_probabilities} with Stan and \val{turules.agree_probabilities} with Turing, whose estimate has a larger variance over the $40$ chains than the plain estimate, and \emph{largest} is the largest ratio of the two variances.
+    \emph{Low ESS} is the geometric mean of the gains over the probabilities of the posteriors with an ESS below $100$.}\label{tab:rules}
+  \begin{tabular}{l*{8}{r}}
+    \toprule
+    & \multicolumn{4}{c}{Stan} & \multicolumn{4}{c}{Turing} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+    correct the chain if & corrected & worse & largest & low ESS & corrected & worse & largest & low ESS \\
+    \midrule
+    always & \rulerow{always} \\
+    $\hat{k} < 0.7$ & \rulerow{khat_07} \\
+    $\hat{k} < 0.5$ & \rulerow{khat_05} \\
+    our rule (\Cref{sec:method}) & \rulerow{gain} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        xmode=log, ymode=log,
+        width=5.9cm, height=5.2cm, scale only axis, xmin=0.04, xmax=3000, ymin=0.04, ymax=3000,
+        xtick={0.1, 1, 10, 100, 1000}, xticklabels={0.1, 1, 10, 100, 1000}, ytick={0.1, 1, 10, 100, 1000}, yticklabels={0.1, 1, 10, 100, 1000},
+        grid=major, grid style={line width=0.3pt, black!16}, minor tick style={draw=none}, tick align=outside, tick pos=left,
+        xlabel={gain if every chain is corrected}, ylabel={gain with the rule}, tick label style={font=\scriptsize}, label style={font=\footnotesize},
+        legend pos=north west, legend cell align=left, legend style={draw=none, fill=none, font=\scriptsize},
+        scatter/classes={good={mark=*, mark size=0.035cm, blue}, low={mark=triangle, mark size=0.07cm, orange}}]
+      \draw[black!65, line width=0.7pt] (axis cs:0.04, 1) -- (axis cs:3000, 1); \draw[black!65, line width=0.5pt, dashed] (axis cs:0.04, 0.04) -- (axis cs:3000, 3000);
+      \addplot[scatter, only marks, scatter src=explicit symbolic, forget plot] table[x=always, y=gain, meta=group] {data/rules.tsv};
+      \addlegendimage{only marks, mark=*, mark size=0.035cm, blue} \addlegendentry{NUTS mixes well}
+      \addlegendimage{only marks, mark=triangle, mark size=0.07cm, orange} \addlegendentry{ESS below $100$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The rule of \Cref{sec:method}, one point per probability, with Stan. Points on the dashed line gain as much with the rule as without it. Points below the solid line are less precise than the plain estimate. The \val{rules.not_shown} probabilities with gains above $3{,}000$ are not shown. There the rule corrects every chain, so they lie on the dashed line.}\label{fig:rules}
+\end{figure}
+
+When NUTS mixes poorly, correcting every chain is unreliable. With an ESS below $100$ it made \val{stan.low_worse} of the \val{stan.low_quantiles} probabilities worse, in the worst case by a factor of \val{stan.low_worst_factor} in variance. The error bars of the corrected estimates
+were also too small there, with a median ratio of estimated to actual variance of \val{stan.low_est_over_actual}. Of these \val{stan.low_word} posteriors, \val{bench.low_hierarchical_word} are hierarchical models.
+
+\Cref{tab:rules} compares the rule of \Cref{sec:method} with others that a single chain can apply to itself. Besides the chains from Stan it uses $40$ chains from Turing 0.49.1 for each of \val{turules.all_word} of the posteriors, with the same number of iterations and target acceptance rate as in Stan. For these we wrote the models again in Turing, and their log densities (up to a constant) and their gradients agree with those of the Stan programs. The rules with $\hat{k}$ come from Pareto smoothed importance sampling \cite{vehtari2024}: we fitted a generalised Pareto distribution to the largest distances of the corrected values from their median and looked at its shape $\hat{k}$, with the thresholds $0.5$ and $0.7$ that are common there. They do not work here. Most of the harmful corrections have a small $\hat{k}$, and many of the most precise ones a large one. This is no fault of $\hat{k}$, which judges the tail of the values, and not their autocorrelation or their size.
+
+Our rule makes \val{rules.agree_gain_worse} of the \val{rules.agree_probabilities} probabilities worse with Stan, instead of \val{rules.agree_always_worse} (\Cref{fig:rules}), the worst by a factor of \val{rules.agree_gain_worst} in variance instead of \val{rules.agree_always_worst}. With Turing it makes \val{turules.agree_gain_worse} of \val{turules.agree_probabilities} worse, instead of \val{turules.agree_always_worse}. With both, its gains at a low ESS are larger than those of correcting every chain. Where NUTS mixes well it changes little: it corrects \val{rules.good_gain_used}\% of the estimates, and the median gain of the end points stays at \val{rules.good_ends_gain_median}. The harm comes from a minority of the chains, and these have a large estimated variance: on the \val{rules.agree_always_worse} probabilities that correcting every chain makes worse with Stan, the rule keeps the plain estimate in \val{rules.harm_kept_percent}\% of the chains. For the end points of $90\%$ intervals the rule lowers the number that became less precise from \val{rules.agree_ends_always_worse} to \val{rules.agree_ends_gain_worse} of \val{rules.agree_ends} with Stan, and the largest increase in variance from a factor of \val{rules.agree_ends_always_worst} to \val{rules.agree_ends_gain_worst}. The second condition of the rule matters little here, since it alone rejects \val{rules.agree_far} of \val{rules.agree_chains_thousands} thousand estimates; it is there for very heavy tails (\Cref{sec:limits}).
+
+Most of the harm is in posteriors that a stricter check of convergence would reject. \val{strict.agree_word} of the \val{rules.agree_posteriors} posteriors have a rank-normalised split $\hat{R}$ above $1.01$, the limit recommended in \cite{vehtari2021}. They hold \val{strict.always} of the \val{rules.agree_always_worse} probabilities that correcting every chain makes worse, and \val{strict.gain} of the \val{rules.agree_gain_worse} with the rule. In one of them, the centred version of eight schools, the chains agree and are wrong together: below their common $5\%$ quantile of $\log \tau$ lies a probability of \val{exact.centered_percent}\%.
+
+The rule does not make the error bars reliable. With an ESS below $100$, nominal $95\%$ intervals miss the average of the other chains in \val{rules.low_gain_misses}\% of the cases with the rule, and in \val{rules.low_plain_misses}\% with the plain estimate.
+It also looks at the same draws as the estimate, so \Cref{prop:crossfit} does not cover it, and choosing between the two estimates could cause a bias. We compared the averages over the $40$ chains. With a low ESS, \val{rules.low_gain_shift_over2}\% of the differences between the estimates of the rule and the plain ones exceed two standard errors with Stan and \val{turules.low_gain_shift_over2}\% with Turing, where about $5\%$ are expected. So with Turing the choice does shift some estimates, mostly from the tails towards the centre. The shifts are small: the median difference is \val{rules.low_gain_shift_sd} standard deviations of the plain estimate with Stan and \val{turules.low_gain_shift_sd} with Turing, and the largest is \val{rules.low_gain_shift_largest} and \val{turules.low_gain_shift_largest}, part of it noise. The rule may thus cause a small bias where NUTS mixes poorly, less than the standard error of the plain estimate.
+
+We found this rule after we had seen the results for all \val{stan.posteriors} posteriors, so none of them can test it afresh. Of the two that we ran later (\Cref{sec:cost}), NUTS mixes well in one, and there the rule corrects every chain. The Turing chains are new draws from another implementation of NUTS, but the posteriors are the same. Short runs are a further test, because the rule was not chosen on them. With the first $200$ draws of each chain, \val{draws.rule200_always} of the \val{draws.agree_end_points} end points are less precise than the plain ones if every chain is corrected and \val{draws.rule200_rule} with the rule, and with the first $100$ draws \val{draws.rule100_always} and \val{draws.rule100_rule}.
+We also tried other limits and other rules, which the protocol in our repository (\Cref{sec:lean}) lists. If we ask for a ratio of plain to corrected variance above $0.5$ or $2$ instead of $1$, \val{rules.agree_gain_half_worse} and \val{rules.agree_gain_2_worse} probabilities get worse with Stan.
+
+The rule is no remedy if the chains disagree. In the \val{stan.mixed_posteriors} posteriors where they do, it still makes \val{rules.mixed_gain_worse} of \val{rules.mixed_probabilities} probabilities worse, instead of \val{rules.mixed_always_worse}, and neither estimate means much. In two of them, a time series model (\texttt{arma11}) and a model of soil carbon (\texttt{soil\_incubation}),
+five and two of the $40$ chains got stuck during warmup at points where the gradient is enormous, and no method that only sees the draws can repair that.
+
+\subsection{Where the gain comes from}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Gains with parts of the method switched off, on the \val{extra.ablation_quantiles} probabilities of the well-mixing posteriors. The basic form takes its mean and covariance from the fitting half. The second and third rows use the regression, but only with the small set of directions. All three keep the split into halves and the safeguard.
+    The last row is biased. Its gain is the variance of the plain estimate divided by the mean square error around the mean of the full method over all chains.}\label{tab:ablation}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & median gain, & median gain, & probabilities & smallest \\
+    & by posterior & by probability & made worse & gain \\
+    \midrule
+    basic form (\Cref{sec:bound}), no regression & \val{extra.basic_posterior_median} & \val{extra.basic_median} & \val{extra.basic_worse} & \val{extra.basic_min} \\
+    constant direction, normal reference & \val{extra.direction_posterior_median} & \val{extra.direction_median} & \val{extra.direction_worse} & \val{extra.direction_min} \\
+    constant direction, flexible reference & \val{extra.reference_posterior_median} & \val{extra.reference_median} & \val{extra.reference_worse} & \val{extra.reference_min} \\
+    full method & \val{extra.full_posterior_median} & \val{extra.full_median} & \val{extra.full_worse} & \val{extra.full_min} \\
+    \midrule
+    full method without the safeguard & \val{extra.unguarded_posterior_median} & \val{extra.unguarded_median} & \val{extra.unguarded_worse} & \val{extra.unguarded_min} \\
+    fitted reference, no averaging & \val{extra.marginal_posterior_median} & \val{extra.marginal_median} & \val{extra.marginal_worse} & \val{extra.marginal_min} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ablation} switches off parts of the method, on the same draws. Where the gain comes from depends on the model. For linear regressions most of it comes from directions that change with $x$: with a constant direction the median is \val{extra.linear_reference_posterior_median}, and with all three sets it is \val{extra.linear_full_posterior_median}.
+For the other types these directions add much less, from \val{extra.hierarchical_reference_posterior_median} to \val{extra.hierarchical_full_posterior_median} for hierarchical models and from \val{extra.other_reference_posterior_median} to \val{extra.other_full_posterior_median} for the rest. For hierarchical models the largest step is from the basic form, with \val{extra.hierarchical_basic_posterior_median}, to a fitted constant direction, with \val{extra.hierarchical_direction_posterior_median}.
+The safeguard does nothing for the median, but without it \val{extra.unguarded_worse} probabilities instead of \val{extra.full_worse} get worse, one of them by a factor of about \val{extra.unguarded_worst_factor}.
+
+The last row of \Cref{tab:ablation} asks whether step 4 is needed at all. The fitted reference is an estimate of the marginal density, so one could read the quantiles off its distribution function. The full method is better for \val{extra.full_beats_marginal} of the \val{extra.ablation_quantiles} probabilities. But the estimate read off the reference is biased whenever the
+marginal density is not in the fitted family, and its mean square error can be \val{extra.marginal_worst_factor} times that of the plain estimate. Averaging over the other half removes the bias.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Median root mean square error over $40$ chains, against exact probabilities, in \val{exact.posteriors} posteriors with known marginals. Here the gain is a ratio of mean square errors.}\label{tab:exact}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & probabilities & error, plain & error, corrected & median gain \\
+    \midrule
+    success probabilities & \val{exact.coin_quantiles} & \val{exact.coin_rmse_plain} & \val{exact.coin_rmse_corrected} & \val{exact.coin_gain_mse} \\
+    regression coefficients & \val{exact.coefficient_quantiles} & \val{exact.coefficient_rmse_plain} & \val{exact.coefficient_rmse_corrected} & \val{exact.coefficient_gain_mse} \\
+    $\log \sigma$ in regressions & \val{exact.log_sigma_quantiles} & \val{exact.log_sigma_rmse_plain} & \val{exact.log_sigma_rmse_corrected} & \val{exact.log_sigma_gain_mse} \\
+    eight schools & \val{exact.hierarchical_quantiles} & \val{exact.hierarchical_rmse_plain} & \val{exact.hierarchical_rmse_corrected} & \val{exact.hierarchical_gain_mse} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Checks}\label{sec:checks}\keepnext
+
+\paragraph{Known answers.}
+A variance over chains does not show bias. For \val{exact.posteriors} of the posteriors we can compute the marginal distributions. In \val{exact.success_posteriors} of them the parameters are probabilities of success with uniform priors, whose posteriors are beta distributions or follow from them. Another \val{exact.regressions} are linear regressions with flat priors, whose
+coefficients have Student's $t$ distributions, and one is the non-centred version of eight schools, a hierarchical model in which numerical integration gives the answer; $24$ of its \val{exact.hierarchical_quantiles} probabilities are for the standardised effects. \Cref{tab:exact} compares both estimates with the exact probabilities. The gain in mean square error has median \val{exact.gain_mse_median}, about the same as the gain in variance, and \val{exact.mse_worse_word} of the \val{exact.quantiles} corrected estimates was worse than the plain one.
+The same holds for quantiles: for the \val{exact.ends} end points of $90\%$ intervals in these posteriors the median gain in mean square error is \val{exact.ends_gain}, and \val{exact.ends_worse_word} became worse.
+
+At this precision a small bias does show: \val{exact.corrected_over2} of the \val{exact.quantiles} means over $40$ chains are more than two standard errors from the exact value, where about \val{exact.expected_over2} are expected. It comes from the numerical integration in step 3. With a grid ten times finer the number is \val{extra.grid_over2_fine}.
+This bias is of no practical interest: the finer grid moves no mean by more than \val{extra.grid_shift_max}.
+
+\paragraph{Bias from fitting.}
+The two halves of a chain are not quite independent, so fitting on one could bias the average over the other. To test this we also corrected every chain with the fits from a different chain, which is independent of it. We did this for the first and the last coordinate of the well-mixing posteriors. The mean difference between the two estimates over the $40$ chains exceeds two standard errors for \val{extra.bias_over2}\% of the \val{extra.bias_quantiles} probabilities, where about $5\%$ are expected, and its median size is \val{extra.bias_median_in_sd} standard deviations of the corrected estimate. In the posteriors with an ESS below $100$ it does so for \val{extra.low_bias_cases_over2} of \val{extra.low_bias_quantiles}.
+
+\paragraph{Against the plain estimate and the reference draws.}
+Among the well-mixing posteriors, \val{stan.good_z_over2}\% of the
+differences between corrected and plain estimates exceed two standard errors, where again about $5\%$ are expected. This is a weak test, because it cannot see a bias that is small compared to the error of the plain estimate. It does find one posterior whose density has a jump (\texttt{dogs\_log}), with differences of up to \val{jump.max_z} standard errors; \Cref{sec:limits} returns to it. In the others the largest difference is \val{bench.next_z} standard errors (\texttt{rats\_model}), more than one expects by chance. At the same point $q$ the $40$ chains from Turing give a probability of \val{rats.turing}\%, against \val{rats.corrected}\% for the corrected and \val{rats.plain}\% for the plain estimate from Stan, so they support the corrected one.
+We also compared the estimates with the reference draws that posteriordb provides, on the \val{stan.ref_posteriors} well-mixing posteriors where they can be compared. For two more, posteriordb stores only transformed parameters. Here \val{stan.ref_corr_over2}\% of the corrected and
+\val{stan.ref_plain_over2}\% of the plain estimates are more than two standard errors away, and none more than \val{stan.ref_max_word}.
+
+\paragraph{Error bars.}
+The error bars are about right when the chain mixes well. The estimated variance of the corrected estimate, divided by its actual variance over the $40$ chains, has median \val{stan.good_est_over_actual}, and $80\%$ of the values lie between \val{stan.good_est_over_actual_p10} and \val{stan.good_est_over_actual_p90}. In a single chain the error bar is a little too short: nominal $95\%$ intervals miss the average of the other $39$ chains in \val{rules.good_always_misses}\% of the cases, against \val{rules.good_plain_misses}\% for the plain estimate.
+
+For the \val{enderr.good_n} end points of $90\%$ intervals the ratio of estimated to actual variance has median \val{enderr.good_median}, and $80\%$ of the ratios lie between \val{enderr.good_p10} and \val{enderr.good_p90}. Nominal $95\%$ intervals miss the average of the other $39$ chains in \val{enderr.good_corrected}\% of the cases, against \val{enderr.good_plain}\% for the plain quantile with an error bar of the same kind. With an ESS below $100$ they miss it in \val{enderr.low_corrected}\%, against \val{enderr.low_plain}\%. For averages over four chains, compared with the average of the other $36$, the corrected intervals miss in \val{enderr.good_four}\% where NUTS mixes well. Since the average of the other chains has an error of its own, perfect error bars would miss in about $5.3\%$ of the cases for one chain and $6.3\%$ for four.
+
+\paragraph{The sampler.}
+\val{bench.failed_word} chain stopped with an error. Stan reported \val{stan.divergences} divergent transitions in \val{stan.divergent_posteriors} posteriors, out of \val{bench.draws_millions} million draws.
+In \val{stan.maxtree_word} posteriors more than $1\%$ of the draws reached the largest tree depth of $10$, and in one of them (\texttt{accel\_splines}) almost all did. We did not exclude any of these draws and did not tune the sampler.
+
+\paragraph{Gradients and digits.}
+The gradients that Stan recorded agree with those computed by BridgeStan \cite{roualdes2023}, which calls the same Stan library in another way, at five stored draws from every chain of every posterior, with a relative error below $10^{-6}$. The exceptions are the five stuck chains of \texttt{arma11}. There the log density is as low as $-5 \cdot 10^{78}$, and changing a parameter by one unit in the last place changes the gradient by more than the difference that we found. CmdStan prints draws and gradients with $8$ significant digits by default. Rounding ours in this way lowers no gain on the well-mixing posteriors by more than \val{bench.digits_loss_percent}\%.
+
+\subsection{Stein reweighting and thinning}\label{sec:reweighting}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Methods that use the same draws and gradients, on $\PP_p(x_j \le q)$. Medians over posteriors of the gain in variance and in mean square error (MSE), except for the known answers, where the median is over \val{stein.exact_quantiles} probabilities in \val{stein.exact_posteriors} posteriors. \emph{Worse} is the number of probabilities, out of \val{stein.all_good_quantiles} and \val{stein.all_low_quantiles}, with a larger mean square error than the plain estimate.
+    Without a known answer, gains in mean square error above about $40$ cannot be resolved, so the entry of SQUIRREL in the second column is only a lower limit. Thinning to $100$ keeps a tenth of the draws and is given for completeness.}\label{tab:stein}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{ESS at least $100$} & known & \multicolumn{2}{c}{ESS below $100$} \\
+    & \multicolumn{3}{c}{(\val{stein.all_good_posteriors} posteriors)} & answers & \multicolumn{2}{c}{(\val{stein.all_low_posteriors} posteriors)} \\
+    & variance & MSE & worse & MSE & MSE & worse \\
+    \midrule
+    SQUIRREL & \val{stein.all_good_squirrel_median} & \val{stein.all_good_squirrel_mse_median} & \val{stein.all_good_squirrel_mse_worse} & \val{stein.exact_squirrel_median} & \val{stein.all_low_squirrel_mse_median} & \val{stein.all_low_squirrel_mse_worse} \\
+    \midrule
+    weights, IMQ kernel, standardised & \val{stein.all_good_w_std_id_median} & \val{stein.all_good_w_std_id_mse_median} & \val{stein.all_good_w_std_id_mse_worse} & \val{stein.exact_w_std_id_median} & \val{stein.all_low_w_std_id_mse_median} & \val{stein.all_low_w_std_id_mse_worse} \\
+    weights, IMQ kernel, whitened & \val{stein.all_good_w_wh_id_median} & \val{stein.all_good_w_wh_id_mse_median} & \val{stein.all_good_w_wh_id_mse_worse} & \val{stein.exact_w_wh_id_median} & \val{stein.all_low_w_wh_id_mse_median} & \val{stein.all_low_w_wh_id_mse_worse} \\
+    weights, IMQ kernel, whitened, median distance & \val{stein.all_good_w_wh_med_median} & \val{stein.all_good_w_wh_med_mse_median} & \val{stein.all_good_w_wh_med_mse_worse} & \val{stein.exact_w_wh_med_median} & \val{stein.all_low_w_wh_med_mse_median} & \val{stein.all_low_w_wh_med_mse_worse} \\
+    weights, Gaussian kernel, whitened, median distance & \val{stein.all_good_w_wh_rbf_median} & \val{stein.all_good_w_wh_rbf_mse_median} & \val{stein.all_good_w_wh_rbf_mse_worse} & \val{stein.exact_w_wh_rbf_median} & \val{stein.all_low_w_wh_rbf_mse_median} & \val{stein.all_low_w_wh_rbf_mse_worse} \\
+    signed weights, IMQ kernel, whitened & \val{stein.all_good_signed_wh_id_median} & \val{stein.all_good_signed_wh_id_mse_median} & \val{stein.all_good_signed_wh_id_mse_worse} & \val{stein.exact_signed_wh_id_median} & \val{stein.all_low_signed_wh_id_mse_median} & \val{stein.all_low_signed_wh_id_mse_worse} \\
+    thinning to $1{,}000$, IMQ kernel, standardised & \val{stein.all_good_thin_std_1000_median} & \val{stein.all_good_thin_std_1000_mse_median} & \val{stein.all_good_thin_std_1000_mse_worse} & \val{stein.exact_thin_std_1000_median} & \val{stein.all_low_thin_std_1000_mse_median} & \val{stein.all_low_thin_std_1000_mse_worse} \\
+    thinning to $1{,}000$, IMQ kernel, whitened & \val{stein.all_good_thin_wh_1000_median} & \val{stein.all_good_thin_wh_1000_mse_median} & \val{stein.all_good_thin_wh_1000_mse_worse} & \val{stein.exact_thin_wh_1000_median} & \val{stein.all_low_thin_wh_1000_mse_median} & \val{stein.all_low_thin_wh_1000_mse_worse} \\
+    thinning to $100$, IMQ kernel, standardised & \val{stein.all_good_thin_std_100_median} & \val{stein.all_good_thin_std_100_mse_median} & \val{stein.all_good_thin_std_100_mse_worse} & \val{stein.exact_thin_std_100_median} & \val{stein.all_low_thin_std_100_mse_median} & \val{stein.all_low_thin_std_100_mse_worse} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The gradients can also be used to give the draws unequal weights, chosen to minimise the kernel Stein discrepancy between the weighted sample and the posterior \cite{liu2017}, or to select draws one after the other so that this discrepancy stays small, which is Stein thinning \cite{riabiz2022}.
+Neither needs a direction or a reference, and one set of weights serves all purposes. We ran both on the same chains as SQUIRREL.
+
+We used the kernels of these papers, the inverse multiquadric (IMQ) kernel $(1 + |x - y|^2)^{-1/2}$ and a Gaussian one. The kernels depend on the units of the parameters. We therefore rescale the draws first, in two ways: we divide each coordinate by its mean absolute deviation, the default in the current software of \cite{riabiz2022}, or whiten the draws with their covariance matrix. In two versions we also divide the distances by the median distance between draws. With a Gaussian kernel the discrepancy can vanish in three or more dimensions although the draws do not converge to the posterior; with the IMQ kernel it cannot, under some conditions on the posterior \cite{gorham2017}. The weights are nonnegative and sum to one. We also tried weights of either sign, which amounts to a normalised control functional \cite{oates2017,liu2017} with fixed kernel parameters, and thinning to $1{,}000$ selections, in which a draw may occur more than once, or to $100$.
+Unlike the identity at a fixed $q$, these estimates are biased with a finite number of draws, and a variance does not show it. We therefore also report the mean square error, with the average of the plain estimates in place of the truth: the variance plus the squared difference between the two averages, less the part of this square that chance explains.
+
+Where the chain mixes well, none of the eight versions has a median gain in mean square error above \val{stein.all_good_top_mse_median} (\Cref{tab:stein}). Even if we choose the best of the eight for each posterior after seeing the results, the median is \val{stein.all_good_best_mse_median}. Our correction has the smaller mean square error in \val{stein.squirrel_ahead} of the \val{stein.all_good_posteriors} posteriors. The exception is \texttt{Survey\_model}, a model with a single parameter.
+Where the answers are known, the largest median gain of the eight is \val{stein.exact_top_median}, and that of SQUIRREL is \val{stein.exact_squirrel_median}. A single probability is a hard target for these methods, because a small discrepancy in a smooth kernel says little about the average of a function with a jump. Even for smooth functions, the known bounds on the error in terms of the discrepancy become weaker as the dimension grows \cite{kanagawa2025}. For the end points of $90\%$ intervals the result is the same: the largest median gain in mean square error of the eight versions is \val{stein.ends_top_median}. We did not compare the methods on means or on the sample as a whole, for which they may do better. Stein thinning was designed to remove the burn-in of a long chain and to compress the rest. Our chains are short and already without their warmup, so this comparison does not test it on the task it was designed for.
+
+SQUIRREL is no longer ahead where the chain mixes poorly. With an ESS below $100$ the best of the eight versions, again chosen after seeing the results, is ahead of it in \val{stein.all_low_best_mse_beats_squirrel_posteriors} of \val{stein.all_low_posteriors} posteriors, and where the chains disagree in \val{stein.all_mixed_best_mse_beats_squirrel_posteriors} of \val{stein.all_mixed_posteriors}. But the median gain of the best version is only \val{stein.all_low_best_mse_median} and \val{stein.all_mixed_best_mse_median} in these two groups, and the largest \val{stein.poor_top}, so reweighting does not rescue such chains either.
+
+We did not include Stein $\Pi$-importance sampling \cite{wang2023}, because it changes the distribution that the sampler targets and cannot be applied to a finished run. The weights it uses are of the same kind as those in \Cref{tab:stein}.
+
+\subsection{Means and variances}\label{sec:means}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Median gain for three kinds of summary, over \val{stan.good_paired_mean_n} coordinates and \val{stan.good_paired_q_n} probabilities in the same \val{stan.good_paired_q_posteriors} well-mixing posteriors, those with few enough parameters to fit the quadratic version. The control variates are the zero-variance ones of \cite{mira2013}, cross-fitted in the same way as our method. The last row uses the quadratic ones for the mean and the variance of $x_j$ and reads the probability off the normal distribution with these; its gain is in mean square error around the mean of our method over all chains.}\label{tab:functionals}
+  \begin{tabular}{lrrr}
+    \toprule
+    & & linear control & quadratic control \\
+    & SQUIRREL & variates & variates \\
+    \midrule
+    means & \val{stan.good_paired_mean_squirrel} & \val{stan.good_paired_mean_zv1} & \val{stan.good_paired_mean_zv2} \\
+    variances & \val{stan.good_paired_var_squirrel} & \val{stan.good_paired_var_zv1} & \val{stan.good_paired_var_zv2} \\
+    probabilities $\PP_p(x_j \le q)$ & \val{stan.good_paired_q_squirrel} & \val{stan.good_paired_q_zv1} & \val{stan.good_paired_q_zv2} \\
+    the same, by a normal approximation & -- & -- & \val{normal.by_probability} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The same method applies to $\EE_p [h(x_j)]$ for any function $h$ of one coordinate, with the solution of the Stein equation for $h$ in place of $f_q$. \Cref{tab:functionals} compares it
+with zero-variance control variates, whose coefficients we fitted by ridge regression with a fixed penalty of $10^{-6}$. For means neither method dominates. The quadratic control variates have the larger median gain, but ours is better for \val{stan.good_paired_mean_wins} of the \val{stan.good_paired_mean_n} coordinates, though for only \val{stan.good_paired_mean_posterior_wins} of the \val{stan.good_paired_mean_posteriors} posteriors. Without cross-fitting, as they are often used, the quadratic ones would do better with many parameters, because they could fit all $1{,}000$ draws.
+For variances, computed around the mean of all chains, ours is better for \val{stan.good_paired_var_wins} of \val{stan.good_paired_var_n} coordinates. For probabilities the control variates achieve little, as \cite{south2024} would lead one to expect.
+
+There is a better use of them. One can correct the mean and the variance and read the probability off a normal distribution. Apart from parts of our own method (\Cref{tab:ablation}), this is the strongest competitor that we tried. Its median gain in mean square error is \val{normal.all_median} over the \val{normal.all_posteriors} posteriors and \val{normal.by_probability} over the probabilities. But it is biased when the marginal is not normal, and it made \val{normal.worse} of the \val{stan.good_paired_q_n} probabilities worse. For the \val{normal.linear_posteriors} linear regressions its median gain is \val{normal.linear_median}, against \val{normal.linear_squirrel} for our method, and for the \val{normal.other_posteriors} other posteriors \val{normal.other_median} against \val{normal.other_squirrel}. Our method has the larger gain in all \val{normal.all_posteriors}.
+
+\subsection{The effect of the sample size}\label{sec:scaling}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+        group style={group size=2 by 1, horizontal sep=2cm}, xmode=log, ymode=log,
+        width=5.6cm, height=4.6cm, scale only axis, xmin=80, xmax=8000,
+        xtick={100, 400, 1600, 6400}, xticklabels={100, 400, 1600, 6400}, xlabel={observations $N$},
+        ymajorgrids, grid style={line width=0.3pt, black!16}, minor tick style={draw=none}, tick align=outside, tick pos=left,
+        tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-1ex, text depth=0.25em},
+        legend cell align=left, legend style={draw=none, fill=none, font=\scriptsize}, every axis plot/.append style={line width=0.9pt, mark size=0.07cm}]
+      \nextgroupplot[title={gain}, ymin=100, ymax=200000]
+      \addplot[blue, mark=*] table[x=observations, y=gain_geomean] {data/scaling.tsv};
+      \nextgroupplot[title={variance per draw}, ymin=0.0000005, ymax=0.3, legend pos=south west]
+      \addplot[black, dashed, mark=o, mark options={solid}] table[x=observations, y=bound] {data/scaling.tsv}; \addlegendentry{bound $(\pi/8) D$}
+      \addplot[orange, mark=triangle*, mark size=0.1cm] table[x=observations, y=worst_variance_per_draw_basic] {data/scaling.tsv}; \addlegendentry{basic form}
+      \addplot[blue, mark=*] table[x=observations, y=worst_variance_per_draw] {data/scaling.tsv}; \addlegendentry{full method}
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Logistic regression with $5$ coefficients and simulated data. Left: the geometric mean of the gains over all coefficients and three levels. Right: the largest variance over coefficients and levels. For the basic form it is the variance of the value of a single draw, and for the full method $1{,}000$ times the variance of the average over a chain. The dashed line is the bound of \Cref{thm:bound} for the basic form.}\label{fig:scaling}
+\end{figure}
+
+\Cref{fig:scaling} shows a logistic regression with simulated data of increasing size. The Fisher divergence $D$ falls roughly like the inverse of the number of
+observations, from \val{scaling.first_D} at $N = 100$ to \val{scaling.last_D} at $N = 6{,}400$, and the gain rises from \val{scaling.first_gain} to \val{scaling.last_gain}, even faster than $1/D$. For the basic form, to which \Cref{thm:bound} applies, the bound is \val{scaling.bound_ratio_min} to \val{scaling.bound_ratio_max} times the largest variance. The full method, which the theorem does not cover, does better still.
+
+\subsection{Cost}\label{sec:cost}
+
+The correction needs no evaluation of the density or its gradient. Per coordinate, its cost is that of the regressions of step 2. Least squares with $K$ columns takes about $M K^2$ floating-point operations for the matrix of cross products of $M$ draws and $K^3/3$ for each factorisation. The matrix of cross products is formed once for each set of directions and of functions, on a quarter of the draws, and serves the three penalties; each penalty needs its own factorisation. With $n$ draws of $d$ parameters, the two halves and the two final fits of each, this is
+\[
+  \text{at most about} \quad 73 \, n d^2 + 780 \, d^3 \quad \text{operations for large } d,
+\]
+or half of the first term if the small set is chosen for the final fits. Since a set of directions is used only if it has fewer than $n/4$ columns, the first term dominates, and the cost per coordinate is $O(n d^2)$. Building the reference takes a constant number of operations, one for each point of the grid, and every evaluation of $\hat{P}(q)$ takes $O(n)$, so further quantiles of the same coordinate are nearly free.
+All $d$ coordinates cost $O(n d^3)$. The gradients take as much memory as the draws, $n d$ numbers, and the regression needs $O(n d)$ more.
+
+None of this depends on the number of observations $N$, whereas a gradient of the log density usually costs at least $O(N)$ and NUTS computes many for every draw. The correction is therefore cheap relative to sampling when the likelihood is expensive and one wants a few coordinates. It is not cheap if one wants all coordinates of a posterior with many parameters, or if the model is so simple that sampling takes no time.
+For comparison, the kernel matrix of the Stein methods in \Cref{sec:reweighting} costs $O(n^2 d)$, once for all coordinates, and the quadratic program for the weights $O(n^3)$ for each iteration of an interior point method. Thinning needs no quadratic program.
+
+Running times depend on the processor and on the linear algebra library as much as on the algorithm, so we give them only for orientation. On one core of an Intel Xeon processor with AVX-512 instructions at \val{machine.ghz}~GHz, with Julia \val{machine.julia} and OpenBLAS, fitting the correction for one coordinate and solving for both ends of an interval takes \val{time.interval_ms} ms (median over the well-mixing posteriors). Warmup and sampling of one chain take \val{stan.time_chain_s} s (median over all posteriors) on the same machine.
+Correcting all coordinates would take more than a tenth of the time of the chain in \val{cost.over_tenth} of the \val{cost.posteriors} posteriors, and more than half in \val{cost.over_half}.
+
+All these models are cheap, and a chain of the slowest takes \val{cost.slowest_s} s. In more expensive ones the correction costs relatively less. To see whether the gains hold there we also ran two of the posteriors that were too slow for the benchmark (\Cref{app:selection}), with $40$ chains as before. In \texttt{prophet}, a time series model with \val{slow.d} parameters, one chain takes about \val{slow.chain_s} s. NUTS mixes well, with an ESS of \val{slow.ess}, and the gains of the \val{slow.probabilities} probabilities have a geometric mean of \val{slow.gain} and lie between \val{slow.min} and \val{slow.max}. Correcting one coordinate takes \val{slow.correction_ms} ms. In \texttt{normal\_mixture\_k} the chains disagree ($\hat{R} = \val{slow.mixture_rhat}$), because the labels of the mixture components can be exchanged, and the gain is \val{slow.mixture_gain}. One posterior is not enough to say what the gains are for expensive models in general.
+
+\section{Related work}
+
+The closest work is in molecular simulation. Adib and Jarzynski \cite{adib2005} estimate densities by the divergence
+theorem with a chosen vector field, and Assaraf, Caffarel and Scemama \cite{assaraf2007} estimate
+electron densities in quantum Monte Carlo with two free functions that reduce the variance. A general direction field, with the term $\Div u$, appears in the formulas for the mean force of den Otter \cite{denotter2000} and of Ciccotti, Kapral and Vanden-Eijnden \cite{ciccotti2005}, and for densities in Zhang and Ma \cite{zhangma2012}. Basner and Jarzynski \cite{basner2008} estimate a marginal density as an arbitrary reference density plus a correction, and Purohit, Schultz and Kofke \cite{purohit2019} derive such an estimator in another way. Rotenberg \cite{rotenberg2020} reviews these estimators. Coles et al.~\cite{coles2021} combine two such
+estimators, integrated from opposite ends, choosing the weight by the control variate formula. These papers estimate the densities of physical observables, and we have
+not found one that treats quantiles or a statistical posterior. A reference taken from the draws is in Zhang and Ma \cite{zhangma2012}: they integrate the mean force estimated from the simulation and use the result as a local reference, for which the correction vanishes. We fit the reference and the direction together on one half of a chain and average the correction over the other half.
+Learning the mean force from the draws by least squares is force matching \cite{izvekov2005,noid2008}, and Krämer et al.~\cite{kramer2023} also fit the direction, which they call the force map. These fits serve as models of the system, and not as the reference of an exact estimator.
+
+In statistics, Fan, Brooks and Gelman \cite{fan2006} are the closest. They estimate the score of a marginal from the gradients at the draws, integrate it to a density and a distribution function, and compare the results of different chains to see whether they have converged. This corresponds to reading the answer off the
+fitted reference, the last row of \Cref{tab:ablation}, with another fit. Chopin, Lelièvre and Stoltz \cite{chopin2012} use the formula for the marginal score inside an adaptive sampler.
+The same integration by parts appears in finance, under the name of Malliavin weights, for functionals of simulated
+diffusions \cite{bouchard2004}, and there is a related likelihood ratio method for densities of simulation output \cite{lecuyer2021}.
+
+The zero-variance principle of Assaraf and Caffarel \cite{assaraf1999} was brought to Bayesian computation by Mira, Solgi and Imparato \cite{mira2013}, applied to HMC and other gradient-based samplers by Papamarkou, Mira and Girolami \cite{papamarkou2014},
+and extended to regularised polynomials \cite{south2023} and to kernels \cite{oates2017}. These control variates work well for posterior means, as
+\Cref{tab:functionals} confirms. But a polynomial cannot follow the jump of an indicator function, and so they help only a little with quantiles, unless one assumes that the marginal is normal (\Cref{sec:means}). Our corrected value is $\ind(x_j \le q) - (\Div h + h \cdot s)$ with $h(x) = f_q(x_j) u(x)$, and so a control variate of the same first-order Stein type. What differs is the function $h$: since $f_q$ in
+\eqref{eq:stein} has a kink at $q$, it removes the jump exactly. Alexopoulos, Dellaportas and Titsias \cite{alexopoulos2022}
+use a normal approximation of the target in a different way, through the Poisson equation of the sampler. Titsias et al.~\cite{titsias2026} extend this to probabilities $\PP(a \cdot x > b)$. In their example, a Student's $t$ distribution, the variance falls by a factor that grows from about $1$ to more than $10{,}000$ as the distribution approaches the normal one. Their method uses the proposals of samplers built for this purpose, so it cannot be applied to a finished run of NUTS, and they do not treat quantiles.
+
+Gradients can also be used to reweight or thin the draws, so that a kernel Stein discrepancy to the posterior becomes small \cite{liu2017,riabiz2022,wang2023}. This gives one improved sample for all purposes, quantiles included. \Cref{sec:reweighting} compares our method with the first two. We have not compared it with recent ensembles of control variates \cite{nguyen2025}.
+
+Hesterberg and Nelson \cite{hesterberg1998} estimate quantiles without gradients, with the help of a second variable
+whose distribution is known. Correcting the distribution function first and inverting it afterwards is standard there, and we do the same. Chu and Nakayama \cite{chu2012} give error bars for such quantiles.
+
+\section{Limits}\label{sec:limits}
+
+The correction cannot explore the posterior on behalf of the chain. If the chain has missed a mode, the corrected quantiles miss it too, and
+their small error bars will not say so. The usual convergence checks \cite{vehtari2021} come first. Poor mixing is the other danger, since there the correction can make things worse. The rule at the end of \Cref{sec:method} avoids most of this in our experiments (\Cref{sec:poor}), but it has no theorem behind it, and we have tested it on only two posteriors that we had not seen before (\Cref{sec:cost}).
+
+\paragraph{Heavy tails.}
+Where the gradient has infinite variance or no mean, so does the corrected value in general, and its error bar cannot be trusted. We tested this with \val{limits.runs} runs of $1{,}000$ independent draws, so that mixing plays no role, from posteriors that we can integrate. One case is the centred version of eight schools, a hierarchical model with only eight groups in which the standard deviation $\tau$ between groups can be close to zero (see the text after \Cref{thm:identity}). Correcting every run there makes the mean square error of the probabilities for the mean $\mu$ up to \val{limits.centered_mu_factor} times larger, and for $\log \tau$ up to \val{limits.centered_tau_factor} times. With the rule, which rejects the extreme values because their estimated variance is large, the gains are \val{limits.centered_mu_rule} for $\mu$ and \val{limits.centered_tau_rule} for $\log \tau$.
+The remedy is to rewrite the model in the non-centred form, where the parameters are $\mu$, $\log \tau$ and $\eta_k = (\theta_k - \mu)/\tau$. It suits NUTS better anyway when the data say little about $\tau$, and it can be done after the run, since the chain rule gives the new gradients from the old ones. Then the gains without any rule are \val{limits.noncentered_mu_always} for $\mu$ and \val{limits.noncentered_tau_always} for $\log \tau$. For the effects $\theta_k$ themselves this is no remedy: as coordinates they bring the heavy tails back (\Cref{sec:gains}).
+
+Student's $t$ distributions show a second effect, that of heavy tails of the posterior itself. Their gradient is bounded, and with a normal reference so is the corrected value, so the identity holds for any number of degrees of freedom $\nu$. The fit suffers: a normal reference gets the variance of the draws, which is infinite for $\nu \le 2$, and for the basic form $D = 6/((\nu - 2)(\nu + 3))$. Without the rule the gains are \val{limits.t10_always} with $\nu = 10$, \val{limits.t5_always} with $\nu = 5$ and \val{limits.t3_always} with $\nu = 3$. With $\nu \le 2$ the correction without the rule is useless, and with the rule the mean square error stays between \val{limits.t12_rule_low} and \val{limits.t12_rule_high} times that of the plain estimate. The second condition of the rule matters only for $\nu = 1$.
+
+\paragraph{Jumps.}
+The density must be continuous on the unconstrained scale. Kinks do no harm, but a jump does. Hamiltonian samplers prefer a smooth density as well, but there a violation costs efficiency, and here it costs correctness. For the density proportional to $e^{-x^2/2}(1 + \ind(x > 0))$ the gradient is that of a standard normal wherever it exists.
+The corrected estimate of $\PP(x \le 0)$ is $1/2$ with an error bar near zero, and the true value is $1/3$.
+This happened in one of the \val{stan.good_posteriors} posteriors where NUTS mixes well. The program \texttt{dogs\_log} gives its two parameters uniform priors on $(-100, 0)$ and $(0, 100)$, but does not declare the bounds. The density is therefore cut off at zero, where the marginal density of the second parameter still has \val{jump.edge}\% of its maximum, and the estimates for both parameters are biased.
+With two parameters we can compute the exact answer by quadrature. At the point where the exact probability is \val{jump.exact}\%, the corrected estimates average \val{jump.corrected}\%. Their variance is \val{jump.variance_gain} times smaller than that of the plain estimates, but their mean square error is \val{jump.mse_factor} times larger, so in \Cref{tab:main} this posterior looks better than it is.
+Neither the ESS nor the estimated variance shows the problem. Two other signs do. Stan reported \val{jump.divergences} divergent transitions, about \val{jump.divergences_per_chain} in each chain, and the corrected and the plain estimates differ, by up to \val{jump.max_z} standard errors over $40$ chains and so by about \val{jump.z_four} over the usual four. In Stan such a model should declare the bounds, and then the density on the unconstrained scale has no jump.
+
+\paragraph{What the gain is worth.}
+The gain is in the variance after warmup. Someone who needs a fixed precision can take fewer draws, but still pays for the warmup, so the saving in
+total time is far smaller than the gains in \Cref{tab:main}. What the method mainly gives is more precision from the run one was going to do anyway.
+
+Our experiments cover single coordinates on the unconstrained scale, and so all monotone functions of them. The theory
+also covers linear combinations, which we have not benchmarked. The method corrects one coordinate at a time. A quantity that depends on several parameters in a nonlinear way first has to be made a coordinate, by a change of variables after the run. We did this only for $\theta_k = \mu + \tau \eta_k$, where the gains were often small (\Cref{sec:gains}). We have not tried predictions or the entries of a simplex or a correlation matrix.
+We solved for the quantiles themselves only for the first and the last coordinate of each posterior.
+
+The collection has many linear regressions, and a collection with fewer would have smaller overall medians. Its gains cannot be read as typical for models in general. Only \val{stan.new_hierarchical_posteriors} of the well-mixing posteriors that we did not use in development are hierarchical models, and the slowest models are left out of the benchmark (\Cref{app:selection}). We have not tested models with more than \val{bench.largest_d} parameters, and \Cref{app:selection} says which this leaves out. A set of directions is used only if it has fewer than a quarter as many columns as there are draws. With $1{,}000$ draws this allows the large set up to $50$ parameters, the middle one up to $84$, and the
+small one up to $250$. With more parameters the program still fits the small set, to fewer draws than columns, which we have not tested; one should then use longer chains.
+
+\section{Formal verification}\label{sec:lean}
+
+\Cref{thm:identity}, \Cref{prop:fit}, \Cref{lem:stein}, \Cref{thm:bound} and \Cref{prop:crossfit} are proved in Lean 4.37.1 with Mathlib, using only the three standard axioms of Lean. So are \eqref{eq:steineq} and the uniqueness of its solution, the formula for $p_j$ after \Cref{thm:identity}, \eqref{eq:score}, the remark that $T$ averages to the marginal score, the remark that a weighted mean of two exact identities is exact, the claim that every draw gives the exact answer for a normal posterior, and the example with a jump in \Cref{sec:limits}. The statements are those of the paper: any coordinate of $\RR^d$ and any differentiable direction field in \Cref{thm:identity} and \eqref{eq:score}, and any linear combination in \Cref{thm:bound}. The integrability conditions
+are hypotheses there as they are here. We also proved that they hold for a standard normal posterior in any dimension, with a reference that is wrong and all direction terms of step 2, and that \Cref{thm:identity} is false if one only asks for the expectation in \eqref{eq:identity} to exist.
+
+We have not formalised that a given posterior satisfies the integrability conditions, that for polynomial directions it is enough that the expectation exists, that the conditions fail in the hierarchical model of \Cref{sec:limits}, that a kink in the density does no harm, the smaller bound for a single linear combination after \Cref{thm:bound}, the value of $D$ for Student's $t$ distributions, that $D$ is of order $1/N$, the change between centred and non-centred coordinates, the form of the corrected value as a control variate, the version for other functions of $x_j$ in \Cref{sec:means}, the operation count in \Cref{sec:cost}, the formula for the standard error of a quantile, or the effect of the dependence between the two halves of a Markov chain. The proofs are about the exact reference, and not about its numerical integration in step 3, the safeguard, the estimated variances or the rule for when to correct a chain.
+We tested the program against exact answers (\Cref{sec:checks}).
+
+\paragraph{Code and data.}
+The method, the scripts and results for all experiments and the Lean proofs are at \url{https://github.com/storopoli/squirrel-benchmarks}. The posteriors come from posteriordb \cite{magnusson2024}
+at a fixed version. The repository also has the Turing version of the benchmark, which supplies the Turing columns of \Cref{tab:rules}.
+
+\section*{Use of AI}
+
+This paper was made with Claude Opus 5.6, a generative AI model by Anthropic, used through Claude
+Code. The model searched the literature, found and wrote the proofs, wrote the Lean and Julia
+programs, and drafted the text. The author chose the topic, directed the work,
+reviewed, verified and proofread the manuscript, and takes full responsibility for its content.
+
+\appendix
+\crefalias{section}{appendix}
+\section{The posteriors and the software}\label{app:selection}
+
+\paragraph{Posteriors not used in development.}
+We fixed the criteria before we drew from any of these posteriors: all posteriors of posteriordb outside the development set that have a Stan program, at most $250$ parameters, and a trial chain that takes no more than five minutes. Of the $148$ posteriors one has no Stan program and $32$ have more than $250$ parameters, the most for which step 2 still allows the small set of directions with $1{,}000$ draws. Eleven of these are hierarchical models of radon levels and five are models of item response, so the limit removes many models of the kind with small gains. The first two conditions leave \val{new.candidates}. Eight of these were too slow, among them four epidemic models and a large election model. We dropped a ninth, a hidden Markov model, because three of its first four chains took more than $20$ minutes, far longer than its trial chain. No estimates had been computed at that point.
+The trial chains used an earlier build with fewer compiler optimisations. With the final build two of the eight, \texttt{prophet} and \texttt{normal\_mixture\_k}, take less than five minutes. We kept the selection as it was and report these two separately in \Cref{sec:cost}.
+
+\paragraph{Software.}
+We compiled CmdStan 2.40.0 and all models with g++ \val{machine.gcc} and the optimisations that CmdStan offers: \texttt{STAN\_CPP\_OPTIMS}, \texttt{STAN\_NO\_RANGE\_CHECKS}, the option \texttt{-{}-O1} of the Stan compiler, and the option \texttt{-march=native} of g++, which lets it use the AVX-512 instructions of our processor. These options change the speed and the rounding errors, and with them the individual draws, but not the distribution that is sampled.
+The analysis ran in Julia \val{machine.julia}. All seeds are fixed. On a processor with other instructions the draws differ.
+
+\section{Results for every posterior}\label{app:all}
+
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\dimexpr\textwidth-2\captionindent\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{8.3cm} l *{6}{r}}
+  \caption{All posteriors, sorted by their ESS. A star marks those that we did not use in development, and a dagger the one with biased corrected estimates (\Cref{sec:limits}). The types follow the Stan program and not its name. ESS is that of the worst coordinate per $1{,}000$ draws; our estimator returns no value below $4$. \emph{Gain} is the geometric mean over
+      the probabilities of a posterior, \emph{min} the smallest gain, and \emph{worse} counts probabilities with a gain below $1$.}\label{tab:all} \\
+  \toprule
+  posterior & type & $d$ & ESS & $\hat{R}$ & gain & min & worse \\
+  \midrule
+  \endfirsthead
+  \toprule
+  posterior & type & $d$ & ESS & $\hat{R}$ & gain & min & worse \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \posteriorrows
+\end{longtable}}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+
+\end{document}
