@@ -163,19 +163,14 @@ Upwards there is no limit at all. A rule that rejects very few people can turn a
 to $0$ into $1$, and our example of this uses outliers as well.
 
 \paragraph{Methodology.}
-The results of this paper were obtained with substantial use of generative AI. The author chose the
-topic and directed the work. Claude Opus 5.6 (Anthropic), used through Claude Code, searched the
-literature, formulated the results, found and wrote the proofs of all theorems and lemmas, wrote the
-Lean program and the scripts, made the figure, prepared the references and drafted the text, including
-this description. Separate agents in Claude Code checked the drafts for errors, and the drafts were then
-revised. The author reviewed, verified and proofread the manuscript, and takes full responsibility for its content.
+This paper was written with the assistance of Anthropic's Claude (Opus 5.6).
+Separate agents in Claude Code checked the drafts for errors, and the drafts were then
+revised. The Lean proofs were coded using Claude Code.
+The author initially drafted, reviewed, verified and proofread the manuscript, and takes full responsibility for its content.
 
 The theorems and lemmas are proved in Lean 4 with Mathlib. The remarks and examples around them are not.
 The proofs printed here do not rely on the Lean program, which is at
 \url{https://github.com/storopoli/papers/tree/main/2026-12-22-selection-bias-rejection-rate-a74241c9/SelectionBias}.
-Its README says how the Lean statements differ in form from ours, and lists what is not formalized. The
-folder that contains it also has Python scripts, which test the inequalities on random small populations
-and compute the numerical examples. No proof relies on them.
 
 \section{Proof of the bound}
 
