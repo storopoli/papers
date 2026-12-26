@@ -362,14 +362,9 @@ The cost is that of up to $18$ ridge regressions for each half and two more fits
 gradients have to be kept, which doubles the storage. CmdStan writes them to a file when \texttt{diagnostic\_file} is set, and
 in Turing a callback of a few lines can read them from the state of the sampler. Both store them with the opposite sign.
 
-\paragraph{When to correct.}
-The correction can fail when the chain is slow. The draws and gradients themselves give a test. Let $\hat{V}^{\mathrm{corr}}$ be the variance of $\hat{P}(q)$ from step 6, and $\hat{V}^{\mathrm{plain}}$ the variance of the plain estimate, computed from the same draws in the same way. We call
-\begin{equation}\label{eq:estgain}
-  \hat{V}^{\mathrm{plain}} / \hat{V}^{\mathrm{corr}}
-\end{equation}
-the \emph{estimated gain} of the chain at $q$. If it is above $1$, we use the corrected estimate, and otherwise the plain one. For a quantile we take the estimated gain at the plain quantile. Each chain decides for itself, for each coordinate and each $q$, at no extra cost.
-
-This differs from the safeguard in step 5, which only sees the fitting half and has to act before the average is taken. The estimated gain looks at the values that are averaged. The decision therefore depends on the same draws as the estimate, and \Cref{prop:crossfit} does not cover it. \Cref{sec:poor} compares it with other rules and also looks at mean square errors, which would show a bias from this. It does not replace the usual convergence checks, since a chain that has missed a part of the posterior cannot know it.
+The correction needs a chain that has explored the posterior, and it can fail when the chain is slow. We therefore use it only
+when the chain's own estimate of the variance of $\hat{P}(q)$, from step 6, is smaller than that of the plain estimate, computed from the same draws in the same way. Otherwise we keep the plain estimate.
+For a quantile we compare the two variances at the plain quantile.
 
 \section{Experiments}\label{sec:results}
 
@@ -377,7 +372,7 @@ This differs from the safeguard in step 5, which only sees the fitting half and 
 
 \paragraph{Posteriors.}
 We use \val{stan.posteriors} posteriors from posteriordb \cite{magnusson2024}, each a Stan program with its data, with between $1$ and \val{bench.largest_d} parameters. By our count \val{families.linear} are linear regressions, \val{families.hierarchical} are hierarchical models, and the other \val{families.other} include logistic regressions, time series, hidden Markov models and Gaussian processes.
-We used \val{stan.dev_all} of them while we developed the method. They comprise the $57$ for which posteriordb stores reference draws and $18$ others, mostly hierarchical models that are harder to sample. The remaining \val{stan.new_all} played no part in the development of the correction, but we had seen their results when we found the rule based on \eqref{eq:estgain}. \Cref{app:selection} gives the rule by which we chose them.
+We used \val{stan.dev_all} of them while we developed the method. They comprise the $57$ for which posteriordb stores reference draws and $18$ others, mostly hierarchical models that are harder to sample. The remaining \val{stan.new_all} played no part in the development of the correction, but we had seen their results when we found the rule for when to correct (\Cref{sec:poor}). \Cref{app:selection} gives the rule by which we chose them.
 \Cref{tab:main} reports the two sets separately, because results on posteriors that shaped a method tend to flatter it. The constants of \Cref{sec:method} are the same for all.
 
 \paragraph{Sampling.}
@@ -403,7 +398,7 @@ The chains are replicates for measuring the variances in \eqref{eq:gain}. A user
 This is enough here, because the gains range over many orders of magnitude and we summarise them by medians over many posteriors. To halve the error would take four times as many chains.
 
 \paragraph{Mixing.}
-To show where the correction fails, we correct every chain, without the rule based on \eqref{eq:estgain}, everywhere except in \Cref{sec:poor}.
+To show where the correction fails, we correct every chain, without the rule at the end of \Cref{sec:method}, everywhere except in \Cref{sec:poor}.
 We sort the posteriors by how well NUTS mixes. The chains of a posterior \emph{disagree} if the classical $\hat{R}$ over the $40$ chains exceeds $1.05$ for some coordinate. For the others we take the ESS of the worst coordinate per $1000$ draws, from batch means over all chains, and say that NUTS mixes well if it is at least $100$. This leaves \val{stan.good_posteriors} posteriors that mix well, \val{stan.low_posteriors} with an ESS below $100$, and \val{stan.mixed_posteriors} whose chains disagree.
 
 \subsection{Gains}\label{sec:gains}
@@ -556,8 +551,7 @@ It also makes short runs usable (\Cref{fig:draws}). The corrected end points fro
     always & \rulerow{always} \\
     $\hat{k} < 0.7$ & \rulerow{khat_07} \\
     $\hat{k} < 0.5$ & \rulerow{khat_05} \\
-    ESS of the chain at least $100$ & \rulerow{ess} \\
-    estimated gain above $1$ & \rulerow{gain} \\
+    estimated variance is smaller & \rulerow{gain} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -565,38 +559,34 @@ It also makes short runs usable (\Cref{fig:draws}). The corrected end points fro
 \begin{figure}[tbp]
   \centering
   \begin{tikzpicture}
-    \begin{groupplot}[
-        group style={group size=2 by 1, horizontal sep=0.9cm, yticklabels at=edge left}, xmode=log, ymode=log,
+    \begin{axis}[
+        xmode=log, ymode=log,
         width=5.9cm, height=5.2cm, scale only axis, xmin=0.04, xmax=3000, ymin=0.04, ymax=3000,
         xtick={0.1, 1, 10, 100, 1000}, xticklabels={0.1, 1, 10, 100, 1000}, ytick={0.1, 1, 10, 100, 1000}, yticklabels={0.1, 1, 10, 100, 1000},
         grid=major, grid style={line width=0.3pt, black!16}, minor tick style={draw=none}, tick align=outside, tick pos=left,
-        xlabel={gain if every chain is corrected}, tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-1ex},
+        xlabel={gain if every chain is corrected}, ylabel={gain with the rule}, tick label style={font=\scriptsize}, label style={font=\footnotesize},
         legend pos=north west, legend cell align=left, legend style={draw=none, fill=none, font=\scriptsize},
         scatter/classes={good={mark=*, mark size=0.035cm, blue}, low={mark=triangle*, mark size=0.07cm, orange}}]
-      \nextgroupplot[title={ESS of the chain at least $100$}, ylabel={gain with the rule}]
       \draw[black!65, line width=0.7pt] (axis cs:0.04, 1) -- (axis cs:3000, 1); \draw[black!65, line width=0.5pt, dashed] (axis cs:0.04, 0.04) -- (axis cs:3000, 3000);
-      \addplot[scatter, only marks, scatter src=explicit symbolic, forget plot] table[x=always, y=ess, meta=group] {data/rules.tsv};
+      \addplot[scatter, only marks, scatter src=explicit symbolic, forget plot] table[x=always, y=gain, meta=group] {data/rules.tsv};
       \addlegendimage{only marks, mark=*, mark size=0.05cm, blue} \addlegendentry{NUTS mixes well}
       \addlegendimage{only marks, mark=triangle*, mark size=0.08cm, orange} \addlegendentry{ESS below $100$}
-      \nextgroupplot[title={estimated gain above $1$}]
-      \draw[black!65, line width=0.7pt] (axis cs:0.04, 1) -- (axis cs:3000, 1); \draw[black!65, line width=0.5pt, dashed] (axis cs:0.04, 0.04) -- (axis cs:3000, 3000);
-      \addplot[scatter, only marks, scatter src=explicit symbolic] table[x=always, y=gain, meta=group] {data/rules.tsv};
-    \end{groupplot}
+    \end{axis}
   \end{tikzpicture}
-  \caption{Two rules, one point per probability, with Stan. Points on the dashed line gain as much with the rule as without it. Points below the solid line are less precise than the plain estimate. Gains above $3000$ are not shown.}\label{fig:rules}
+  \caption{The rule of \Cref{sec:method}, one point per probability, with Stan. Points on the dashed line gain as much with the rule as without it. Points below the solid line are less precise than the plain estimate. Gains above $3000$ are not shown.}\label{fig:rules}
 \end{figure}
 
 When NUTS mixes poorly, correcting every chain is unreliable. With an ESS below $100$ it made \val{stan.low_worse} of the \val{stan.low_quantiles} probabilities worse, in the worst case by a factor of \val{stan.low_worst_factor} in variance. Its error bars
 were also too small there, with an estimated variance of \val{stan.low_est_over_actual} times the actual one in the median. Of these \val{stan.low_posteriors} posteriors, \val{bench.low_hierarchical} are hierarchical models.
 
-\Cref{tab:rules} compares rules that a single chain can apply to itself. Besides the chains from Stan it uses $40$ chains from Turing 0.49.1 for each of \val{turules.all_word} of the posteriors, with the same number of iterations and target acceptance rate as in Stan. The first one comes from Pareto smoothed importance sampling \cite{vehtari2024}: we fitted a generalised Pareto distribution to the largest distances of the corrected values from their median and looked at its shape $\hat{k}$, with the thresholds $0.5$ and $0.7$ that are common there. It does not work here. Most of the harmful corrections have a small $\hat{k}$, and many of the most precise ones a large one.
-The second rule asks for a rank-normalised bulk ESS \cite{vehtari2021} of at least $100$ in every coordinate. It avoids most of the harm, but it also gives up most of what there is to gain when the ESS is low, and some of it where NUTS mixes well (\Cref{fig:rules}).
+\Cref{tab:rules} compares the rule of \Cref{sec:method} with others that a single chain can apply to itself. Besides the chains from Stan it uses $40$ chains from Turing 0.49.1 for each of \val{turules.all_word} of the posteriors, with the same number of iterations and target acceptance rate as in Stan. The rules with $\hat{k}$ come from Pareto smoothed importance sampling \cite{vehtari2024}: we fitted a generalised Pareto distribution to the largest distances of the corrected values from their median and looked at its shape $\hat{k}$, with the thresholds $0.5$ and $0.7$ that are common there. They do not work here. Most of the harmful corrections have a small $\hat{k}$, and many of the most precise ones a large one.
 
-The rule of \Cref{sec:method}, an estimated gain above $1$, makes \val{rules.agree_gain_worse} of the \val{rules.agree_probabilities} probabilities worse with Stan, the worst by a factor of \val{rules.agree_gain_worst} in variance, and corrects more often than the ESS rule. Its gains at a low ESS are larger than those of correcting every chain. The harm comes from a minority of the chains, and these have a large estimated variance: on the \val{rules.agree_always_worse} probabilities that correcting every chain makes worse, the rule keeps the plain estimate in \val{rules.harm_kept_percent}\% of the chains.
-With Turing it does as much harm as the ESS rule, which is little, and again keeps more of the gain.
-In mean square error around the average of the plain estimates, which would show a bias from the choice, \val{rules.agree_gain_mse_worse} probabilities are worse with Stan and \val{turules.agree_gain_mse_worse} with Turing. For the end points of $90\%$ intervals with Stan the rule lowers the number that became less precise from \val{rules.agree_ends_always_worse} to \val{rules.agree_ends_gain_worse} of \val{rules.agree_ends}, and the largest increase in variance from a factor of \val{rules.agree_ends_always_worst} to \val{rules.agree_ends_gain_worst}.
+Our rule makes \val{rules.agree_gain_worse} of the \val{rules.agree_probabilities} probabilities worse with Stan, the worst by a factor of \val{rules.agree_gain_worst} in variance, instead of \val{rules.agree_always_worse} (\Cref{fig:rules}). With Turing it makes \val{turules.agree_gain_worse} of \val{turules.agree_probabilities} worse, instead of \val{turules.agree_always_worse}. With both, its gains at a low ESS are larger than those of correcting every chain. The harm comes from a minority of the chains, and these have a large estimated variance: on the \val{rules.agree_always_worse} probabilities that correcting every chain makes worse with Stan, the rule keeps the plain estimate in \val{rules.harm_kept_percent}\% of the chains.
 
-We found this rule after we had seen the results for all posteriors, so no posterior is left on which it could be tested afresh. The Turing chains are new draws from another implementation of NUTS, but the posteriors are the same. The threshold of $1$ is the natural one and was not tuned. With $0.5$ or $2$ in its place, \val{rules.agree_gain_half_worse} and \val{rules.agree_gain_2_worse} probabilities get worse with Stan.
+The rule looks at the same draws as the estimate, so \Cref{prop:crossfit} does not cover it, and choosing between the two estimates could cause a bias.
+In mean square error around the average of the plain estimates, which would show such a bias, \val{rules.agree_gain_mse_worse} probabilities are worse with Stan and \val{turules.agree_gain_mse_worse} with Turing. For the end points of $90\%$ intervals with Stan the rule lowers the number that became less precise from \val{rules.agree_ends_always_worse} to \val{rules.agree_ends_gain_worse} of \val{rules.agree_ends}, and the largest increase in variance from a factor of \val{rules.agree_ends_always_worst} to \val{rules.agree_ends_gain_worst}.
+
+We found this rule after we had seen the results for all posteriors, so no posterior is left on which it could be tested afresh. The Turing chains are new draws from another implementation of NUTS, but the posteriors are the same. We also tried other thresholds. If we ask for a ratio of plain to corrected variance above $0.5$ or $2$ instead of $1$, \val{rules.agree_gain_half_worse} and \val{rules.agree_gain_2_worse} probabilities get worse with Stan.
 
 The rule cannot help if the chains disagree. In the \val{stan.mixed_posteriors} posteriors where they do, it still makes \val{rules.mixed_gain_worse} of \val{rules.mixed_probabilities} probabilities worse, and neither estimate means much. In one of them, a time series model (\texttt{arma11}),
 four of the $40$ chains froze at starting values where the gradient is enormous, and no method that only sees the draws can repair that.
@@ -800,13 +790,13 @@ whose distribution is known. Correcting the distribution function first and inve
 \section{Limits}\label{sec:limits}
 
 The correction cannot explore the posterior on behalf of the chain. If the chain has missed a mode, the corrected quantiles miss it too, and
-their small error bars will not say so. The usual convergence checks \cite{vehtari2021} come first. Slow chains are the other danger, since there the correction can make things worse. The rule based on the estimated gain avoids most of this in our experiments (\Cref{sec:poor}), but it has no theorem behind it, and we have not tested it on posteriors that we had not seen before.
+their small error bars will not say so. The usual convergence checks \cite{vehtari2021} come first. Slow chains are the other danger, since there the correction can make things worse. The rule at the end of \Cref{sec:method} avoids most of this in our experiments (\Cref{sec:poor}), but it has no theorem behind it, and we have not tested it on posteriors that we had not seen before.
 
 The density must be differentiable on the unconstrained scale. Hamiltonian samplers assume this as well, but there a violation costs efficiency, and here it costs correctness. For the density proportional to $\varphi(x)(1 + \ind(x > 0))$, where $\varphi$ is the standard normal density, the gradient is that of a standard normal wherever it exists.
 The corrected estimate of $\PP(x \le 0)$ is $1/2$ with an error bar near zero, and the true value is $1/3$. 
 This happened in one of the \val{stan.good_posteriors} posteriors where NUTS mixes well. The program \texttt{dogs\_log} gives each of its two parameters a uniform prior on a half-line, but does not declare the bounds. The density is therefore cut off at zero, where the marginal density of the second parameter still has \val{jump.edge}\% of its maximum.
 With two parameters we can compute the exact answer by quadrature. At the point where the exact probability is \val{jump.exact}\%, the corrected estimates average \val{jump.corrected}\%. Their variance is \val{jump.variance_gain} times smaller than that of the plain estimates, but their mean square error is \val{jump.mse_factor} times larger, so in \Cref{tab:main} this posterior looks better than it is.
-Neither the ESS nor the estimated gain shows the problem. Two other signs do: over the $40$ chains the corrected and the plain estimates differ by more than six standard errors, and Stan reported \val{jump.divergences} divergent transitions, about \val{jump.divergences_per_chain} in each chain. In Stan such a model should declare the bounds, and then the density on the unconstrained scale has no jump.
+Neither the ESS nor the estimated variance shows the problem. Two other signs do: over the $40$ chains the corrected and the plain estimates differ by more than six standard errors, and Stan reported \val{jump.divergences} divergent transitions, about \val{jump.divergences_per_chain} in each chain. In Stan such a model should declare the bounds, and then the density on the unconstrained scale has no jump.
 
 The gain is in the variance after warmup. Someone who needs a fixed precision can take fewer draws, but still pays for the warmup, so the saving in
 total time is far smaller than the gains in \Cref{tab:main}. What the method mainly gives is more precision from the run one was going to do anyway.
