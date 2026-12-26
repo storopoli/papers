@@ -1,0 +1,502 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
+\usepackage{newtxtext,newtxmath} % Times for the text and the math
+\usepackage{mleftright}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,through}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{doi} % links the DOIs in the bibliography
+\usepackage{cleveref}
+
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\tolerance=1000 \emergencystretch=2em % looser lines rather than text in the margin
+
+\hypersetup{
+  colorlinks,
+  allcolors=[HTML]{1D4F91},
+  pdftitle={Two random balls meet at least two thirds of the time},
+  pdfauthor={Jose Storopoli},
+  pdfkeywords={random balls, random intervals, distribution-free inequality, matching},
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\dif}{\mathop{}\!\mathrm{d}}
+
+\definecolor{blue}{HTML}{1F5FA8}
+\definecolor{orange}{HTML}{C4501B}
+
+\title{Two random balls meet at least two thirds of the time}
+\author{Jose Storopoli}
+\email{jose@storopoli.com}
+\keywords{random balls, random intervals, distribution-free inequality, matching}
+\subjclass[2020]{60D05, 60C05, 52A21}
+\date{January 2027}
+
+\begin{document}
+\begin{abstract}
+Draw four independent points $A, B, C, D$ from any probability law you like, in any
+dimension. We show that the ball with diameter $A B$ misses the ball with diameter $C D$ with
+probability at most $1/3$. One of the balls lies strictly inside the other with probability at
+most $1/3$ as well, so in dimension two or more the boundary spheres meet with probability at
+least $1/3$. The balls can be those of any norm. Every law without atoms on a line gives exactly
+$1/3$ for each of disjoint, nested and crossing, and in a Euclidean space no other law attains
+any of the three bounds. The proof takes a few lines: of the three ways to pair up four points, at most one gives
+disjoint balls and at most one gives nested balls. In the Euclidean plane this geometric fact is
+known. For standard Gaussian points in the plane the two circles meet with probability exactly
+$\pi/(4 \sqrt{2})$. If $n \ge 2$ random intervals have independent endpoints with a common law
+without atoms, then some interval meets all the others with probability $2/3$. We show that this
+does not extend to discs, already for $n = 3$. The bounds and the case of equality are formalised
+in Lean 4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Try to keep two random balls apart. You choose a probability law on $\RR^d$, in any dimension
+$d$. Four independent points $A, B, C, D$ are drawn from it, and you win if the ball with
+diameter $A B$ and the ball with diameter $C D$ have no point in common. You could put the
+mass on a few small clusters far apart, or use the room that a high dimension seems to offer.
+
+Neither helps. Whatever the law, you win with probability at most $1/3$. The line is as good as it
+gets: there, every law without atoms wins with probability exactly $1/3$.
+
+On the line the balls are intervals, and only the order of the four endpoints matters. In the
+plane there is no such order, and the probability depends on the law. The bound does not.
+
+The balls need not be Euclidean. Let $E \ne \{0\}$ be a separable real normed space with norm
+$\lVert\cdot\rVert$, for instance $\RR^d$ with any norm. The \emph{ball on $a b$} is the closed ball with
+centre \mbox{$(a+b)/2$} and radius \mbox{$\lVert a-b\rVert/2$}. Two balls are \emph{disjoint} if they have no common point
+and \emph{nested} if one of them lies in the interior of the other. Otherwise we say that they
+\emph{cross}. Balls that touch from outside or from inside count as crossing. Random points are
+\emph{exchangeable} if permuting them does not change their joint law. Independent points with a
+common law are exchangeable. Random points are Borel measurable, and we take $E$ separable so that
+sums and norms of several random points are measurable too.
+
+\begin{theorem}\label{thm:main}
+Let $A, B, C, D$ be exchangeable random points in $E$, for example independent points with a
+common law.
+
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The balls on $A B$ and $C D$ are disjoint with probability at most $1/3$.
+  \item They are nested with probability at most $1/3$. Hence they cross with probability at least
+    $1/3$. If $\dim E \ge 2$, this says that their boundary spheres meet with probability at least
+    $1/3$.
+  \item If $E = \RR$ and the four points are almost surely distinct, for example independent with a
+    common law without atoms, then the balls are disjoint, nested and crossing with probability
+    exactly $1/3$ each.
+\end{enumerate}
+\end{theorem}
+
+The proof is in \Cref{sec:four}. It compares the three ways to pair up four fixed points, and it uses
+little more than the triangle inequality.
+
+The bounds are sharp in every space $E$. If the points lie on a line $\{p + \tau v : \tau \in \RR\}$ and are almost surely distinct, then
+all lengths in the problem are those of the parameters $\tau$ times $\lVert v\rVert$, and part (c) applies.
+For independent points with a common law in a
+Euclidean space there are no other examples. By \Cref{thm:equality} they attain the bound in (a), or the one in (b),
+only if the law has no atoms and is carried by a line. Exchangeable points can attain the bounds off a line: put
+the four points of \Cref{fig:pairings} in a uniformly random order.
+The common law matters. If $A, B$ are always close to one point and $C, D$ to another one, the balls
+are always disjoint.
+
+Boxes behave in the opposite way. Let all $4d$ coordinates of four points in $\RR^d$ be independent with one
+law that has no atoms and does not depend on $d$. Then the axis-parallel boxes with opposite corners $A, B$ and $C, D$ meet with
+probability $(2/3)^d$, which tends to $0$ as $d$ grows. The Euclidean balls on $A B$ and $C D$ meet with
+probability tending to $1$, if the law has finite variance (\Cref{sec:dim}).
+
+In \Cref{sec:many} we look at $n$ balls. \Cref{thm:main} bounds the expected number of disjoint pairs, but a
+well-known theorem about $n$ random intervals fails for discs in the plane.
+
+\paragraph{Related work.}
+In the Euclidean plane, the geometric fact behind \Cref{thm:main} is known. Two threads on
+Mathematics Stack Exchange from November 2023, both started by the user Dan, show that two of
+the three pairings cannot both give disjoint discs \cite{mse4814564}, that they cannot both give nested discs, and that
+therefore some pairing gives circles that meet \cite{mse4814723}. A second proof of the last statement, by the user
+fedja, uses only inner products. These threads do not mention random points or other norms.
+
+The balls on the edges of a matching have been studied as a relative of Tverberg's theorem. Huemer,
+Pérez-Lantero, Seara and Silveira \cite{huemer2019} showed that $n$ red and $n$ blue points in the plane have a perfect
+red-blue matching whose discs share a point. Pirahmad, Polyanskii and Vasilevskii \cite{pirahmad2021} proved
+this in $\RR^d$. Bereg et al. \cite{bereg2019} showed that for uncoloured points in the plane the matching of largest
+total length has this property, and Soberón and Tang \cite{soberon2020} studied Hamiltonian cycles in place of matchings.
+After \Cref{lem:four} we explain which part of the lemma follows from these results.
+
+Dong, Li and Li \cite{dong2014} proved distribution-free inequalities for two independent points in a Banach
+space with a common law, which compare the laws of $X + Y$ and $X - Y$. We searched for \Cref{thm:main} online, in papers and in
+contest problems, and did not find it. Given the geometric fact it takes one line, so we would not
+be surprised to learn that it is known.
+
+\section{Four points, three pairings}\label{sec:four}
+
+Four points $a, b, c, d \in E$ can be paired in three ways, which we write $a b|c d$, $a c|b d$ and
+$a d|b c$. To a pairing we attach the three numbers
+\[
+  g(a b|c d) = \lVert a + b - c - d\rVert, \quad s(a b|c d) = \lVert a-b\rVert + \lVert c-d\rVert, \quad
+  t(a b|c d) = \lvert\lVert a-b\rVert - \lVert c-d\rVert\rvert.
+\]
+Here $g$ is twice the distance between the centres of the two balls, $s$ is twice the sum of
+their radii, and $t$ is twice the difference of the radii. We call $g$ the \emph{gap} of the pairing.
+
+\begin{lemma}\label{lem:criteria}
+The balls on $a b$ and $c d$ are disjoint if and only if $g > s$, and nested if and only if
+$g < t$. They cross if and only if $t \le g \le s$. If $\dim E \ge 2$, they cross if and only if
+their boundary spheres have a common point.
+\end{lemma}
+
+\begin{proof}
+Let the balls have centres $x, y$ and radii $r, r'$. If $\lVert x - y\rVert \le r + r'$, the segment from
+$x$ to $y$ contains a common point. If $\lVert x-y\rVert > r + r'$, the triangle inequality excludes one.
+On the ball with centre $x$ and radius $r$, the largest distance from $y$ is $\lVert x-y\rVert + r$,
+attained on the line through $x$ and $y$ (on any line through $x$ if $x = y$). The interior of a ball is
+the open ball with the same centre and radius, since $E \ne \{0\}$. So the first ball lies
+in the interior of the other one if and only if $\lVert x-y\rVert + r < r'$. This proves the first two
+claims, and the third follows because $t \le s$.
+
+Now let $\dim E \ge 2$. Then $E \setminus \{0\}$ is path-connected, and so is its image under
+$z \mapsto x + r z/\lVert z\rVert$, which is the sphere with centre $x$ and radius $r$. On this sphere the
+distance from $y$ takes the values $\lvert\lVert x-y\rVert - r\rvert$ and $\lVert x-y\rVert + r$, both on the line through
+$x$ and $y$ (on any line through $x$ if $x = y$), and by the triangle inequality no value outside the interval between them. So it
+takes the value $r'$ if and only if $\lvert\lVert x-y\rVert - r\rvert \le r' \le \lVert x-y\rVert + r$, which is the same as
+$\lvert r - r'\rvert \le \lVert x-y\rVert \le r + r'$.
+\end{proof}
+
+\begin{lemma}[four points]\label{lem:four}
+Let $a, b, c, d \in E$. A disjoint pairing has a strictly larger gap than the other two pairings,
+and a nested pairing has a strictly smaller gap than the other two. Hence at most one of the three
+pairings is disjoint, at most one is nested, and at least one is crossing.
+\end{lemma}
+
+\begin{proof}
+We have
+\[
+  a + c - b - d = (a - b) + (c - d) \quad \text{and} \quad a + d - b - c = (a - b) - (c - d).
+\]
+By the triangle inequality the norms of both vectors lie between
+$t(a b|c d)$ and $s(a b|c d)$, so
+\begin{equation}\label{eq:sandwich}
+  t(a b|c d) \le g(a c|b d) \le s(a b|c d) \quad \text{and} \quad t(a b|c d) \le g(a d|b c) \le s(a b|c d).
+\end{equation}
+If $a b|c d$ is disjoint, then $g(a b|c d) > s(a b|c d)$ is larger than the other two gaps. If it
+is nested, then $g(a b|c d) < t(a b|c d)$ is smaller than the other two gaps. The same holds for the
+other pairings, by renaming the points.
+\end{proof}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[x=0.9cm, y=0.9cm, font=\footnotesize]
+    \foreach \i/\j/\k/\l/\type/\gap [count=\n from 0] in
+        {a/b/c/d/disjoint/5.20, a/c/b/d/crossing/2.73, a/d/b/c/nested/0.30} {
+      \begin{scope}[shift={(5.4*\n, 0)}]
+        \coordinate (a) at (0, 0);
+        \coordinate (b) at (1.2, 0.5);
+        \coordinate (c) at (2.6, -0.2);
+        \coordinate (d) at (3.8, 0.6);
+        \foreach \u/\v/\colour in {\i/\j/blue, \k/\l/orange} {
+          \node[draw=\colour, fill=\colour, fill opacity=0.12, line width=0.8pt, circle through=(\u)] at ($(\u)!0.5!(\v)$) {};
+          \draw[\colour, dashed, line width=0.6pt] (\u) -- (\v);
+        }
+        \foreach \point/\side in {a/left, b/above, c/below, d/right}
+          \fill (\point) circle[radius=0.05cm] node[\side] {$\point$};
+        \node at (1.9, -2.15) {$\i\j|\k\l$, \type};
+        \node at (1.9, -2.65) {gap $\gap$};
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption{Four points in the plane and their three pairings. A disjoint pairing always has the
+    largest gap of the three, a nested one always the smallest.}\label{fig:pairings}
+\end{figure}
+
+In \Cref{fig:pairings} all three types occur. For the vertices of an equilateral triangle and its centre
+all three pairings cross.
+
+\begin{proof}[Proof of \Cref{thm:main}]
+Consider the three events that $A B|C D$, $A C|B D$ and $A D|B C$ are disjoint. By exchangeability
+they have the same probability $p$, and by \Cref{lem:four} no two of them happen together. So
+$3p \le 1$. The same argument applies to nested pairings. The probability of crossing is therefore
+at least $1 - 1/3 - 1/3$, and \Cref{lem:criteria} translates this into a statement about spheres.
+
+Let $E = \RR$. Almost surely the four points are distinct. Let $x_1 < x_2 < x_3 < x_4$ be the points in increasing order. Then
+$x_1 x_2|x_3 x_4$ is disjoint, $x_1 x_4|x_2 x_3$ is nested and $x_1 x_3|x_2 x_4$ is crossing. So
+almost surely exactly one of the three pairings is disjoint, and by exchangeability $3p = 1$. The same
+argument applies to nested and to crossing pairings.
+\end{proof}
+
+\paragraph{What was known.}
+That at most one pairing is disjoint and at most one is nested was proved for the
+Euclidean plane in the discussions \cite{mse4814564,mse4814723}.
+The disjoint half also follows from results on matchings. Call $s(a b|c d)$ the length of the pairing, and suppose
+that $a b|c d$ is disjoint. By \Cref{lem:criteria}, \eqref{eq:sandwich} and the same inequalities with the letters
+exchanged, $s(a b|c d) < g(a b|c d) \le \min\{s(a c|b d), s(a d|b c)\}$. In words, a disjoint pairing is
+strictly shorter than the other two. This is the computation in the proof of Proposition 1 in the arXiv version of
+\cite{bereg2019}, which says that in a longest red-blue matching of points in the plane any two discs
+meet. The proposition gives the disjoint half as follows. Up to exchanging the two colours, there are two ways to colour $a, b, c, d$ such that
+$a$ and $b$ have different colours and so do $c$ and $d$. Each of them allows two red-blue matchings, $a b|c d$ and one of the
+other two pairings. As the discs on $a b$ and $c d$ do not meet, the other pairing is the longest one, and its
+discs meet. In the plane, Lemma 2 of \cite{huemer2019} can be used in the same way, and Theorem 4 in the arXiv version of
+\cite{pirahmad2021} covers the Euclidean spaces $\RR^d$. The argument of \cite{bereg2019} works for every norm. It also
+settles the case of four points in Problem 21 of the arXiv version of \cite{pirahmad2021}. The problem asks whether in every norm there is a perfect
+matching whose balls share a point, and whether the longest matching is one. For four points, at least two of the
+three matchings have this property, and the longest one is among them. For more than four points we have nothing to add. We have
+not found the nested half for norms other than the Euclidean one.
+
+\paragraph{When is the bound attained?}
+By the proof of \Cref{thm:main}, equality in (a) means that almost surely one of the three
+pairings is disjoint, and equality in (b) means that almost surely one of them is nested. For independent
+points with a common law in a Euclidean space this leaves only the laws without atoms on a line.
+
+\begin{theorem}\label{thm:equality}
+Let $A, B, C, D$ be independent points in the Euclidean space $\RR^d$, $d \ge 1$, with a common law $\mu$. The
+following are equivalent.
+
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The balls on $A B$ and $C D$ are disjoint with probability exactly $1/3$.
+  \item They are nested with probability exactly $1/3$.
+  \item The law $\mu$ has no atoms and is carried by a line.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We have seen after \Cref{thm:main} that (c) implies (a) and (b). If $\mu$ has an atom, then with positive
+probability the four points coincide and all three pairings cross, so neither (a) nor (b) holds.
+
+Now suppose that $\mu$ has no atoms and is not carried by a line. Let $S$ be its support. Every
+neighbourhood of a point of $S$ has positive probability, and $S$ is not contained in a line. Let $a, c, d \in S$ be the
+vertices of a triangle, and consider the four points $a, a, c, d$. Two of their pairings are $a c|a d$.
+Its gap is $\lVert c - d\rVert$, and the strict triangle inequality gives $t < g < s$. The third pairing
+$a a|c d$ consists of the point $a$ and the ball on $c d$. If the angle at $a$ is acute, then $a$ lies outside this ball, so
+$g > s \ge t$. If the angle is obtuse, then $a$ lies in the interior of the ball, so $g < t \le s$. Hence
+$g > t$ holds for all three pairings in the acute case, and $g < s$ in the obtuse case. These strict inequalities remain true for
+any four points close enough to $a, a, c, d$, so they hold for $A, B, C, D$ with positive probability. Therefore a triangle in
+$S$ with an acute angle excludes (b), and one with an obtuse angle excludes (a).
+
+Every triangle has an acute angle, so (b) fails. For (a) we look for an obtuse angle. As $\mu$ has no atoms, $S$ has no isolated
+points. Fix $p \in S$. The unit sphere is compact, so there is a unit vector $u$ such that arbitrarily close to $p$
+there are points of $S \setminus \{p\}$ whose direction from $p$ is at distance less than $1/4$ from $u$. Choose three such points
+$x, y, z$ with $\lVert y - p\rVert < \lVert x - p\rVert/2$ and $\lVert z - p\rVert < \lVert y - p\rVert/2$. The directions of $x$ and $y$ have
+distance less than $1/2$, so their inner product is larger than $1/2$, and
+\[
+  \langle y - p, y - x \rangle = \lVert y - p\rVert^2 - \langle y - p, x - p \rangle
+  < \lVert y - p\rVert (\lVert y - p\rVert - \lVert x - p\rVert/2) < 0.
+\]
+So either the triangle $p y x$ has an obtuse angle at $y$, or $y$ lies on the segment from $p$ to $x$. In the same way, either
+$p z y$ has an obtuse angle at $z$, or $z$ lies on the segment from $p$ to $y$. In the remaining case $p, z, y, x$ lie in
+this order on a line. Take a point $q \in S$ outside this line and let $f$ be its foot on the line. If $f$ lies beyond $z$, seen from
+$p$, then the triangle $p z q$ has an obtuse angle at $z$. Otherwise $f$ comes before $y$, and the triangle $x y q$ has an obtuse
+angle at $y$.
+\end{proof}
+
+The balls cross with probability exactly $1/3$ only if both (a) and (b) hold, so (c) also describes equality in the
+third bound of \Cref{thm:main}.
+
+The theorem can fail for other norms. Take the maximum norm on $\RR^2$ and an atomless law on the graph of a
+function $f: \RR \to \RR$ with $\lvert f(x) - f(y)\rvert \le L \lvert x - y\rvert$ for some $L < 1$. Let $p_i = (x_i, f(x_i))$ with
+$x_1 < x_2 < x_3 < x_4$. The distance between $p_i$ and $p_j$ is $\lvert x_i - x_j\rvert$. The pairing
+$p_1 p_2|p_3 p_4$ is disjoint, because its gap is at least $x_3 + x_4 - x_1 - x_2 > (x_2 - x_1) + (x_4 - x_3)$. The pairing
+$p_1 p_4|p_2 p_3$ is nested. Its $t$ is $(x_2 - x_1) + (x_4 - x_3)$, and both coordinates of $p_1 + p_4 - p_2 - p_3$ are smaller
+than this in absolute value. So such laws attain both bounds. If $f$ is not affine, for instance
+$f(x) = \lvert x\rvert/2$ with $x$ uniform on $[-1, 1]$, they are not carried by a line.
+
+\section{Balls and boxes in many dimensions}\label{sec:dim}
+
+\begin{proposition}\label{prop:dim}
+Let the $4d$ coordinates of $A, B, C, D \in \RR^d$ be independent with a common law that has no atoms.
+
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The axis-parallel boxes with opposite corners $A, B$ and $C, D$ meet with probability $(2/3)^d$.
+  \item If the law has finite variance and stays fixed as $d \to \infty$, the Euclidean balls on $A B$
+    and $C D$ cross with probability tending to $1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Two boxes meet if and only if their projections to every coordinate axis meet. These are $d$
+independent events, and each has probability $2/3$ by \Cref{thm:main} (c).
+
+(b) Let $\sigma^2$ be the variance. It is positive, since a law without atoms is not constant. The coordinates of $A - B$ and $C - D$ have mean $0$ and
+variance $2 \sigma^2$, and those of $A + B - C - D$ have mean $0$ and variance $4 \sigma^2$. By the
+weak law of large numbers for the squares of the coordinates, $\lVert A-B\rVert/\sqrt{d}$ and $\lVert C-D\rVert/\sqrt{d}$ tend to $\sqrt{2} \sigma$ in
+probability, and $\lVert A+B-C-D\rVert/\sqrt{d}$ tends to $2 \sigma$. So $t/\sqrt{d} \to 0$,
+$g/\sqrt{d} \to 2 \sigma$ and $s/\sqrt{d} \to 2 \sqrt{2} \sigma$, and $t < g < s$ holds with probability
+tending to $1$.
+\end{proof}
+
+Part (a) holds more generally. It is enough that $A, B, C, D$ are independent with a common law whose $d$
+coordinates are independent and have no atoms. The coordinates may then have different laws. Uniform points in the cube $[0,1]^d$ satisfy both
+parts. For large $d$ the boxes almost never meet and the balls almost always do.
+
+For standard Gaussian points in the plane the three probabilities have closed forms.
+
+\begin{proposition}\label{prop:gauss}
+Let $A, B, C, D$ be independent standard Gaussian points in the Euclidean plane. The discs on $A B$ and
+$C D$ are
+\begin{align*}
+  \text{disjoint with probability} \quad & \frac{1}{2} - \frac{\arccos(1/3)}{4 \sqrt{2}} = 0.28239\ldots, \\
+  \text{nested with probability} \quad & \frac{1}{2} - \frac{\arccos(-1/3)}{4 \sqrt{2}} = 0.16224\ldots, \\
+  \text{crossing with probability} \quad & \frac{\pi}{4 \sqrt{2}} = 0.55536\ldots.
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+The vectors $U = (A-B)/\sqrt{2}$, $V = (C-D)/\sqrt{2}$ and $W = (A+B-C-D)/2$ are independent standard
+Gaussian vectors. By \Cref{lem:criteria} the discs are disjoint if and only if
+$\sqrt{2} \lVert W\rVert > \lVert U\rVert + \lVert V\rVert$, and nested if and only if
+$\sqrt{2} \lVert W\rVert < \lvert\lVert U\rVert - \lVert V\rVert\rvert$. In the plane $\PP(\lVert W\rVert > w) = e^{-w^2/2}$. For
+$\varepsilon = \pm 1$ put
+\[
+  I_\varepsilon = \EE \exp\mleft(-\frac{(\lVert U\rVert + \varepsilon \lVert V\rVert)^2}{4}\mright)
+  = \int_0^\infty \int_0^\infty u v \, e^{-(u^2 + v^2)/2 - (u + \varepsilon v)^2/4} \dif u \dif v.
+\]
+Then the discs are disjoint with probability $I_1$ and nested with probability $1 - I_{-1}$. In polar
+coordinates $u = \rho \cos(\varphi/2)$, $v = \rho \sin(\varphi/2)$ with $0 < \varphi < \pi$ the exponent is
+$-\rho^2(3 + \varepsilon \sin \varphi)/4$ and $u v \dif u \dif v = (\rho^3 \sin \varphi/4) \dif \rho \dif \varphi$. Integration
+over $\rho$ gives
+\[
+  I_\varepsilon = 2 \int_0^\pi \frac{\sin \varphi}{(3 + \varepsilon \sin \varphi)^2} \dif \varphi.
+\]
+For $\lvert e\rvert < 3$ we have the classical integral
+\[
+  J(e) = \int_0^\pi \frac{\dif \varphi}{3 + e \sin \varphi} = \frac{2 \arccos(e/3)}{\sqrt{9 - e^2}},
+\]
+and differentiation under the integral sign gives
+\[
+  I_\varepsilon = -2 J'(\varepsilon) = \frac{4}{9 - \varepsilon^2} - \frac{4 \varepsilon \arccos(\varepsilon/3)}{(9 - \varepsilon^2)^{3/2}}
+  = \frac{1}{2} - \frac{\varepsilon \arccos(\varepsilon/3)}{4 \sqrt{2}}.
+\]
+This gives the first two formulas, and $\arccos(1/3) + \arccos(-1/3) = \pi$ gives the third.
+\end{proof}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Standard Gaussian points in $\RR^d$ with the Euclidean norm. The rows $d = 1, 2$ and the last
+    column are exact values, rounded. The other entries were computed by numerical integration.}\label{tab:gauss}
+  \begin{tabular}{ccccc}
+    \toprule
+    $d$ & disjoint & nested & crossing & boxes meet, $(2/3)^d$ \\
+    \midrule
+    1 & 0.3333 & 0.3333 & 0.3333 & 0.6667 \\
+    2 & 0.2824 & 0.1622 & 0.5554 & 0.4444 \\
+    \midrule
+    3 & 0.2414 & 0.0823 & 0.6763 & 0.2963 \\
+    5 & 0.1819 & 0.0227 & 0.7954 & 0.1317 \\
+    10 & 0.0982 & 0.0011 & 0.9007 & 0.0173 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:gauss} gives some values in higher dimensions.
+
+\section{More than two balls}\label{sec:many}
+
+Let $X_1, \dots, X_{2n}$ be exchangeable points in $E$ and consider the $n$ balls on
+$X_1 X_2$, $X_3 X_4$, \dots, $X_{2n-1} X_{2n}$. By linearity of expectation \Cref{thm:main} gives the following.
+
+\begin{corollary}\label{cor:pairs}
+The expected number of disjoint pairs among the $n$ balls is at most $n(n-1)/6$, with equality on
+the line if the points are almost surely distinct.
+\end{corollary}
+
+For intervals much more is true. If the $2n$ endpoints are independent with a common law without
+atoms, the probability that some interval meets all the others is exactly $2/3$, for every $n \ge 2$. This is a theorem
+of Justicz, Scheinerman and Winkler \cite{justicz1990}. Section 4.3 of \cite{iliopoulos2015} has a proof for uniform endpoints, and only the order of
+the endpoints matters. For $n = 2$, \Cref{thm:main} says that $2/3$ is a lower bound for balls in any normed space. For $n = 3$ this
+fails, even for discs in the Euclidean plane.
+
+\begin{proposition}\label{prop:six}
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Put the six points $(2,4), (2,3), (0,1), (4,0), (0,0), (3,0)$ in a uniformly random order
+    $X_1, \dots, X_6$. These points are exchangeable, and some disc among those on $X_1 X_2$, $X_3 X_4$ and $X_5 X_6$
+    meets the two others with probability $8/15 < 2/3$.
+  \item There is a law on $64$ points of $\ZZ^2$ such that for six independent points with this law the
+    same probability is
+    \[
+      \frac{1426400831}{2147483648} = 0.66421\ldots < \frac{2}{3}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Both parts are finite computations. Two discs on integer points $a b$ and $c d$ are disjoint if and
+only if $\sqrt{p} + \sqrt{q} < \sqrt{m}$, where $p = \lVert a-b\rVert^2$, $q = \lVert c-d\rVert^2$ and
+$m = \lVert a+b-c-d\rVert^2$ are integers. This holds if and only if $m - p - q > 0$ and
+$4 p q < (m - p - q)^2$, which can be decided in integer arithmetic. One of three discs meets the two
+others if and only if at most one of the three pairs of discs is disjoint.
+
+(a) Of the $15$ perfect matchings of the six points, $8$ have such a disc.
+
+(b) Take the uniform law on the points $z + (2i - m - 1) v$ with $1 \le i \le m$, for the four choices
+\begin{center}
+  \begin{tabular}{ccccc}
+    $z$ & $(251000, -176000)$ & $(-188000, 15000)$ & $(166000, 253000)$ & $(-68000, 155000)$ \\
+    $v$ & $(-6, 8)$ & $(10, 0)$ & $(5, 9)$ & $(10, 0)$ \\
+    $m$ & $20$ & $20$ & $20$ & $4$
+  \end{tabular}
+\end{center}
+which form four short rows. The $64^2$ ordered pairs of points give $64^2$ discs. Let $d(u)$ be the number of discs disjoint from
+the disc $u$, put $S = \sum_u d(u)^2$, and let $T$ be the number of ordered triples of pairwise disjoint discs. In $3S$ we
+count the triples with exactly two disjoint pairs once and those with three disjoint pairs three times. So $3S - 2T$ of the
+$64^6$ outcomes have at least two disjoint pairs. A Julia program (see \Cref{sec:check}) computes
+\[
+  S = 10432454624, \quad T = 4111356864, \quad 3S - 2T = 23074650144
+\]
+in exact integer arithmetic, and $1 - 23074650144/64^6$ is the fraction in the proposition.
+\end{proof}
+
+The theorem on intervals excludes atoms and the law in (b) has them, but this is not the reason for the failure.
+Replace each of the $64$ points by the uniform law on a small disc around it. If these discs are small enough, balls that were
+disjoint stay disjoint, so the probability in (b) does not increase. Hence it is below $2/3$ for some laws with a density as well.
+
+We found the law in (b) by computer experiments and do not claim that it is close to optimal. We do not know the
+smallest possible probability for $n = 3$, or what happens for large $n$.
+
+\paragraph{Question.}
+Is there a constant $c > 0$ such that for every $n$ and every law in the plane, some disc among
+the $n$ discs on $2n$ independent points meets all the others with probability at least $c$?
+
+\section{What has been checked by computer}\label{sec:check}
+
+We formalised \Cref{lem:criteria}, \Cref{lem:four}, \Cref{thm:main}, \Cref{thm:equality}, \Cref{prop:dim} (a), \Cref{cor:pairs} and \Cref{prop:six} (a) in Lean 4 with
+the library Mathlib. The proofs use only the standard axioms of Lean. The code is at
+\url{https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/RandomBalls}.
+It was checked with Lean 4.37.1 and the Mathlib release v4.37.1. The README file there lists the name of each result in the code.
+
+The following is proved on paper only: the sharpness of the bounds for exchangeable points on a line in a
+general normed space (for independent points with a common law it is \texttt{line\_eq} in the code), the example of
+exchangeable points off a line, the examples for the maximum norm, \Cref{prop:dim} (b),
+\Cref{prop:gauss}, and the remark on laws with a density after \Cref{prop:six}. The formulas of \Cref{prop:gauss} agree with a simulation of
+$10^7$ samples up to sampling error. \Cref{prop:six} (b) rests on the Julia program \texttt{one\_meets\_all.jl} and is not formally verified. For three laws on five or six points
+the program agrees with direct enumeration, and for the law on $64$ points with a simulation. This program and the one for
+\Cref{tab:gauss} and the simulation of \Cref{prop:gauss} are at
+\url{https://github.com/storopoli/papers/tree/main/2026-12-22-random-balls-56e68462/code}.
+
+\section*{Use of AI}
+
+This paper was written with the assistance of Anthropic’s Claude (Opus 5.6). Separate
+agents in Claude Code checked the drafts for errors, and the drafts were then revised. The Lean proofs
+And Julia Code were coded using Claude Code. The author initially drafted, reviewed, verified and proofread
+the manuscript, and takes full responsibility for its content.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}
