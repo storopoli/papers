@@ -2,46 +2,70 @@ quantity,value
 "share, correlation, same size",0.4977
 "share, mean difference, same size",0.5019
 "share, mean difference, usual standard error, same size",0.9725
-"share, no failed replication reported, worst case",0.4040
-"selection only, share",0.4983
-"selection only, capped",0.4993
-"selection only, factor",1.0020
-"selection only, observed_ratio",0.6749
-"selection only, selection_ratio",0.6705
-"selection only, mean_factor",1.0065
-"true effects vary from study to study, share",0.5002
-"true effects vary from study to study, capped",0.5035
-"true effects vary from study to study, factor",0.9997
-"true effects vary from study to study, observed_ratio",0.4394
-"true effects vary from study to study, selection_ratio",0.7824
-"true effects vary from study to study, mean_factor",0.5616
-"half of the effects vanish, share",0.5166
-"half of the effects vanish, capped",0.5168
-"half of the effects vanish, factor",0.9803
-"half of the effects vanish, observed_ratio",0.3356
-"half of the effects vanish, selection_ratio",0.6785
-"half of the effects vanish, mean_factor",0.4946
-"true effects 0.7 times as large, share",0.7243
-"true effects 0.7 times as large, capped",0.5601
-"true effects 0.7 times as large, factor",0.7025
-"true effects 0.7 times as large, observed_ratio",0.4732
-"true effects 0.7 times as large, selection_ratio",0.6679
-"true effects 0.7 times as large, mean_factor",0.7085
-"original is the better of two attempts, share",0.5998
-"original is the better of two attempts, capped",0.5402
-"original is the better of two attempts, factor",0.8898
-"original is the better of two attempts, observed_ratio",0.6016
-"original is the better of two attempts, selection_ratio",0.6890
-"original is the better of two attempts, mean_factor",0.8731
-"replication planned for the estimate, share",0.3278
-"replication planned for the estimate, capped",0.5012
-"replication planned for the estimate, factor",1.2161
-"replication planned for the estimate, observed_ratio",0.6761
-"replication planned for the estimate, selection_ratio",0.6721
-"replication planned for the estimate, mean_factor",1.0059
-"replication planned for three quarters of the estimate, share",0.4330
-"replication planned for three quarters of the estimate, capped",0.5051
-"replication planned for three quarters of the estimate, factor",1.0876
-"replication planned for three quarters of the estimate, observed_ratio",0.6744
-"replication planned for three quarters of the estimate, selection_ratio",0.6807
-"replication planned for three quarters of the estimate, mean_factor",0.9909
+"odds ratios, smallest share",0.5222
+"odds ratios, largest share",0.6542
+"probits, largest ratio of the true effects at the main bar",1.3916
+"probits, largest ratio of the true effects at the strictest bar",1.0722
+"share, no failed replication reported, worst case",0.4029
+"selection only, share",0.5009
+"selection only, capped",0.5021
+"selection only, factor",0.9990
+"selection only, observed_ratio",0.6807
+"selection only, selection_ratio",0.6839
+"selection only, mean_factor",0.9953
+"true effects vary from study to study, share",0.4965
+"true effects vary from study to study, capped",0.4983
+"true effects vary from study to study, factor",1.0072
+"true effects vary from study to study, observed_ratio",0.4384
+"true effects vary from study to study, selection_ratio",0.7833
+"true effects vary from study to study, mean_factor",0.5597
+"half of the effects vanish, share",0.5132
+"half of the effects vanish, capped",0.5122
+"half of the effects vanish, factor",0.9834
+"half of the effects vanish, observed_ratio",0.3399
+"half of the effects vanish, selection_ratio",0.6777
+"half of the effects vanish, mean_factor",0.5016
+"true effects times a random factor, share",0.5327
+"true effects times a random factor, capped",0.5143
+"true effects times a random factor, factor",0.9393
+"true effects times a random factor, observed_ratio",0.4751
+"true effects times a random factor, selection_ratio",0.6737
+"true effects times a random factor, mean_factor",0.7051
+"true effects 0.7 times as large, share",0.7239
+"true effects 0.7 times as large, capped",0.5578
+"true effects 0.7 times as large, factor",0.7008
+"true effects 0.7 times as large, observed_ratio",0.4743
+"true effects 0.7 times as large, selection_ratio",0.6827
+"true effects 0.7 times as large, mean_factor",0.6948
+"original is the better of two attempts, share",0.6020
+"original is the better of two attempts, capped",0.5448
+"original is the better of two attempts, factor",0.8891
+"original is the better of two attempts, observed_ratio",0.6056
+"original is the better of two attempts, selection_ratio",0.6976
+"original is the better of two attempts, mean_factor",0.8681
+"replication planned for the estimate, share",0.3292
+"replication planned for the estimate, capped",0.5016
+"replication planned for the estimate, factor",1.2121
+"replication planned for the estimate, observed_ratio",0.6719
+"replication planned for the estimate, selection_ratio",0.6810
+"replication planned for the estimate, mean_factor",0.9867
+"replication planned for three quarters of the estimate, share",0.4311
+"replication planned for three quarters of the estimate, capped",0.5043
+"replication planned for three quarters of the estimate, factor",1.0884
+"replication planned for three quarters of the estimate, observed_ratio",0.6740
+"replication planned for three quarters of the estimate, selection_ratio",0.6845
+"replication planned for three quarters of the estimate, mean_factor",0.9847
+"bars differ by 10 percent, share",0.5114
+"bars differ by 10 percent, mean_factor",0.8799
+"bars differ by 10 percent, strictest share",0.4966
+"bars differ by 10 percent, strictest mean_factor",1.0016
+"bars differ by 20 percent, share",0.5218
+"bars differ by 20 percent, mean_factor",0.8551
+"bars differ by 20 percent, strictest share",0.4957
+"bars differ by 20 percent, strictest mean_factor",0.9944
+"bars differ by 30 percent, share",0.5246
+"bars differ by 30 percent, mean_factor",0.8658
+"bars differ by 30 percent, strictest share",0.5003
+"bars differ by 30 percent, strictest mean_factor",0.9975
+"original is the best of ten attempts, share",0.8161
+"original is the best of ten attempts, mean_factor",0.5724

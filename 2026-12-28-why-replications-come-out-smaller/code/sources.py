@@ -15,7 +15,6 @@ warnings.filterwarnings("ignore", module="rdata")
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 Z = norm.isf(0.025)
-COLUMNS = ["source", "paper", "x", "sx", "y", "sy", "bar", "known"]
 
 
 def table(source, paper, x, sx, y, sy, bar=Z, known=True, **extra):
@@ -79,6 +78,7 @@ def genetics():
 
 NUMBER = r"(-?\d*\.?\d+(?:e-?\d+)?)"
 UNSIGNED = {"etasq (partial)", "etasq", "partial etasq", "partial eta squared", "r-squared"}
+RATIOS = {"or", "odds ratio", "hr", "rr"}  # odds, hazard and risk ratios
 
 
 def to_r(value, kind, n):
@@ -127,6 +127,9 @@ SEEN = ["Open Science Collaboration (2015)", "Cova", "Camerer, C. F., Dreber, A.
 SEEN_IDS = r"^(?:osc2015|39xuw$)"  # replications of these projects that the database lists under their own reports
 SEEN_REPORTS = {"10.1007/s13164-018-0400-9"}  # Cova et al.
 REANALYSES = ["soscisubmission93"]  # the data of the original study, analysed again
+# Replications in the Observatory (original, replication) whose report the Replication Database lists under another link
+OTHER_LINKS = {("10.1016/j.jesp.2004.07.001", "10.1371/journal.pone.0042510"), ("10.1016/j.jesp.2011.11.012", "10.2307/jj.14491559.18"),
+               ("10.1016/j.jesp.2009.05.003", "10.1016/j.jesp.2014.04.014")}
 
 
 @cache
@@ -154,10 +157,12 @@ def database():
     y, known = direction(d.ro, d.so, d.rr, d.sr, d.reported_success.eq("successful"))
     x, sx = fisher(d.ro, d.n_o)
     y, sy = fisher(y, d.n_r)
-    same = (d.es_type_o.astype(str).str.lower() == d.es_type_r.astype(str).str.lower()).to_numpy()
+    kind = [d[c].fillna("").str.lower().str.strip() for c in ("es_type_o", "es_type_r")]
+    same = (kind[0] == kind[1]).to_numpy()
     coded = np.where(d.so & d.sr, np.arctanh(np.clip(d.rr * np.sign(d.ro), -0.999, 0.999)), np.nan)
     report = doi(d.doi_r).where(d.doi_r.notna(), doi(d.url_r)).to_numpy()
-    return table("Replication Database", d.orig, x, sx, y, sy, known=known, signed=(d.so & d.sr).to_numpy(), same_type=same, report=report, coded=coded)
+    return table("Replication Database", d.orig, x, sx, y, sy, known=known, signed=(d.so & d.sr).to_numpy(), same_type=same,
+                 ratio=(kind[0].isin(RATIOS) | kind[1].isin(RATIOS)).to_numpy(), report=report, coded=coded)
 
 
 def score():
@@ -201,17 +206,18 @@ def observatory(overlap="report"):
         d = d[[not np.any(np.all(np.abs(there - k) <= (0.02, 0.02, 1, 1), axis=1)) for k in here]]
         if overlap == "report":
             reports = links(f.doi_r) | links(f.url_r)
-            d = d[[not links(pd.Series([k])) & reports for k in d.replication_url]]
+            d = d[[not links(pd.Series([k])) & reports for k in d.replication_url] & np.array([k not in OTHER_LINKS for k in zip(d.orig, d.repl)])]
         d = d.drop_duplicates(["orig", "original_es_r", "replication_es_r", "original_n", "replication_n"])
     d = d.drop_duplicates(["orig", "repl", "original_es_r", "replication_es_r", "original_n", "replication_n"])
     ro, rr = num("original_es_r"), num("replication_es_r")
-    kind = [d[c].astype(str).str.lower().str.strip() for c in ("original_es_type", "replication_es_type")]
-    so, sr = (~k.isin(UNSIGNED | {"test statistic", "nan"}).to_numpy() for k in kind)
+    kind = [d[c].fillna("").str.lower().str.strip() for c in ("original_es_type", "replication_es_type")]
+    so, sr = (~k.isin(UNSIGNED | {"test statistic", ""}).to_numpy() for k in kind)
     y, known = direction(ro, so, rr, sr, d.result.eq("success").to_numpy())
     x, sx = fisher(ro, num("original_n"))
     y, sy = fisher(y, num("replication_n"))
     paper = d.orig.where(d.original_url.notna(), "replicated in " + d.repl)
-    return table("Observatory", paper, x, sx, y, sy, known=known, signed=so & sr, checked=d.validated.eq("yes").to_numpy(), report=d.repl.to_numpy())
+    return table("Observatory", paper, x, sx, y, sy, known=known, signed=so & sr, checked=d.validated.eq("yes").to_numpy(),
+                 ratio=(kind[0].isin(RATIOS) | kind[1].isin(RATIOS)).to_numpy(), report=d.repl.to_numpy())
 
 
 # Follow-up studies from meta-analyses, not looked at before the rules were fixed --------------------
@@ -251,12 +257,13 @@ def bear():
 
 
 def trials(rng=None, shuffle=False):
-    """Cochrane reviews of clinical trials."""
+    """Cochrane reviews of clinical trials. `own` is the standard error of the original before `by_size`."""
     m = follow_up(bear().query("dataset == 'Cochrane' and ss > 3"), rng, shuffle)
     smd = m.measure.eq("smd").to_numpy()
     (x, sx), (y, sy) = ((np.where(smd, a, b), np.where(smd, sa, sb)) for b, sb in ((m.b, m.se), (m.b_2, m.se_2)) for a, sa in [stable(b, sb)])
+    own = sx
     sx, sy = by_size(sx, sy, m.ss.to_numpy(), m.ss_2.to_numpy())
-    return table("Clinical trials", m.metaid, x, sx, y, sy, smd=smd)
+    return table("Clinical trials", m.metaid, x, sx, y, sy, smd=smd, own=own, year=m.year.to_numpy())
 
 
 def ecology(rng=None, shuffle=False):
@@ -285,5 +292,6 @@ def cancer():
     d = pd.read_csv(RAW / "cancer.csv")
     x, sx = stable(d.origES3, d.origSE3)
     y, sy = stable(d.repES3, d.repSE3)
+    own = sx
     sx, sy = by_size(sx, sy, d.origN.to_numpy(float), d.repN.to_numpy(float))
-    return table("Cancer biology (2021)", d.pID, x, sx, y, sy)
+    return table("Cancer biology (2021)", d.pID, x, sx, y, sy, own=own)

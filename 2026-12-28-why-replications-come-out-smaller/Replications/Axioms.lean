@@ -8,6 +8,7 @@ import Replications
 #print axioms varying
 #print axioms prop2_i
 #print axioms prop2_ii
+#print axioms prop2_iii
 #print axioms theorem3_more
 #print axioms theorem3_less
 #print axioms theorem3_printed
@@ -17,4 +18,5 @@ import Replications
 #print axioms noise_half
 #print axioms formula4_printed
 #print axioms mean_zero
+#print axioms mean_event
 #print axioms mean

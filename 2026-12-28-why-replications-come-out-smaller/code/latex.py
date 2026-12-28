@@ -19,10 +19,11 @@ KEYS = {
     "Ecology, mean differences": "ecology_smd", "Ecology, ratios and correlations": "ecology_other",
     "Observatory, overlap by plan": "observatory_plan", "Pooled, overlap by plan": "pooled_plan", "Observatory, overlap by pair": "observatory_pair",
     "Pooled, overlap by pair": "pooled_pair", "Observatory, overlap by report": "observatory_report", "Pooled, overlap by report": "pooled_report",
-    "Replication Database, signs as coded": "fred_coded",
+    "Replication Database, signs as coded": "fred_coded", "Pooled, without odds, hazard and risk ratios": "pooled_plain",
 }
-SIMULATIONS = {"selection only": "sim", "true effects vary from study to study": "sim_vary", "half of the effects vanish": "sim_vanish",
+SIMULATIONS = {"selection only": "sim", "true effects vary from study to study": "sim_vary", "half of the effects vanish": "sim_vanish", "true effects times a random factor": "sim_random",
                "true effects 0.7 times as large": "sim_smaller", "original is the better of two attempts": "sim_better",
+               "original is the best of ten attempts": "sim_best",
                "replication planned for the estimate": "sim_planned", "replication planned for three quarters of the estimate": "sim_planned75"}
 TITLES = {"pooled": "The last three together", "social": "Social sciences (2018)", "observatory": "Metascience Observatory", "trials": "Clinical trials (Cochrane)",
           "ecology": "Ecology and evolution"}
@@ -30,8 +31,8 @@ GROUPS = [("Deliberate replications, unseen", ["genetics", "fred", "score", "obs
           ("Replication projects, seen", ["psychology", "economics", "social", "philosophy", "cancer"])]
 
 
-WORLDS = [("sim", "nothing else"), ("sim_better", "the better of two attempts is reported"), ("sim_smaller", "true effects $0.7$ times as large"),
-          ("sim_vanish", "half of the effects vanish"), ("sim_vary", "true effects vary by chance"),
+WORLDS = [("sim", "nothing else"), ("sim_better", "the larger of two attempts is reported"), ("sim_smaller", "true effects $0.7$ times as large"),
+          ("sim_random", "true effects times a random factor, mean $0.7$"), ("sim_vanish", "half of the effects vanish"), ("sim_vary", "true effects vary by chance"),
           ("sim_planned", r"replications have $90\%$ power for the estimate"), ("sim_planned75", r"\dots\ for three quarters of the estimate")]
 
 
@@ -54,6 +55,10 @@ def two(x):
 
 def p_value(p):
     return "" if np.isnan(p) else f"{p:.4f}" if p < 0.001 else f"{p:.3f}" if p < 0.2 else f"{p:.2f}"
+
+
+def is_count(name):
+    return name.endswith(("_studies", "_last"))
 
 
 def thousands(n):
@@ -79,35 +84,25 @@ for (name, weight, bar), k in r.groupby(["name", "weight", "bar"]):
     values[f"{key}{at}.interval"] = interval(k.test_low, k.test_high)
     if at:
         values[f"{key}{at}.p"] = p_value(k.test_p)
+RATIOS = {"observed_ratio": "ratio", "selection_ratio": "ratio_selection", "mean_factor": "ratio_true"}
 for name, k in extra.iterrows():
-    key, has = KEYS[name], lambda c, k=k: c in k and not np.isnan(k[c])
-    for c, to in (("observed_ratio", "ratio"), ("selection_ratio", "ratio_selection"), ("mean_factor", "ratio_true"), ("factor", "factor")):
-        if has(c):
-            values[f"{key}.{to}"] = two(k[c])
-            if has(c + "_low"):
-                values[f"{key}.{to}_interval"] = interval(k[c + "_low"], k[c + "_high"], two)
-        if has(c + "_width0.5"):
-            values[f"{key}.{to}_widths"] = interval(*sorted((k[c + "_width0.5"], k[c + "_width2"])), two)
-    for b in ("0.01", "0.005", "0.001"):
-        if has(f"factor.bar{b}"):
-            values[f"{key}.bar{b}.factor"] = two(k[f"factor.bar{b}"])
-            values[f"{key}.bar{b}.factor_interval"] = interval(k[f"factor_low.bar{b}"], k[f"factor_high.bar{b}"], two)
-    for c in ("capped", "capped4", "capped3"):
-        if has(c):
-            values[f"{key}.{c}"] = percent(k[c])
-            values[f"{key}.{c}_interval"] = interval(k[c.replace("capped", "capped_low")], k[c.replace("capped", "capped_high")])
-    for c in ("", "connected_", "study_"):
-        if has(c + "share_low"):
-            values.setdefault(f"{key}.{c}share", percent(k[c + "share"]))
-            values.setdefault(f"{key}.{c}interval", interval(k[c + "share_low"], k[c + "share_high"]))
-            values.setdefault(f"{key}.{c}p", p_value(k[c + "p"]))
-    if has("without_one_low"):
-        values[f"{key}.without_one"] = interval(k.without_one_low, k.without_one_high)
-    for c in ("ties", "shuffled"):
-        if has(c + "_share"):
-            values[f"{key}.{c}_ratio"], values[f"{key}.{c}_ratio_interval"] = two(k[c + "_ratio"]), interval(k[c + "_ratio_low"], k[c + "_ratio_high"], two)
-            for v in ("share", "smaller", "success"):
-                values[f"{key}.{c}_{v}"], values[f"{key}.{c}_{v}_interval"] = percent(k[f"{c}_{v}"]), interval(k[f"{c}_{v}_low"], k[f"{c}_{v}_high"])
+    k = k.dropna()
+    for c in k.index:
+        base, bar = re.fullmatch(r"(.*?)(\.bar.*)?", c).groups("")
+        if re.search("_(low|high|width.*)$", base):
+            continue
+        to = f"{KEYS[name]}{bar}." + re.sub("|".join(RATIOS), lambda x: RATIOS[x[0]], base)
+        as_percent = re.search(r"share$|capped\d?$|_smaller$|_part$|(ties|shuffled)_success$", base)
+        show = p_value if re.search(r"(^|_)p$", base) else percent if as_percent else (lambda x: str(int(x))) if is_count(base) else two
+        values.setdefault(to, show(k[c]))
+        if base + "_low" + bar in k:
+            interval_name = to.removesuffix("share") + "interval" if base.endswith("share") else to + "_interval"
+            values.setdefault(interval_name, interval(k[base + "_low" + bar], k[base + "_high" + bar], show))
+    for c, show in (("without_one", percent), ("simulated_ratio", two)):
+        if c + "_low" in k:
+            values[f"{KEYS[name]}.{c}"] = interval(k[c + "_low"], k[c + "_high"], show)
+    if "mean_factor_width2" in k:
+        values[f"{KEYS[name]}.ratio_true_widths"] = interval(*sorted((k["mean_factor_width0.5"], k.mean_factor_width2)), two)
 for name, x in pd.read_csv(DATA / "simulations.csv").set_index("quantity").value.items():
     world, _, c = name.rpartition(", ")
     if world in SIMULATIONS:
@@ -116,6 +111,12 @@ for name, x in pd.read_csv(DATA / "simulations.csv").set_index("quantity").value
         values["sim.usual_error"] = percent(x)
     elif "worst case" in name:
         values["sim.no_failures"] = percent(x)
+    elif name.startswith("odds ratios"):
+        values["sim_odds." + name.split()[2]] = percent(x)
+    elif name.startswith("probits"):
+        values["sim_probits." + name.split()[-2].replace("the", "main")] = two(x)
+    elif name.startswith("bars differ"):
+        values[f"sim_bars{name.split()[3]}." + c.replace("strictest ", "strict_").replace("mean_factor", "ratio_true")] = percent(x) if c.endswith("share") else two(x)
 values["trials.share_precise"] = percent(r[(r.name == "Clinical trials") & (r.weight == "paper") & (r.bar == 0.05)].test_share.iloc[0], 1)
 
 # Holm's correction for the four tests of the plan
@@ -126,7 +127,7 @@ values |= {f"{KEYS[n]}.holm": p_value(p) for n, p in zip(main.index, holm)}
 names = {v: TITLES.get(v, k) for k, v in KEYS.items()}
 shares, tests, sizes, figure, y = [], [], [], [], 0
 for title, keys in GROUPS:
-    for rows, columns in ((shares, 6), (tests, 10), (sizes, 7)):
+    for rows, columns in ((shares, 6), (tests, 10), (sizes, 8)):
         rows.append(rf"\multicolumn{{{columns + 1}}}{{@{{}}l}}{{\itshape {title}}} \\")
     y += 0.6
     for k in keys:
@@ -138,16 +139,19 @@ for title, keys in GROUPS:
         strict = " & ".join(level(b) if enough(b) else "" for b in ("0.01", "0.005", "0.001"))
         tests.append(rf"\quad {names[k]} & {v('test_pairs')} & {v('test_papers')} & {v('clear')} & {v('clear_papers')} & {v('share')}{few} & {v('interval').replace(' to ', '--')} & {v('p') if not few else v('sign_p')}{few} & {strict} \\")
         many = int(v("papers").replace("{,}", "")) >= 50  # with fewer, the density at the bar is hardly known
-        w = lambda c, key=k: values.get(f"{key}.{c}", "").replace(" to ", "--")
-        cells = [w(c) if many or c in ("papers", "ratio") else "" for c in ("papers", "ratio", "ratio_selection", "ratio_true", "ratio_true_interval", "factor", "factor_interval")]
+        w = lambda c, key=k: values.get(f"{key}{c}", "").replace(" to ", "--")
+        ratios = [w(c) if many else "" for c in (".ratio_selection", ".ratio_true", ".ratio_true_interval", ".bar0.01.ratio_true")]
+        cells = [w(".papers"), w(".ratio"), *ratios, *(w(c) if not few else "" for c in (".factor", ".factor_interval"))]
         sizes.append(rf"\quad {names[k]} & " + " & ".join(cells) + r" \\")
         a = r[(r.name == {b: a for a, b in KEYS.items()}[k]) & (r.weight == "paper") & (r.bar == 0.05)].iloc[0]
         y += 1
-        figure.append([round(y, 2), a.all_smaller, a.all_low, a.all_high, a.all_formula, a.test_share, a.test_low, a.test_high, int(bool(few))])
-columns = ["y", "smaller", "low", "high", "formula", "share", "share_low", "share_high", "few"]
-f = pd.DataFrame(figure, columns=columns)
-f[columns[1:-1]] *= 100
-f.to_csv(DATA / "figure.tsv", sep="\t", index=False, float_format="%.4g")
+        means = extra.loc[a["name"]]
+        figure.append([round(y, 2), int(bool(few)), *(100 * a[["all_smaller", "all_low", "all_high", "all_formula", "test_share", "test_low", "test_high"]]),
+                       *means[["observed_ratio", "observed_ratio_low", "observed_ratio_high"]],
+                       *(means[["selection_ratio", "selection_ratio_low", "selection_ratio_high"]] if many else [np.nan] * 3)])
+f = pd.DataFrame(figure, columns=["y", "few", "smaller", "low", "high", "formula", "share", "share_low", "share_high", "ratio", "ratio_low", "ratio_high",
+                                  "selection", "selection_low", "selection_high"])
+f.to_csv(DATA / "figure.tsv", sep="\t", index=False, float_format="%.4g", na_rep="nan")
 values["figure.ticks"] = ",".join(f"{v:g}" for v in f.y)
 values["figure.labels"] = ",".join("{" + names[k] + "}" for _, keys in GROUPS for k in keys)
 for k, rows in (("shares", shares), ("tests", tests), ("sizes", sizes)):

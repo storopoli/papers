@@ -19,8 +19,8 @@ pandas 3.0 and rdata 1.1. The first run of `analysis.py` reads a large R file an
 cd code
 ./fetch.sh                 # downloads the other sources (20 MB) and checks them
 python3 analysis.py        # writes data/results.csv, half a minute (a minute more the first time)
-python3 extra.py           # writes data/extra.csv, two minutes
-python3 check_method.py    # tests the method on simulated pairs, writes data/simulations.csv, three minutes
+python3 extra.py           # writes data/extra.csv, three minutes
+python3 check_method.py    # tests the method on simulated pairs, writes data/simulations.csv, two minutes
 python3 latex.py           # writes numbers.tex and data/figure.tsv
 ```
 
@@ -41,9 +41,13 @@ method.shares(pairs)            # all replications: shares, 1 - R/2 and the rang
 method.test_successes(pairs)    # successful replications: share, interval and p value
 ```
 
-Do not use the usual standard error of a standardized mean difference, because it grows with the estimate. With it,
-almost all successful replications look smaller even if nothing but selection is at work. `sources.stable` puts mean
-differences on a scale where this does not happen.
+Do not use the usual standard error of a standardized mean difference, because it grows with the estimate. If both studies
+have the same sample size, almost all successful replications then look smaller even if nothing but selection is at work.
+`sources.stable` puts mean differences on a scale where this does not happen. Odds ratios that were turned into
+correlations have a similar problem if events are rare, and we know no simple remedy.
+
+Both functions assume that the size of the replication was not planned from the estimate of the original. If it was,
+`extra.capped(pairs, 5)` gives the share with a cap, and `extra.means(pairs)` how far selection lowers the mean.
 
 ## Data
 

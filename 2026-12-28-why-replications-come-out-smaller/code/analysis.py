@@ -44,6 +44,13 @@ def groups():
     yield "Ecology, ratios and correlations", "check", e[~e.smd]
 
 
+def at_level(name, d, p):
+    """The pairs with the bar at the two-sided level p. In genetics every study has its own threshold, which becomes
+    10, 100 and 1000 times stricter."""
+    level = 2 * norm.sf(d.bar) * {0.05: 1, 0.01: 0.1, 0.005: 0.01, 0.001: 0.001}[p] if name.startswith("Genetics") else p
+    return d.assign(bar=norm.isf(level / 2))
+
+
 def counts():
     for name, kind, d in groups():
         k = m.significant(d)
@@ -60,12 +67,7 @@ def main():
         for weight in ("paper", "pair"):
             a = m.shares(d, by_pair=weight == "pair")
             for p in BARS:
-                if name.startswith("Genetics"):  # every paper has its own bar: make it 10, 100 and 1000 times stricter
-                    k = m.significant(d)
-                    level = 2 * norm.sf(k.bar) * {0.05: 1, 0.01: 0.1, 0.005: 0.01, 0.001: 0.001}[p]
-                    t = m.test_successes(k.assign(bar=norm.isf(level / 2)), by_pair=weight == "pair")
-                else:
-                    t = m.test_successes(d, bar=norm.isf(p / 2), by_pair=weight == "pair")
+                t = m.test_successes(at_level(name, d, p), by_pair=weight == "pair")
                 row = dict(name=name, kind=kind, weight=weight, bar=p)
                 row |= {"all_" + k: v for k, v in a.items()} | {"test_" + k: v for k, v in t.items()}
                 rows.append(row)

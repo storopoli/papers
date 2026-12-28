@@ -25,19 +25,20 @@ standard errors `σ` and `τ` (`pair_eq`). `S` and `R` are the two shares of the
 |---|---|
 | Theorem 1 | `theorem1_printed`; the general forms are `half` and `theorem1` |
 | After Theorem 1, true effects that vary by chance | `varying` |
-| Proposition 2 (i) and (ii) | `prop2_i`, `prop2_ii` |
+| Proposition 2 (i), (ii) and (iii) | `prop2_i`, `prop2_ii`, `prop2_iii` |
 | Theorem 3 | `theorem3_printed`, from `theorem3_more` and `theorem3_less` |
 | Proposition 4, for continuous curves | `range` |
 | Proposition 5, the law with added noise | `pair_noise`, with `pair_swap` |
 | Proposition 5, formula (4) | `formula4_printed`, from `noise_half` |
 | After Proposition 5, `g - ℓ` has mean zero | `mean_zero`, with `cond_success` and `cond_l` |
-| Proposition 6 | `mean` |
+| Proposition 6 (i) and (ii) | `mean_event`, `mean` |
 
 Some statements are more general than the printed ones. `half` and `theorem1` assume `Fair a P`, which says that
 swapping the two studies does not change the law of the pairs that are both significant in the same direction.
 `P` need not be a probability measure. Publication multiplies it with a density; the probabilities `π` and `ρ` of the
-paper are `w` and `v`. In `mean` the law of the replication is a kernel `κ`, so it may depend on the original in any
-way, as long as its mean is the true effect of the original.
+paper are `w` and `v`. In `mean_event` the event `A` is given by its conditional probability `v x` for an original `x`, which
+is constant on each side of the bar. In `mean` the law of the replication is a kernel `κ`, so it may depend on the original
+in any way, as long as its mean is the true effect of the original.
 
 `range` is about the largest `S`. The smallest follows by changing the sign of the curves.
 
@@ -56,9 +57,14 @@ way, as long as its mean is the true effect of the original.
 ## What is not proved
 
 - That the curves of the paper are continuous on `[0, ∞]`, which Proposition 4 uses.
-- The remark on authors who report the largest of several estimates, the one on normal true effects after
-  Theorem 3, and averages over pairs.
-- The binomial distribution of the number of smaller replications.
+- After Theorem 1: the binomial distribution of the number of smaller replications.
+- After Proposition 2: the remark on authors who report the largest of several estimates, the reversed inequality if large
+  originals are less likely to enter the data, and the return to one half above a stricter bar.
+- After Theorem 3: normal true effects and averages over pairs.
 - The formula for `S` with Owen's function.
-- That Proposition 5 also holds for true effects that vary by chance. `varying` has the main step.
+- After Proposition 5: that it also holds for true effects that vary by chance (`varying` has the main step) and with
+  publication, and that missing failures can only lower the share, which combines Proposition 2 (iii) with the fact that
+  `Y` tends to be larger if `Y'` is.
+- After Proposition 6: mixtures of true effects and of standard errors, the density of the published originals, on which
+  the estimate `M` rests, and the correction within the successful and the failed replications.
 - The estimates `f` and `M`, the share with a cap, the statistical tests and the programs.

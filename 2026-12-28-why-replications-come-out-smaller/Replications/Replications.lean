@@ -300,6 +300,35 @@ theorem prop2_ii (ha : 0 < a) (mw : Measurable w) (mv : Measurable v) (w1 : ∀ 
   have := ENNReal.toReal_mono (measure_ne_top _ _) key
   simp only [← measureReal_def] at this
   linarith
+
+/-- **Proposition 2 (iii).** If larger replications are easier to report, also above the bar, at most half are smaller. -/
+theorem prop2_iii (ha : 0 < a) (mw : Measurable w) (mv : Measurable v) (w1 : ∀ x, w x ≤ 1)
+    (v1 : ∀ x, v x ≤ 1) (h : P.map Prod.swap = P) (t : P {p | p.1 = p.2} = 0) {c c' : ENNReal}
+    (hw : ∀ x, a ≤ x → w x = c) (hw' : ∀ x, x ≤ -a → w x = c')
+    (up : ∀ x y, a ≤ x → x ≤ y → v x ≤ v y) (dn : ∀ x y, y ≤ x → x ≤ -a → v x ≤ v y) :
+    (pub P w v).real (success a a ∩ smaller a) ≤ (pub P w v).real (success a a) / 2 := by
+  have := pub_finite (P := P) w1 v1
+  have flip {A B : Set (ℝ × ℝ)} (mA : MeasurableSet A) (mB : MeasurableSet B) (e : Prod.swap ⁻¹' A = B) :
+      (pub P v w).real A = (pub P w v).real B := by
+    rw [measureReal_def, measureReal_def, withDensity_apply _ mA, withDensity_apply _ mB]
+    conv_lhs => rw [← h]
+    rw [setLIntegral_map mA (by fun_prop) measurable_swap, e]
+    simp only [Prod.fst_swap, Prod.snd_swap, mul_comm]
+  have mT := meas_success (a := a) (b := a)
+  have k := prop2_ii (P := P) ha mv mw v1 w1 h t up dn hw hw'
+  rw [flip mT mT (by ext ⟨x, y⟩; simp [success, and_comm]),
+    flip (mT.inter (meas_smaller (a := a))) (mT.inter (meas_larger (a := a))) (by
+      ext ⟨x, y⟩
+      simp only [larger, success, smaller, mem_inter_iff, mem_preimage, mem_ofPred_eq, Prod.swap_prod_mk]
+      constructor
+      · rintro ⟨h | h, k | k⟩ <;> refine ⟨?_, ?_⟩ <;> first | exact .inl ⟨by linarith, by linarith⟩ | exact .inr ⟨by linarith, by linarith⟩
+      · rintro ⟨h | h, k | k⟩ <;> refine ⟨?_, ?_⟩ <;> first | exact .inl ⟨by linarith, by linarith⟩ | exact .inr ⟨by linarith, by linarith⟩)] at k
+  have split : (pub P w v).real (success a a ∩ smaller a) + (pub P w v).real (success a a ∩ larger a) ≤
+      (pub P w v).real (success a a) := by
+    rw [← measureReal_union (disjoint_left.2 fun p h k ↦ ?_) (mT.inter (meas_larger (a := a)))]
+    · exact measureReal_mono (union_subset inter_subset_left inter_subset_left)
+    · rcases h.2 with h | h <;> rcases k.2 with k | k <;> linarith [h.1, h.2, k.1, k.2]
+  linarith
 end
 
 /-! ### Unequal precision -/
@@ -930,39 +959,42 @@ lemma tail_mean {m σ : ℝ} (hσ : 0 < σ) (a : ℝ) :
   rw [← k, ← integral_Ici_eq_integral_Ioi, ← integral_indicator measurableSet_Ici]
   congr 1; ext x; by_cases h : x ∈ Ici a <;> simp [h]
 
-/-- **Proposition 6.** The mean excess of the originals over their replications is `σ²` times the density of the originals
+/-- **Proposition 6 (i).** `v x` is the probability of an event given the original `x`. It is `p` above the bar and `q` below
+the opposite bar. -/
+theorem mean_event {a m σ p q : ℝ} {v : ℝ → ℝ} (ha : 0 < a) (hσ : 0 < σ) (hp : ∀ x, a ≤ x → v x = p) (hq : ∀ x ≤ -a, v x = q) :
+    ∫ x in {x | a ≤ |x|}, v x * (|x| - Real.sign x * m) ∂gaussianReal m (var σ) =
+      σ ^ 2 * (p * gaussianPDFReal m (var σ) a + q * gaussianPDFReal m (var σ) (-a)) := by
+  have i (m : ℝ) : Integrable (fun x ↦ x - m) (gaussianReal m (var σ)) :=
+    (memLp_id_gaussianReal 1).integrable le_rfl |>.sub (integrable_const m)
+  have u : {x : ℝ | a ≤ |x|} = Ici a ∪ Iic (-a) := by ext x; simp [le_abs, le_neg]
+  have pos : ∀ x ∈ Ici a, v x * (|x| - Real.sign x * m) = p * (x - m) := fun x hx ↦ by
+    have h : 0 < x := ha.trans_le hx
+    rw [hp x hx, Real.sign_of_pos h, abs_of_pos h, one_mul]
+  have neg : ∀ x ∈ Iic (-a), v x * (|x| - Real.sign x * m) = -q * (x - m) := fun x hx ↦ by
+    have h : x < 0 := by have : x ≤ -a := hx; linarith
+    rw [hq x hx, Real.sign_of_neg h, abs_of_neg h]; ring
+  rw [u, setIntegral_union (disjoint_left.2 fun x h k ↦ by
+      have : a ≤ x := h; have : x ≤ -a := k; linarith) measurableSet_Iic
+      (((i m).const_mul p).integrableOn.congr_fun (fun x hx ↦ (pos x hx).symm) measurableSet_Ici)
+      (((i m).const_mul (-q)).integrableOn.congr_fun (fun x hx ↦ (neg x hx).symm) measurableSet_Iic),
+    setIntegral_congr_fun measurableSet_Ici pos, setIntegral_congr_fun measurableSet_Iic neg,
+    integral_const_mul, integral_const_mul, tail_mean hσ]
+  have r : gaussianReal m (var σ) = (gaussianReal (-m) (var σ)).map (- ·) := by rw [gaussianReal_map_neg, neg_neg]
+  have low : ∫ x in Iic (-a), (x - m) ∂gaussianReal m (var σ) = -(σ ^ 2 * gaussianPDFReal m (var σ) (-a)) := by
+    rw [r, setIntegral_map measurableSet_Iic (by fun_prop) (by fun_prop)]
+    have s : (fun x : ℝ ↦ -x) ⁻¹' Iic (-a) = Ici a := by ext; simp
+    rw [s, show (fun x : ℝ ↦ -x - m) = fun x ↦ -(x - -m) by ext; ring, integral_neg, tail_mean hσ]
+    simp only [gaussianPDFReal]; ring_nf
+  rw [low]; ring
+
+/-- **Proposition 6 (ii).** The mean excess of the originals over their replications is `σ²` times the density of the originals
 at the two bars. `κ x` is the law of the replication when the original is `x`, so its precision may depend on `x`. -/
 theorem mean {a m σ : ℝ} (ha : 0 < a) (hσ : 0 < σ) (κ : Kernel ℝ ℝ) [IsMarkovKernel κ]
     (int : ∀ x, Integrable (fun y ↦ y) (κ x)) (same : ∀ x, ∫ y, y ∂κ x = m) :
     ∫ x in {x | a ≤ |x|}, ∫ y, (|x| - Real.sign x * y) ∂κ x ∂gaussianReal m (var σ) =
       σ ^ 2 * (gaussianPDFReal m (var σ) a + gaussianPDFReal m (var σ) (-a)) := by
-  have inner (x : ℝ) : ∫ y, (|x| - Real.sign x * y) ∂κ x = Real.sign x * (x - m) := by
+  have inner (x : ℝ) : ∫ y, (|x| - Real.sign x * y) ∂κ x = 1 * (|x| - Real.sign x * m) := by
     rw [integral_sub (integrable_const _) ((int x).const_mul _), integral_const_mul, same]
-    simp only [integral_const, probReal_univ, one_smul]
-    rcases lt_trichotomy x 0 with h | h | h
-    · rw [Real.sign_of_neg h, abs_of_neg h]; ring
-    · subst h; simp
-    · rw [Real.sign_of_pos h, abs_of_pos h]; ring
+    simp
   simp only [inner]
-  have i (m : ℝ) : Integrable (fun x ↦ x - m) (gaussianReal m (var σ)) :=
-    (memLp_id_gaussianReal 1).integrable le_rfl |>.sub (integrable_const m)
-  have u : {x : ℝ | a ≤ |x|} = Ici a ∪ Iic (-a) := by ext x; simp [le_abs, le_neg]
-  have pos : ∀ x ∈ Ici a, Real.sign x * (x - m) = x - m := fun x hx ↦ by
-    rw [Real.sign_of_pos (ha.trans_le hx), one_mul]
-  have neg : ∀ x ∈ Iic (-a), Real.sign x * (x - m) = -(x - m) := fun x hx ↦ by
-    rw [Real.sign_of_neg (by have : x ≤ -a := hx; linarith), neg_one_mul]
-  rw [u, setIntegral_union (disjoint_left.2 fun x h k ↦ by
-      have : a ≤ x := h; have : x ≤ -a := k; linarith) measurableSet_Iic
-      ((i m).integrableOn.congr_fun (fun x hx ↦ (pos x hx).symm) measurableSet_Ici)
-      ((i m).neg.integrableOn.congr_fun (fun x hx ↦ (neg x hx).symm) measurableSet_Iic),
-    setIntegral_congr_fun measurableSet_Ici pos, setIntegral_congr_fun measurableSet_Iic neg, tail_mean hσ, mul_add]
-  congr 1
-  have r : gaussianReal m (var σ) = (gaussianReal (-m) (var σ)).map (- ·) := by rw [gaussianReal_map_neg, neg_neg]
-  rw [r, setIntegral_map measurableSet_Iic (by fun_prop) (by fun_prop)]
-  have s : (fun x : ℝ ↦ -x) ⁻¹' Iic (-a) = Ici a := by ext; simp
-  rw [s]
-  have := tail_mean (m := -m) hσ a
-  simp only [neg_sub, sub_neg_eq_add] at this ⊢
-  rw [show (fun x ↦ m + x) = fun x : ℝ ↦ x + m by ext; ring, this]
-  congr 1
-  simp only [gaussianPDFReal]; ring_nf
+  simpa using mean_event (v := fun _ ↦ 1) (p := 1) (q := 1) (m := m) ha hσ (fun _ _ ↦ rfl) fun _ _ ↦ rfl

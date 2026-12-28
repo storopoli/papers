@@ -36,23 +36,60 @@ def factor(d, bar=None, step=0.01):
     return dict(factor=est, factor_low=grid[a], factor_high=grid[b])
 
 
-def means(d, width=1.0):
-    """Mean estimates of all pairs, successful or not. If originals are selected by the bar alone, their mean
-    exceeds the mean of their true effects by the square of the standard error times the density of the published
-    estimates at the bar (see the paper). The density is estimated from the estimates less than `width` standard
-    errors above the bar, with weights that leave no error if it is a quadratic function there. Returns the ratio
-    of the mean replication to the mean original, the ratio to expect if both have the same true effects, and the
-    ratio of the two, which estimates the ratio of the mean true effects, with a 95% interval."""
-    d = m.significant(d)
+def ratio(d, w, a, b):
+    """Weighted mean of a over weighted mean of b, with a 95% interval for independent papers."""
+    r = np.sum(w * a) / np.sum(w * b)
+    k = student.ppf(0.975, d.paper.nunique() - 1) * m.mean_se(d, w, a - r * b) / np.sum(w * b)
+    return r, r - k, r + k
+
+
+def edge(u, width=1.0):
+    """Kernel that estimates a density at zero from the values between 0 and `width`, without error if the density is
+    a quadratic function there."""
+    u = u / width
+    return np.where((u >= 0) & (u <= 1), 9 - 36 * u + 30 * u**2, 0) / width
+
+
+def corrected(d, bar=None, width=1.0):
+    """The pairs with a significant original, and what each adds to the mean of the true effects of the originals.
+    If originals are selected by the bar alone, their mean exceeds the mean of their true effects by the square of the
+    standard error times the density of the published estimates at the bar (see the paper). This needs the standard
+    error of the original itself, which is in the column `own` where the main test uses another one."""
+    d = m.significant(d.assign(sx=d.own) if "own" in d else d, bar)
+    return d, (d.x - d.sx * edge(d.x / d.sx - d.bar, width)).to_numpy()
+
+
+def means(d, bar=None, width=1.0, by_pair=False, group=None):
+    """Mean estimates of all pairs, successful or not: the ratio of the mean replication to the mean original, the
+    ratio to expect if both have the same true effects, and the ratio of the two, which estimates the ratio of the
+    mean true effects. The intervals treat papers as independent, or the groups that `group` gives."""
+    d, true = corrected(d, bar, width)
+    w = m.weights(d, by_pair)
+    g = d if group is None else d.assign(paper=group(d))
+    x, y = d.x.to_numpy(), d.y.to_numpy()
+    out = {}
+    for name, a, b in (("observed_ratio", y, x), ("selection_ratio", true, x), ("mean_factor", y, true)):
+        out[name], out[name + "_low"], out[name + "_high"] = ratio(g, w, a, b)
+    return out
+
+
+def by_outcome(d, bar=None):
+    """The ratios of `means` for the pairs whose replication succeeds and for those whose replication fails. Given
+    the true effects, success does not depend on the size of the original, so the correction for its selection stays
+    the same. The replications of each group are themselves selected by their own bar, from below or from above, and
+    are corrected in the same way. `failed_part` is the part of the difference between the mean true effects that is in
+    the failed pairs."""
+    d, true = corrected(d, bar)
     w = m.weights(d)
-    x, y, sx = d.x.to_numpy(), d.y.to_numpy(), d.sx.to_numpy()
-    u = (x / sx - d.bar.to_numpy()) / width
-    true = x - sx * np.where(u <= 1, 9 - 36 * u + 30 * u**2, 0) / width
-    ratio = np.sum(w * y) / np.sum(w * true)
-    se = m.mean_se(d, w, y - ratio * true) / np.sum(w * true)
-    k = student.ppf(0.975, d.paper.nunique() - 1)
-    return dict(observed_ratio=np.sum(w * y) / np.sum(w * x), selection_ratio=np.sum(w * true) / np.sum(w * x),
-                mean_factor=ratio, mean_factor_low=ratio - k * se, mean_factor_high=ratio + k * se)
+    x, z, sy = d.x.to_numpy(), (d.y / d.sy).to_numpy(), d.sy.to_numpy()
+    success = z >= m.Z
+    y = sy * (z - np.where(success, edge(z - m.Z), -edge(m.Z - z)))
+    gap = true - y
+    out = {}
+    for name, a, b in (("success_selection", success * true, success * x), ("success_true", success * y, success * true),
+                       ("failed_true", ~success * y, ~success * true), ("failed_part", ~success * gap, gap)):
+        out[name], out[name + "_low"], out[name + "_high"] = ratio(d, w, a, b)
+    return out
 
 
 def capped(d, cap):
@@ -118,26 +155,75 @@ def in_random_order(source, draws=200):
     return out
 
 
+def periods(d):
+    """The share for the four quarters of the pairs in the test, by the year of the original."""
+    k = m.significant(d)
+    k = k[k.sy <= k.sx * (1 + 1e-9)]
+    out = {}
+    for i, (years, q) in enumerate(k.groupby(pd.qcut(k.year, 4)), 1):
+        r = m.test_successes(q, draws=0)
+        out |= {f"quarter{i}_last": q.year.max(), f"quarter{i}_share": r["share"], f"quarter{i}_share_low": r["low"], f"quarter{i}_share_high": r["high"]}
+    return out
+
+
+def small_samples(effects=(1, 2, 4), size=200_000):
+    """Ratio of the means in simulated studies with the numbers of observations of the cancer biology project. The
+    originals are selected by a t test, and both studies of a pair have the same true effect, drawn from an exponential
+    distribution. Standardized mean differences from so few observations are too large on average."""
+    rng = np.random.default_rng(6)
+    n = pd.read_csv(s.RAW / "cancer.csv")[["origN", "repN"]].dropna().to_numpy(int)
+    n = n[(n >= 4).all(axis=1)]
+    out = []
+    for mean in effects:
+        effect, (n1, n2) = rng.exponential(mean, size), n[rng.integers(len(n), size=size)].T
+        d = []
+        for g in (n1 // 2, n2 // 2):
+            t = (effect * np.sqrt(g / 2) + rng.normal(size=size)) / np.sqrt(rng.chisquare(2 * g - 2) / (2 * g - 2))
+            d.append(t * np.sqrt(2 / g))
+        ok = np.abs(d[0] * np.sqrt((n1 // 2) / 2)) >= student.isf(0.025, 2 * (n1 // 2) - 2)
+        x, y = (s.stable(k[ok], 1)[0] for k in d)
+        out.append(np.sum(y * np.sign(x)) / np.sum(np.abs(x)))
+    return dict(simulated_ratio_low=min(out), simulated_ratio_high=max(out))
+
+
+def in_units(d):
+    """Both estimates in units of the standard error of the original."""
+    return d.assign(y=d.y / d.sx, sy=d.sy / d.sx, x=d.x / d.sx, sx=1.0)
+
+
 def main():
     rows = []
     for name, kind, d in analysis.groups():
         if kind == "check":
             continue
-        z = d.assign(y=d.y / d.sx, sy=d.sy / d.sx, x=d.x / d.sx, sx=1.0) if name == "Genetics" else d  # traits have different units
-        row = dict(name=name) | means(z) | factor(d) | capped(d, 5)
-        row |= {f"mean_factor_width{k}": means(z, k)["mean_factor"] for k in (0.5, 2)}
+        genetics, pooled, trials = name == "Genetics", name.startswith("Social and medical"), name == "Clinical trials"
+        z = in_units(d) if genetics else d  # traits have different units
+        study = (lambda d: d.study) if genetics else None
+        row = dict(name=name) | means(z, group=study) | factor(d) | capped(d, 5)
+        row |= {f"mean_factor_width{k}": means(z, width=k)["mean_factor"] for k in (0.5, 2)}
         if len(d) < 1500:
             row |= without_one(d)
-        if name.startswith("Social and medical"):
-            for p in (0.01, 0.005, 0.001):
-                row |= {f"{k}.bar{p:g}": v for k, v in factor(d, norm.isf(p / 2)).items()}
-            row |= {"connected_" + k: v for k, v in grouped(d, connected).items()}
+        for p in analysis.BARS[1:]:
+            row |= {f"{k}.bar{p:g}": v for k, v in means(analysis.at_level(name, z, p), group=study).items()}
+        if pooled:
+            row |= by_outcome(d)
+            for p in analysis.BARS[1:]:
+                row |= {f"{k}.bar{p:g}": v for k, v in factor(analysis.at_level(name, d, p)).items()}
+            row |= {"connected_" + k: v for k, v in (grouped(d, connected) | means(d, group=connected)).items()}
+            row |= {"by_pair_" + k: v for k, v in means(d, by_pair=True).items()} | {"units_" + k: v for k, v in means(in_units(d)).items()}
             for c in (4, 3):
-                row |= {f"{k}{c}": v for k, v in capped(d, c).items()}
-        if name == "Genetics":
-            row |= {"study_" + k: v for k, v in grouped(d, lambda d: d.study).items()}
+                row |= {k.replace("capped", f"capped{c}"): v for k, v in capped(d, c).items()}
+        if genetics:
+            row |= {"study_" + k: v for k, v in grouped(d, study).items()}
+            strict = z.bar >= norm.isf(5.1e-7 / 2)  # thresholds up to 5e-7
+            for k, v in (("strict", z[strict]), ("lenient", z[~strict])):
+                row |= {f"{k}_{a}": b for a, b in means(v, group=study).items()} | {f"{k}_studies": m.significant(v).study.nunique()}
+        if trials:
+            row |= periods(d)
         if kind == "follow-up":
-            row |= in_random_order(s.trials if name == "Clinical trials" else s.ecology)
+            row |= in_random_order(s.trials if trials else s.ecology)
+        if name.startswith("Cancer"):
+            row |= small_samples()
         rows.append(row)
     # Other rules for what is in two databases, and the signs as they are in the Replication Database
     f, c = s.database(), s.score()
@@ -148,6 +234,13 @@ def main():
         for name, d in ((f"Observatory, overlap by {rule}", o), (f"Pooled, overlap by {rule}", pd.concat([f, c, o]))):
             r = m.test_successes(d, draws=0)
             rows.append(dict(name=name, share=r["share"], share_low=r["low"], share_high=r["high"], p=r["p"]) | factor(d))
+    o = s.observatory()
+    d = pd.concat([f[~f.ratio], c, o[o.signed & ~o.ratio]])
+    row = dict(name="Pooled, without odds, hazard and risk ratios")
+    for p in analysis.BARS:
+        r = m.test_successes(d, norm.isf(p / 2), draws=0)
+        row |= {k + ("" if p == 0.05 else f".bar{p:g}"): r[v] for k, v in (("share", "share"), ("share_low", "low"), ("share_high", "high"), ("p", "p"))}
+    rows.append(row | factor(d) | means(d))
     r = m.test_successes(f.assign(y=f.coded), draws=0)
     rows.append(dict(name="Replication Database, signs as coded", share=r["share"], share_low=r["low"], share_high=r["high"], p=r["p"]))
     r = pd.DataFrame(rows).set_index("name")
