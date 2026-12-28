@@ -1,0 +1,47 @@
+quantity,value
+"share, correlation, same size",0.4977
+"share, mean difference, same size",0.5019
+"share, mean difference, usual standard error, same size",0.9725
+"share, no failed replication reported, worst case",0.4040
+"selection only, share",0.4983
+"selection only, capped",0.4993
+"selection only, factor",1.0020
+"selection only, observed_ratio",0.6749
+"selection only, selection_ratio",0.6705
+"selection only, mean_factor",1.0065
+"true effects vary from study to study, share",0.5002
+"true effects vary from study to study, capped",0.5035
+"true effects vary from study to study, factor",0.9997
+"true effects vary from study to study, observed_ratio",0.4394
+"true effects vary from study to study, selection_ratio",0.7824
+"true effects vary from study to study, mean_factor",0.5616
+"half of the effects vanish, share",0.5166
+"half of the effects vanish, capped",0.5168
+"half of the effects vanish, factor",0.9803
+"half of the effects vanish, observed_ratio",0.3356
+"half of the effects vanish, selection_ratio",0.6785
+"half of the effects vanish, mean_factor",0.4946
+"true effects 0.7 times as large, share",0.7243
+"true effects 0.7 times as large, capped",0.5601
+"true effects 0.7 times as large, factor",0.7025
+"true effects 0.7 times as large, observed_ratio",0.4732
+"true effects 0.7 times as large, selection_ratio",0.6679
+"true effects 0.7 times as large, mean_factor",0.7085
+"original is the better of two attempts, share",0.5998
+"original is the better of two attempts, capped",0.5402
+"original is the better of two attempts, factor",0.8898
+"original is the better of two attempts, observed_ratio",0.6016
+"original is the better of two attempts, selection_ratio",0.6890
+"original is the better of two attempts, mean_factor",0.8731
+"replication planned for the estimate, share",0.3278
+"replication planned for the estimate, capped",0.5012
+"replication planned for the estimate, factor",1.2161
+"replication planned for the estimate, observed_ratio",0.6761
+"replication planned for the estimate, selection_ratio",0.6721
+"replication planned for the estimate, mean_factor",1.0059
+"replication planned for three quarters of the estimate, share",0.4330
+"replication planned for three quarters of the estimate, capped",0.5051
+"replication planned for three quarters of the estimate, factor",1.0876
+"replication planned for three quarters of the estimate, observed_ratio",0.6744
+"replication planned for three quarters of the estimate, selection_ratio",0.6807
+"replication planned for three quarters of the estimate, mean_factor",0.9909

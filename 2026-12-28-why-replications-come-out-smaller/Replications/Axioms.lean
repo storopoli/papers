@@ -1,14 +1,20 @@
 import Replications
 
-/-! The axioms behind each result of the paper. All of them use only `propext`,
-`Classical.choice` and `Quot.sound`. Run with `lake env lean Axioms.lean`. -/
-
+-- Run `lake env lean Axioms.lean` to list the axioms behind each theorem in the table of the README.
 #print axioms half
 #print axioms theorem1
 #print axioms fair_of_swap
-#print axioms fair_of_flat
-#print axioms half_le
+#print axioms theorem1_printed
+#print axioms varying
+#print axioms prop2_i
+#print axioms prop2_ii
 #print axioms theorem3_more
 #print axioms theorem3_less
+#print axioms theorem3_printed
+#print axioms range
 #print axioms pair_noise
+#print axioms pair_swap
 #print axioms noise_half
+#print axioms formula4_printed
+#print axioms mean_zero
+#print axioms mean

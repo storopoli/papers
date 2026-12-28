@@ -123,17 +123,51 @@ We report all sources and all bars, whatever they show.
 
 ## Changes after the plan
 
-The plan was committed in be867f1 and the data were opened afterwards. No rule and no number in `results.csv`
-was changed. `extra.py` was added after we had seen the results, and the paper says so:
+Everything above is the plan as committed in be867f1, before the two estimates of the pairs in the unseen sources
+were compared. The first results were committed in 808e38e. The analysis and the paper were then reviewed, and the
+following was changed. The paper says so in the section on the data.
 
-- The factor between the true effects of replications and originals. It turns the same test into an estimate, so that
-  a share of 59% can be read as a difference in size.
-- The worst case for all successful replications, whatever their precision. In cancer biology only four to six
-  papers are left in the main test, and most of its successful replications are less precise than the
-  original.
-- The main test without each paper in turn.
+**Corrected.** Each of these changes a number in `results.csv`.
 
-`check_method.py` got three more checks: raw studies with few observations, the factor, and failed replications that
-are never reported. The last one corrects a sentence above: the test on successful replications does not need
-the failed ones only if both studies are equally precise. Otherwise a missing failure can matter through the
-added noise, but in the simulation it moves the share by about one point at most.
+- *Overlap of the two databases.* The rule above was applied by comparing DOIs. The Observatory has imported parts of the
+  Replication Database and lists other replications of it under another link, so about fifty pairs were counted
+  twice. The Observatory now contributes only replications whose report is not in the Replication Database at all.
+  We chose this rule before we saw its result. It leaves 222 pairs with a significant original instead of 388.
+  `extra.csv` also has the first rule ("plan") and one that removes only the pairs that are in both ("pair").
+- *Seen projects.* A few replications of the seen projects were in the databases under their own reports. They are
+  removed.
+- *Reanalyses.* Entries that analyse the data of the original study again are not replications and are removed.
+- *Unknown kinds of effect size* no longer count as showing the direction (Observatory).
+
+| Share among successful replications | first results | now |
+|---|---|---|
+| Replication Database | 58% (51 to 66), p = 0.015, Holm 0.045 | 58% (50 to 65), p = 0.025, Holm 0.10 |
+| SCORE | 57% (46 to 68), p = 0.12, Holm 0.21 | the same |
+| Observatory | 62% (52 to 71), p = 0.008, Holm 0.031 | 61% (49 to 72), p = 0.041, Holm 0.12 |
+| The three together | 59% (54 to 64) | 58% (53 to 64) |
+
+**Withdrawn.** The section "How we will read the result" says that selection of significant results is enough for a
+source if the interval is short and contains one half. That is too strong. The test on successful replications hardly
+sees effects that vanish or that vary by chance, and in every source the mean estimate falls by more than selection
+alone allows. We no longer draw this conclusion.
+
+**Added after the results were seen** (`extra.py`):
+
+- the common factor between the true effects that would produce the share, also with the stricter bars;
+- the mean: how far selection alone lowers it, and the ratio of the mean true effects;
+- the share with a cap, which is valid if the size of the replication was planned from the original estimate. The
+  plan overlooked that several projects did this. The main test and the range assume that they did not;
+- follow-up studies with studies of the same year in random order, and with the years permuted within each
+  meta-analysis;
+- the main test without each paper in turn, with papers and reports grouped if they are connected, and in genetics
+  with studies as groups;
+- the signs as coded in the Replication Database.
+
+**Dropped.** For cancer biology we had added a test of the worst case over all true effects (p = 0.016). It assumed
+that the size of the replication does not depend on the original estimate, which is not true for this project.
+
+`check_method.py` got more checks: raw studies with few observations, the factor and the ratio of the mean true effects,
+failed replications that are never reported, and simulated fields in which one thing at a time is changed
+(`data/simulations.csv`). The third corrects a sentence above: the test on successful replications does not need the
+failed ones only if both studies are equally precise. Otherwise missing failures lower the share, by about one point in
+a field with weak and strong effects and by up to ten points if all effects are weak.

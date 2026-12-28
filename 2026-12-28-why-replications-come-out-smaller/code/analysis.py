@@ -2,9 +2,6 @@
 `python3 analysis.py --counts` prints only the numbers of pairs, never which effect is smaller."""
 import sys
 
-COUNTS = "--counts" in sys.argv
-sys.argv = [a for a in sys.argv if a != "--counts"]
-
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
@@ -81,4 +78,4 @@ def main():
 
 
 if __name__ == "__main__":
-    counts() if COUNTS else main()
+    counts() if "--counts" in sys.argv else main()

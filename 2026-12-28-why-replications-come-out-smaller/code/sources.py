@@ -2,7 +2,6 @@
 ANALYSIS.md gives the reason for each rule."""
 import glob
 import re
-import sys
 import warnings
 from functools import cache
 from pathlib import Path
@@ -14,7 +13,7 @@ from scipy.stats import norm
 
 warnings.filterwarnings("ignore", module="rdata")
 HERE = Path(__file__).resolve().parent
-RAW = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "raw"
+RAW = HERE / "raw"
 Z = norm.isf(0.025)
 COLUMNS = ["source", "paper", "x", "sx", "y", "sy", "bar", "known"]
 
@@ -52,6 +51,11 @@ def by_size(sx, sy, nx, ny):
 
 def doi(s):
     return s.astype(str).str.lower().str.replace(r"^https?://(dx\.)?doi\.org/", "", regex=True).str.strip()
+
+
+def links(s):
+    """The set of DOIs and web addresses in a column, written in one way."""
+    return set(doi(s.dropna()).str.replace(r"^https?://(www\.)?", "", regex=True).str.rstrip("/"))
 
 
 # Deliberate replications, not looked at before the rules were fixed ---------------------------------
@@ -120,12 +124,19 @@ def direction(ro, so, rr, sr, success):
 
 
 SEEN = ["Open Science Collaboration (2015)", "Cova", "Camerer, C. F., Dreber, A., Holz", "Camerer, C. F., Dreber, A., Fors"]
+SEEN_IDS = r"^(?:osc2015|39xuw$)"  # replications of these projects that the database lists under their own reports
+SEEN_REPORTS = {"10.1007/s13164-018-0400-9"}  # Cova et al.
+REANALYSES = ["soscisubmission93"]  # the data of the original study, analysed again
 
 
 @cache
 def fred_file():
     d = pd.read_csv(RAW / "fred.csv", low_memory=False)
-    d["orig"], d["repl"] = doi(d.doi_o), doi(d.doi_r)
+    d["orig"] = doi(d.doi_o)
+    for a in "or":
+        r = [to_r(v, t, n) if pd.isna(k) else (np.nan, False)
+             for v, t, n, k in zip(d["es_value_" + a], d["es_type_" + a], d["n_" + a], d["es_not_convertible_" + a])]
+        d["r" + a], d["s" + a] = [k[0] for k in r], [k[1] for k in r]
     return d
 
 
@@ -138,16 +149,15 @@ def database():
     """FORRT Replication Database (FReD), without the projects whose results were known, and without SCORE."""
     d = fred_file()
     seen = d.effect_uid.astype(str).str.startswith("score") | d.ref_r.astype(str).apply(lambda r: any(k in r for k in SEEN))
-    d = d[~seen & ~d.orig.isin(set(doi(score_file().doi_study)))]
-    for a in "or":
-        r = [to_r(v, t, n) if pd.isna(k) else (np.nan, False)
-             for v, t, n, k in zip(d["es_value_" + a], d["es_type_" + a], d["n_" + a], d["es_not_convertible_" + a])]
-        d["r" + a], d["s" + a] = [k[0] for k in r], [k[1] for k in r]
+    seen |= d.fred_id.astype(str).str.contains(SEEN_IDS)
+    d = d[~seen & ~d.fred_id.isin(REANALYSES) & ~d.orig.isin(set(doi(score_file().doi_study)))]
     y, known = direction(d.ro, d.so, d.rr, d.sr, d.reported_success.eq("successful"))
     x, sx = fisher(d.ro, d.n_o)
     y, sy = fisher(y, d.n_r)
     same = (d.es_type_o.astype(str).str.lower() == d.es_type_r.astype(str).str.lower()).to_numpy()
-    return table("Replication Database", d.orig, x, sx, y, sy, known=known, signed=(d.so & d.sr).to_numpy(), same_type=same)
+    coded = np.where(d.so & d.sr, np.arctanh(np.clip(d.rr * np.sign(d.ro), -0.999, 0.999)), np.nan)
+    report = doi(d.doi_r).where(d.doi_r.notna(), doi(d.url_r)).to_numpy()
+    return table("Replication Database", d.orig, x, sx, y, sy, known=known, signed=(d.so & d.sr).to_numpy(), same_type=same, report=report, coded=coded)
 
 
 def score():
@@ -170,34 +180,57 @@ def score_sizes():
     return table("SCORE, sizes of Table S6", d.paper_doi, x, sx, y, sy)
 
 
-def observatory():
-    """Metascience Observatory: the replications that are in none of the other sources."""
+def observatory(overlap="report"):
+    """Metascience Observatory: the replications that are in none of the other sources. It has imported parts of
+    the Replication Database, and lists some of its replications under another link. `overlap` says what is
+    left out: "report", every replication whose report is in the Replication Database; "pair", only pairs that are
+    there, by their label or by their numbers; "plan", the rule of the first run, which compared DOIs only."""
     d = pd.read_csv(HERE.parent / "data" / "observatory-2026-11-05.csv", low_memory=False)
     d["orig"], d["repl"] = doi(d.original_url), doi(d.replication_url)
     f = fred_file()
-    seen = d.replication_initiative_tag.isin(["RP:CB", "RP:P", "socsci_2026", "SSRP", "ExECON", "XPHIR"])
+    seen = d.replication_initiative_tag.isin(["RP:CB", "RP:P", "socsci_2026", "SSRP", "ExECON", "XPHIR"]) | d.repl.isin(SEEN_REPORTS)
     out = set(doi(score_file().doi_study)) | set(d[seen].orig)
-    known_pairs = set(zip(f.orig, f.repl))
-    new = np.array([k not in known_pairs for k in zip(d.orig, d.repl)])
-    d = d[new & ~d.orig.isin(out) & d.replication_type.ne("conceptual")]
-    d = d.drop_duplicates(["orig", "repl", "original_es_r", "replication_es_r", "original_n", "replication_n"])
+    known_pairs = set(zip(f.orig, doi(f.doi_r)))
+    d = d[~seen & ~d.orig.isin(out) & d.replication_type.ne("conceptual") & np.array([k not in known_pairs for k in zip(d.orig, d.repl)])]
     num = lambda c: pd.to_numeric(d[c], errors="coerce").to_numpy()
+    if overlap != "plan":
+        d = d[d.replication_initiative_tag.ne("3ie")]  # these analyse the data of the original study again
+        d = d[~d.source.astype(str).str.startswith("FORRT FReD")]
+        there = f[["ro", "rr", "n_o", "n_r"]].abs().dropna().to_numpy(float)
+        here = np.abs(np.column_stack([num("original_es_r"), num("replication_es_r"), num("original_n"), num("replication_n")]))
+        d = d[[not np.any(np.all(np.abs(there - k) <= (0.02, 0.02, 1, 1), axis=1)) for k in here]]
+        if overlap == "report":
+            reports = links(f.doi_r) | links(f.url_r)
+            d = d[[not links(pd.Series([k])) & reports for k in d.replication_url]]
+        d = d.drop_duplicates(["orig", "original_es_r", "replication_es_r", "original_n", "replication_n"])
+    d = d.drop_duplicates(["orig", "repl", "original_es_r", "replication_es_r", "original_n", "replication_n"])
     ro, rr = num("original_es_r"), num("replication_es_r")
-    so, sr = (~d[c].astype(str).str.lower().str.strip().isin(UNSIGNED | {"test statistic"}).to_numpy() for c in ("original_es_type", "replication_es_type"))
+    kind = [d[c].astype(str).str.lower().str.strip() for c in ("original_es_type", "replication_es_type")]
+    so, sr = (~k.isin(UNSIGNED | {"test statistic", "nan"}).to_numpy() for k in kind)
     y, known = direction(ro, so, rr, sr, d.result.eq("success").to_numpy())
     x, sx = fisher(ro, num("original_n"))
     y, sy = fisher(y, num("replication_n"))
-    return table("Observatory", d.orig, x, sx, y, sy, known=known, signed=so & sr, checked=d.validated.eq("yes").to_numpy())
+    paper = d.orig.where(d.original_url.notna(), "replicated in " + d.repl)
+    return table("Observatory", paper, x, sx, y, sy, known=known, signed=so & sr, checked=d.validated.eq("yes").to_numpy(), report=d.repl.to_numpy())
 
 
 # Follow-up studies from meta-analyses, not looked at before the rules were fixed --------------------
 
-def follow_up(d):
-    """The first significant study of a meta-analysis and the next later study in it."""
+def follow_up(d, rng=None, shuffle=False):
+    """The first significant study of a meta-analysis and the next later study in it. Studies of the same year
+    are in the order of their names, or in random order if a generator `rng` is given. With `shuffle` the
+    years are also permuted among the studies of each meta-analysis."""
     d = d[d.year.notna() & (d.se > 0) & np.isfinite(d.b) & d.studyid.notna() & d.metaid.notna()].copy()
     d["z"] = d.b / d.se
     key = ["dataset", "metaid"]
     d = d.sort_values([*key, "year", "studyid"], kind="stable").drop_duplicates([*key, "studyid"])
+    if rng is not None:
+        d["draw"] = rng.random(len(d))
+        d = d.sort_values([*key, "draw"])
+        if shuffle:  # the rows are in random order now, so the sorted years are dealt out at random
+            d["year"] = d.sort_values([*key, "year"]).year.to_numpy()
+            d["draw"] = rng.random(len(d))
+        d = d.sort_values([*key, "year", "draw"])
     first = d[d.z.abs() >= Z].drop_duplicates(key)
     m = first.merge(d, on=key, suffixes=("", "_2"))
     return m[m.year_2 > m.year].drop_duplicates(key)
@@ -217,19 +250,19 @@ def bear():
     return d
 
 
-def trials():
+def trials(rng=None, shuffle=False):
     """Cochrane reviews of clinical trials."""
-    m = follow_up(bear().query("dataset == 'Cochrane' and ss > 3"))
+    m = follow_up(bear().query("dataset == 'Cochrane' and ss > 3"), rng, shuffle)
     smd = m.measure.eq("smd").to_numpy()
     (x, sx), (y, sy) = ((np.where(smd, a, b), np.where(smd, sa, sb)) for b, sb in ((m.b, m.se), (m.b_2, m.se_2)) for a, sa in [stable(b, sb)])
     sx, sy = by_size(sx, sy, m.ss.to_numpy(), m.ss_2.to_numpy())
     return table("Clinical trials", m.metaid, x, sx, y, sy, smd=smd)
 
 
-def ecology():
+def ecology(rng=None, shuffle=False):
     """Meta-analyses in ecology and evolution (Costello and Fox 2022; Yang et al. 2023)."""
     d = bear().query("dataset != 'Cochrane'")
-    m = follow_up(d[d.effect_scale.isin(["smd", "fisher_z", "log"]) & d.measure.isin(["smd", "correlation", "response_ratio"])])
+    m = follow_up(d[d.effect_scale.isin(["smd", "fisher_z", "log"]) & d.measure.isin(["smd", "correlation", "response_ratio"])], rng, shuffle)
     m = m[~pd.DataFrame(dict(a=(m.b / m.se).round(3).abs(), b=(m.b_2 / m.se_2).round(3).abs())).duplicated().to_numpy()]
     smd = m.measure.eq("smd").to_numpy()
     (x, sx), (y, sy) = ((np.where(smd, a, b), np.where(smd, sa, sb)) for b, sb in ((m.b, m.se), (m.b_2, m.se_2)) for a, sa in [stable(b, sb)])

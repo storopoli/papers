@@ -7,7 +7,6 @@ defaultTargets = ["Replications"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
-linter.unusedSectionVars = false
 
 [[require]]
 name = "mathlib"
