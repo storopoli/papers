@@ -127,7 +127,8 @@ def test_successes(d, bar=None, by_pair=False, draws=1000, seed=1):
         out.update(share=q, low=max(q - k * se, 0), high=min(q + k * se, 1),
                    t=np.sum(w * (small - large)) / se0 if se0 > 0 else np.nan)
         out["p"] = student.sf(out["t"], max(n - 1, 1))
-        out["exact"], out["exact_papers"] = exact(d, draws, seed)
+        if draws:
+            out["exact"], out["exact_papers"] = exact(d, draws, seed)
     return out
 
 

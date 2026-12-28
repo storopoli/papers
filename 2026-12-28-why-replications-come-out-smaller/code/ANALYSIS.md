@@ -123,4 +123,14 @@ We report all sources and all bars, whatever they show.
 
 ## Changes after the plan
 
-None.
+The plan was committed in be867f1 and the data were opened afterwards. No rule and no number in `results.csv`
+was changed. `extra.py` was added after we had seen the results, and the paper says so:
+
+- The factor between the true effects of replications and originals. It turns the same test into an estimate, so that
+  a share of 59% can be read as a difference in size.
+- The worst case for all successful replications, whatever their precision. In cancer biology only four to six
+  papers are left in the main test, and most of its successful replications are less precise than the
+  original.
+- The main test without each paper in turn.
+
+`check_method.py` got two more checks: raw studies with few observations, and the factor.
