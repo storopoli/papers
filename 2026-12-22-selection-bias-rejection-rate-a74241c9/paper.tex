@@ -33,6 +33,8 @@
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+% Without this, cleveref calls lemmas theorems in TeX Live 2025, the default of arXiv and Hexagon.
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
 
 \newcommand{\ind}{\mathbf{1}}
 \newcommand{\dif}{\mathop{}\!\mathrm{d}}
