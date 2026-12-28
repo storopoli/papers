@@ -36,6 +36,10 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+% Without this, cleveref calls these theorems in TeX Live 2025, the default of arXiv and Hexagon.
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
 
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\ZZ}{\mathbb{Z}}
@@ -51,7 +55,7 @@
 \email{jose@storopoli.com}
 \keywords{random balls, random intervals, distribution-free inequality, matching}
 \subjclass[2020]{60D05, 60C05, 52A21}
-\date{January 2027}
+\date{December 2026}
 
 \begin{document}
 \begin{abstract}
