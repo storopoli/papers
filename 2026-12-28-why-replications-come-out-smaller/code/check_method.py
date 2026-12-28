@@ -89,3 +89,10 @@ for f in (1.0, 0.88, 0.6):
     r = pd.DataFrame([extra.factor(world(400, shrink=f)) for _ in range(12)])
     print(f"true factor {f}: mean estimate {r.factor.mean():.3f}, interval holds it in {((r.factor_low <= f) & (r.factor_high >= f)).sum()} of {len(r)}")
     assert abs(r.factor.mean() - f) < 0.05
+
+# 7. Failed replications that are never reported move the share by about one point at most.
+for ratio in ((1, 1), (0.7, 1), (0.3, 1)):
+    d = world(100_000, ratio=ratio, per_paper=1)
+    every, reported = (m.test_successes(k, draws=0)["share"] for k in (d, d[d.y >= m.Z * d.sy]))
+    print(f"precision ratios {ratio}: share {every:.3f}, without the failed replications {reported:.3f}")
+    assert abs(reported - every) < 0.015

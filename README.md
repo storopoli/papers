@@ -11,6 +11,7 @@ numbers. Some papers also have Lean proofs of part of their results.
 | 2026-12-22 | Selection explains no more than it rejects | [`2026-12-22-selection-bias-rejection-rate-a74241c9`](2026-12-22-selection-bias-rejection-rate-a74241c9) | |
 | 2026-12-22 | Two random balls meet at least two thirds of the time | [`2026-12-22-random-balls-56e68462`](2026-12-22-random-balls-56e68462) | |
 | 2026-12-24 | SQUIRREL: posterior quantiles and credible intervals from the gradients that Hamiltonian Monte Carlo already computes | [`2026-12-24-score-corrected-posterior-quantiles`](2026-12-24-score-corrected-posterior-quantiles) | |
+| 2026-12-28 | How often should a replication come out smaller? | [`2026-12-28-why-replications-come-out-smaller`](2026-12-28-why-replications-come-out-smaller) | |
 
 ## Building
 

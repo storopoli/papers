@@ -133,4 +133,7 @@ was changed. `extra.py` was added after we had seen the results, and the paper s
   original.
 - The main test without each paper in turn.
 
-`check_method.py` got two more checks: raw studies with few observations, and the factor.
+`check_method.py` got three more checks: raw studies with few observations, the factor, and failed replications that
+are never reported. The last one corrects a sentence above: the test on successful replications does not need
+the failed ones only if both studies are equally precise. Otherwise a missing failure can matter through the
+added noise, but in the simulation it moves the share by about one point at most.
