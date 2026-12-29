@@ -1,0 +1,493 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{newtxtext,newtxmath} % Times for the text and the math
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{doi} % links the DOIs in the bibliography
+\usepackage{cleveref}
+
+% Bold run-in headings, which amsart sets in the text font.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{\medskipamount}{-1em}{\normalfont\bfseries}}
+\makeatother
+
+\tolerance=1000 \emergencystretch=2em % looser lines rather than text in the margin
+
+\hypersetup{
+  colorlinks,
+  allcolors=[HTML]{1D4F91},
+  pdftitle={How often should a replication come out smaller?},
+  pdfauthor={Jose Storopoli},
+  pdfkeywords={replication, selection for significance, publication bias, regression to the mean, winner's curse},
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+% Without this, cleveref calls propositions theorems in TeX Live 2025, arXiv's default.
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/thebibliography/begin}{\interlinepenalty=10000 }
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\sign}{sign}
+
+% The numbers in the text and in the tables come from code/latex.py, which writes numbers.tex and
+% data/figure.tsv. \val{x} prints the number called x.
+\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{No number called #1 in numbers.tex}\fi}
+\input{numbers}
+\newcommand{\pct}[1]{$\val{#1}\%$}
+
+\definecolor{blue}{HTML}{1F5FA8}
+\definecolor{orange}{HTML}{C4501B}
+
+\title{How often should a replication come out smaller?}
+\author{Jose Storopoli}
+\email{jose@storopoli.com}
+\keywords{Replication, selection for significance, publication bias, regression to the mean, winner's curse}
+\subjclass[2020]{62P15, 62F03, 62P10}
+\date{December 2026}
+
+\begin{document}
+\begin{abstract}
+Replications usually give smaller estimates than the studies they repeat, and large replication projects have compared the share of smaller replications with one half.
+That benchmark ignores that the originals were selected for being significant. We show that if this selection is the only difference between two equally precise studies, the expected share is $1 - R/2$, where $R$ is the share of replications that are significant in the direction of the original.
+The formula holds for any mixture of true effects. If the precisions differ, it becomes a bound for normal estimates of the same effect, and we compute the exact range.
+Under this selection half of the \emph{successful} replications are smaller at equal precision, and the originals exceed their true effects on average by an amount that can be estimated from the originals.
+We fixed and published the analysis of the shares for six sources before we compared the two estimates of any pair. The analysis of the mean was added later.
+In consecutive clinical trials \pct{trials.share} of the successful replications are smaller (95\% interval \val{trials.interval}), as selection predicts.
+In three collections from psychology and other social and medical sciences it is \pct{pooled.share} (\val{pooled.interval}). This excess is small, and no collection shows it alone after correction for multiple tests.
+There the mean estimate of the replications is half that of the originals. With the same true effects, selection would lower it to $\val{pooled.ratio_selection}$, so the true effects differ: those of the replications are $\val{pooled.ratio_true}$ times as large on average (\val{pooled.ratio_true_interval}), and \pct{pooled.failed_part} of the difference is in the pairs whose replication fails. Chance variation of the true effects is enough to explain the same pattern in the trials. We cannot tell how much it explains here.
+In cancer biology almost every replication is smaller, but the data come from \val{cancer.papers} papers.
+The theorems and propositions are proved in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+When a published result is tested again, the new estimate is usually smaller. In the replication project in psychology, $82$ of $99$ replications had a smaller estimate than the original \cite{osc2015}. In cancer biology it was $94$ of $97$ \cite{errington2021}.
+Both projects compared these counts with one half, the second one with the remark that this is what we would expect if the original estimates were accurate. One half is right if original and replication are interchangeable and always point in the same direction. They are not interchangeable, because nearly all originals were statistically significant, while the replications were not chosen by their result. The first project noted that selection may have inflated the original estimates, but gave no other benchmark.
+An estimate that was picked for being large tends to be followed by a smaller one, even if the effect is real and both studies are done well. This is regression to the mean, or the winner's curse, and it is well known that it affects replications \cite{ioannidis2008,gelman2014,fiedler2018,wilson2020,hung2020,vu2024}.
+It has been less clear which share we should expect instead of one half.
+
+Call a replication \emph{successful} if it is significant in the direction of the original, and let $R$ be the share of successful replications. If selection is the only difference between the two studies and both are equally precise, the expected share of smaller replications is
+\begin{equation}\label{eq:formula}
+  S = 1 - \frac{R}{2}.
+\end{equation}
+A replication that fails is below the bar of significance that the original cleared, so it is smaller. If it succeeds, both studies have cleared the same bar, nothing distinguishes them any more, and it is smaller half of the time.
+The size of the true effects, their chance variation from one study to the next, and the distribution of the estimates do not matter.
+
+In psychology $35$ of $97$ replications of significant results were successful \cite{osc2015}. This gives $S = 82\%$, close to the observed $83\%$. In cancer biology $42$ of $97$ were successful \cite{errington2021}, which gives $78\%$, well below the observed $97\%$.
+These two comparisons are rough. The counts are not about exactly the same pairs, the two studies of a pair are rarely equally precise, and both projects planned the size of the replications from the original estimates. The rest of the paper makes the comparison exact and applies it to the data that we found and could use.
+
+The share of smaller replications among the successful ones has a blind spot. An effect that vanishes in the replication gives a failed replication, and this share does not see it. Projects also report that the mean estimate falls by about half, and there the failed replications count. So we ask a second question: how far does the mean fall if originals are selected for significance and both studies of each pair have the same true effect? The answer can be estimated from the originals alone.
+
+\Cref{sec:formula} proves \eqref{eq:formula} and says which forms of publication bias leave it intact. \Cref{sec:unequal} treats studies of unequal precision, for which $1 - R/2$ is a bound, and gives the exact range of $S$.
+\Cref{sec:test} turns the argument into a test on successful replications. It responds to a difference that all effects have in common. \Cref{sec:mean} is about the mean, which also responds to effects that vanish or vary by chance.
+\Cref{sec:data,sec:results} apply both to replications in genetics, psychology, economics, the social sciences, philosophy, medicine and cancer biology, and to consecutive studies on the same question in clinical research and ecology. For six of the sources we wrote the analysis of the shares down and published it before we compared the two estimates of the pairs. We corrected and extended it later, and \Cref{sec:data} says how.
+
+\paragraph{Related work.}
+The closest result is due to Andrews and Kasy \cite{andrews2019}. Their equation~(3) gives the joint density of an original and its replication under publication bias: the densities at $(x, y)$ and at $(y, x)$ differ by the factor $\pi(x)/\pi(y)$, where $\pi(x)$ is the probability that a result $x$ is published. Where $\pi$ is constant the two studies are interchangeable, and \eqref{eq:formula} follows in two lines. In their online appendix they handle unequal variances by adding normal noise to the estimates and then taking the conditional expectation given the data, which is the device of \Cref{sec:test}. They use these facts to estimate $\pi$. Their moments compare pairs in which only the original is significant with pairs in which only the replication is. Ours compare the two halves of the region in which both are above the bar, where $\pi$ cancels.
+We have not found a formula for the share of smaller replications, or its relation to $R$, there or elsewhere in print.
+
+Hung and Fithian \cite{hung2020} plot, by simulation, the expected share of declining estimates for one true effect and equal standard errors. They also test for each pair, given that the original is significant and without a model of the true effects, whether the true effect declined by more than a given fraction. Wilson, Harris and Wixted \cite{wilson2020} show by simulation that selection can produce a large part of the decline in psychology. Fiedler and Prager \cite{fiedler2018} make the argument with the classical regression formula and say that a quantitative estimate of the shift by selection would be complicated. Patil, Peng and Leek \cite{patil2016} give prediction intervals for the estimate of a replication, without selection.
+
+How much of the fall of the mean comes from selection has been estimated with models of the true effects. Vu \cite{vu2024} fits such a model and finds that it predicts the mean of the ratios of replication to original estimates well in economics ($0.66$ observed, $0.70$ predicted), but not in psychology ($0.37$ and $0.64$). Camerer et al.\ \cite{camerer2018} report that even their successful replications had only about $75\%$ of the original effect size, and the failed ones close to nothing. In finance, McLean and Pontiff \cite{mclean2016} divide the fall of published return predictors into a part before publication, which bounds the statistical bias, and a part after it. In online experiments, Lee and Shen \cite{lee2018} estimate the bias of the total effect of the changes that were selected for a significant result.
+Bayesian forecasts of replications shrink the original estimate \cite{pawel2020}, the sceptical $p$-value counts a replication as less successful the more it falls below the original \cite{held2020,held2022}, and van Aert and van Assen \cite{vanaert2018} combine an original that was selected for significance with its replication. For the trials in the Cochrane database, van Zwet, Schwab and Senn \cite{vanzwet2021} estimate how much significant results exaggerate. In genetics the winner's curse is corrected routinely \cite{zollner2007,zhong2008}, and Palmer and Pe'er \cite{palmer2017} ask whether it explains how often associations replicate.
+
+\section{Selection alone}\label{sec:formula}
+
+Let $X$ be the estimate of the original study and $Y$ that of the replication. The \emph{true effect} of a study is the mean of its estimate over repetitions of the same study, so it includes any bias of that study. The original is \emph{significant} if $|X| \ge a$, for a bar $a > 0$. Given a significant original, the replication is \emph{successful} if $\sign(X)\, Y \ge b$, for a bar $b \ge 0$, and \emph{smaller} if $\sign(X)\, Y < |X|$. So a replication in the opposite direction counts as smaller. We write
+\begin{equation*}
+  R = \PP\bigl(\sign(X)\, Y \ge b \bigm| |X| \ge a\bigr), \qquad S = \PP\bigl(\sign(X)\, Y < |X| \bigm| |X| \ge a\bigr).
+\end{equation*}
+
+\begin{theorem}\label{thm:formula}
+  Suppose that $(X, Y)$ and $(Y, X)$ have the same distribution, that $\PP(X = Y) = 0$, and that $a = b$. Then half of the successful replications are smaller, and $S = 1 - R/2$.
+\end{theorem}
+\begin{proof}
+  A failed replication has $\sign(X)\, Y < a \le |X|$, so it is smaller. The successful pairs form the event $\{X \ge a, Y \ge a\} \cup \{X \le -a, Y \le -a\}$. Exchanging $X$ and $Y$ maps this event to itself and turns the pairs with a smaller replication into those with a larger one. Both have the same probability, and ties have probability zero. Hence $S = (1 - R) + R/2$.
+\end{proof}
+
+The first assumption holds if the two estimates are independent and have the same distribution, for example the same true effect and the same normal error. It also holds if their true effects differ, as long as it is a matter of chance which of the two gets which effect: for example, if both are drawn independently from the same distribution. A mixture of such pairs satisfies it as well, so the theorem covers a whole field with many questions. The shape of the distributions does not matter.
+
+If a field has $K$ successful replications from independent pairs, the number of smaller ones among them is binomial with parameters $K$ and $1/2$, given $K$.
+
+\paragraph{Publication.}
+Now let an original with estimate $x$ be published with probability $\pi(x)$, and its replication with estimate $y$ be reported with probability $\rho(y)$. We call such a function \emph{flat} if it is constant on $[a, \infty)$ and constant on $(-\infty, -a]$, and \emph{increasing} if on each of these two sides it does not decrease with the absolute value.
+
+\begin{proposition}\label{prop:publication}
+  Let $(X, Y)$ be as in \Cref{thm:formula} before publication.
+  \begin{enumerate}[label=(\roman*)]
+    \item If $\pi$ and $\rho$ are flat, half of the reported successful replications are smaller.
+    \item If $\pi$ is increasing and $\rho$ is flat, at least half of them are smaller.
+    \item If $\pi$ is flat and $\rho$ is increasing, at most half of them are smaller.
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  On $\{X \ge a, Y \ge a\}$ the weight $\pi(X)\, \rho(Y)$ is constant in (i), and so it is on $\{X \le -a, Y \le -a\}$. The argument of \Cref{thm:formula} applies to each event. For (ii), take the positive side, where $\rho$ is a constant that we can leave out. Exchanging $X$ and $Y$ gives
+  \begin{equation*}
+    \EE\bigl[\pi(X);\, Y > X \ge a\bigr] = \EE\bigl[\pi(Y);\, X > Y \ge a\bigr] \le \EE\bigl[\pi(X);\, X > Y \ge a\bigr].
+  \end{equation*}
+  Part (iii) is (ii) with the two studies exchanged.
+\end{proof}
+
+Part (i) allows a strong bias. Originals that are not significant may stay unpublished, results in the unexpected direction may be published less often, and failed replications may never be reported. Half of the successful replications are still smaller, while $S$ and $R$ themselves change if failed replications are missing. Part (ii) covers a preference for large results among the significant ones as well. For example, authors may report, of several estimates of the same effect, the one that is largest in absolute value. This weights an estimate $x$ by a power of the probability that another one is smaller in absolute value.
+If large originals are instead less likely to enter the data, the inequality in (ii) is reversed. \Cref{sec:test} has an example.
+
+At equal precision, a share above one half among the successful replications therefore cannot come from selection by a fixed bar alone. It points to a preference for the largest results, to true effects that are smaller in the replications, to replications that are reported depending on their size, or to originals that were selected by another bar than the one we use. A stricter bar helps to separate these causes. If large results are preferred only up to some level, or if the bars differ a little, $\pi$ is constant above a stricter bar $a' > a$, and the share returns to one half when we count only pairs with both estimates above $a'$.
+
+\section{Unequal precision}\label{sec:unequal}
+
+Replications often have more observations than the originals. Then the replication clears its bar with a smaller estimate, and \eqref{eq:formula} becomes a bound.
+
+\begin{theorem}\label{thm:unequal}
+  Let $X \sim N(\mu, \sigma^2)$ and $Y \sim N(\mu, \tau^2)$ be independent, $a > 0$ and $b \ge 0$.
+  \begin{enumerate}[label=(\roman*)]
+    \item If $\tau \le \sigma$ and $b/\tau \le a/\sigma$, then $S \ge 1 - R/2$.
+    \item If $\tau \ge \sigma$ and $b/\tau \ge a/\sigma$, then $S \le 1 - R/2$.
+  \end{enumerate}
+\end{theorem}
+
+With the usual rule, $a = 1.96\, \sigma$ and $b = 1.96\, \tau$, the two bars are equal in units of the standard errors and only the precisions matter. The theorem extends to true effects that vary. If the true effects of the two studies are independent and normal with mean $\mu$ and variance $\omega^2$, replace $\sigma^2$ and $\tau^2$ by $\sigma^2 + \omega^2$ and $\tau^2 + \omega^2$. The conditions of (i) carry over from $\sigma, \tau$ to these values, and so do those of (ii). Since $1 - R/2$ is linear in $R$, each bound also holds for an average over pairs with different $\mu$, $\sigma$, $\tau$ and bars, as long as all of them satisfy its conditions.
+
+In the theorem $\sigma$ and $\tau$ are fixed. In a field they may differ from question to question and depend on the true effect, but not on the estimate $X$.
+
+\begin{proof}
+  Let $U, V$ be independent standard normal variables and $\bar\Phi(t) = \PP(U \ge t)$. For $h \in \RR$ and $k > 0$ put $L(h, k) = \PP(U \ge h,\, V > kU)$. We need two facts.
+
+  \emph{First, $L(h, 1) = \bar\Phi(h)^2 / 2$, and $L(h, k)$ does not increase with $k$.} The equality holds because $U \ge h$ and $V > U$ mean that both variables are at least $h$ and $V$ is the larger one. Let $k < k'$. Then
+  \begin{equation*}
+    L(h, k) - L(h, k') = \PP(U \ge h,\, kU < V \le k'U) - \PP(U \ge h,\, k'U < V \le kU).
+  \end{equation*}
+  The first event requires $U > 0$ and the second $h \le U < 0$. If $h \ge 0$ the second is empty. If $h < 0$, changing the signs of $U$ and $V$ shows that the second probability is $\PP(0 < U \le -h,\, kU \le V < k'U)$, and this is at most $\PP(U > 0,\, kU \le V < k'U)$, which is the first.
+
+  \emph{Second, for $0 \le u \le u'$ and $c \ge 0$,}
+  \begin{equation}\label{eq:shift}
+    \PP(c + u \le V < c + u') \le \PP(u - c \le V < u' - c),
+  \end{equation}
+  because $|t - c| \le t + c$ for $t \ge 0$, so the density of $V$ at $t - c$ is at least the one at $t + c$.
+
+  By the symmetry of the problem we may assume $\mu \ge 0$. Put $\beta = a/\sigma$, $u = \mu/\sigma$, $\beta' = b/\tau$, $u' = \mu/\tau$. The probability that the original is significant is $A = p + q$ with $p = \bar\Phi(\beta - u) \ge q = \bar\Phi(\beta + u)$. Writing $X = \mu + \sigma U$ and $Y = \mu + \tau V$ on the positive side, and the same with changed signs on the negative side, we get
+  \begin{equation}\label{eq:closed}
+    A\,(1 - S) = L(\beta - u, \sigma/\tau) + L(\beta + u, \sigma/\tau), \qquad
+    A\,R = p\, \bar\Phi(\beta' - u') + q\, \bar\Phi(\beta' + u').
+  \end{equation}
+
+  (i) Here $\sigma/\tau \ge 1$, $u \le u'$ and $\beta' \le \beta$. By the first fact, $A\,(1 - S) \le (p^2 + q^2)/2$. It remains to show that $p^2 + q^2 \le A\,R$. Since $\bar\Phi$ decreases, $p \le \bar\Phi(\beta' - u)$ and $q \le \bar\Phi(\beta' + u)$, so
+  \begin{align*}
+    A\,R - p^2 - q^2 &\ge p\,\bigl(\bar\Phi(\beta' - u') - \bar\Phi(\beta' - u)\bigr) - q\,\bigl(\bar\Phi(\beta' + u) - \bar\Phi(\beta' + u')\bigr) \\
+    &= p\, \PP(u - \beta' < V \le u' - \beta') - q\, \PP(\beta' + u \le V < \beta' + u').
+  \end{align*}
+  This is not negative, by \eqref{eq:shift} with $c = \beta'$ and $p \ge q$.
+
+  (ii) Now $\sigma/\tau \le 1$, $u' \le u$ and $\beta \le \beta'$, and all inequalities are reversed: $A\,(1 - S) \ge (p^2 + q^2)/2$, and by \eqref{eq:shift} with $u$ and $u'$ exchanged and $c = \beta$
+  \begin{equation*}
+    A\,R - p^2 - q^2 \le q\, \PP(\beta + u' \le V < \beta + u) - p\, \PP(u' - \beta < V \le u - \beta) \le 0. \qedhere
+  \end{equation*}
+\end{proof}
+
+\paragraph{The range.}
+The exact values follow from \eqref{eq:closed}. In terms of Owen's function $T$ \cite{owen1956} we have $L(h, k) = \bar\Phi(h)/2 - T(h, k)$, so $S = 1/2 + \sum_\pm T(\beta \mp u, \sigma/\tau)/A$. For one pair with known precisions and bars, $R$ and $S$ are therefore functions $r(\theta)$ and $s(\theta)$ of $\theta = |\mu|/\sigma$, with limits as $\theta \to \infty$. They trace a curve in the plane. For a field, the true effects are unknown, and the following gives all that can be said about $S$ if $R$ is known.
+
+\begin{proposition}\label{prop:range}
+  Consider pairs $i = 1, \dots, n$ with weights $w_i > 0$ that add up to one, curves $(r_i, s_i)$, and any random true effects $\theta_i \in [0, \infty]$. Let $R = \sum w_i\, \EE\, r_i(\theta_i)$ and $S = \sum w_i\, \EE\, s_i(\theta_i)$. If a value of $R$ is possible, there is a largest $S$ that is possible with it, and it is
+  \begin{equation*}
+    \inf_{\lambda \in \RR}\, \sum_i w_i \max_{\theta} \bigl[s_i(\theta) + \lambda\,(r_i(\theta) - R)\bigr].
+  \end{equation*}
+  The smallest is the same expression with $\sup$ and $\min$ in place of $\inf$ and $\max$.
+\end{proposition}
+\begin{proof}
+  The points $(\EE\, r_i(\theta_i), \EE\, s_i(\theta_i))$ fill the convex hull $C_i$ of the $i$th curve, which is compact because the curve is continuous on $[0, \infty]$. So $(R, S)$ ranges over the compact convex set $C = \sum w_i C_i$. The largest second coordinate $F(R)$ in $C$ is a concave and upper semicontinuous function of the first, so it equals its biconjugate, $F(R) = \inf_\lambda \max_{(r, s) \in C} [s + \lambda\,(r - R)]$. The maximum of a linear function over $C$ is the sum of the maxima over the $w_i C_i$, and each is attained on the curve. The smallest $S$ follows by changing the sign of the $s_i$.
+\end{proof}
+
+At equal precision and with equal bars both ends are $1 - R/2$. The range assumes that the two studies of a pair have the same true effect and, as before, that the precision of the replication does not depend on the estimate of the original.
+
+\section{Successful replications only}\label{sec:test}
+
+The range is wide when the precisions differ a lot, but the statement about successful replications stays sharp. Suppose $\tau \le \sigma$, put $\delta = \sqrt{\sigma^2 - \tau^2}$, and let $Y' = Y + \delta Z$ with an independent standard normal variable $Z$.
+
+\begin{proposition}\label{prop:noise}
+  Let $X \sim N(\mu, \sigma^2)$ and $Y \sim N(\mu, \tau^2)$ be independent with $0 < \tau \le \sigma$. Then $(X, Y')$ and $(Y', X)$ have the same distribution. For every bar $a > 0$ and every $\mu$,
+  \begin{equation}\label{eq:zero}
+    \PP\bigl(|X| \ge a,\ a \le \sign(X)\, Y' < |X|\bigr) = \PP\bigl(|X| \ge a,\ \sign(X)\, Y' \ge |X|\bigr).
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  $Y'$ is independent of $X$ and has the distribution $N(\mu, \sigma^2)$. Apply \Cref{thm:formula}.
+\end{proof}
+
+The noise need not be drawn \cite{andrews2019}. Given the data $x = |X| \ge a$ and $y = \sign(X)\, Y$ of a pair, the conditional probabilities of the two events in \eqref{eq:zero} are
+\begin{equation*}
+  g = \Phi\Bigl(\frac{x - y}{\delta}\Bigr) - \Phi\Bigl(\frac{a - y}{\delta}\Bigr), \qquad \ell = 1 - \Phi\Bigl(\frac{x - y}{\delta}\Bigr).
+\end{equation*}
+For $\delta = 0$ they are the indicators of a smaller and of a larger successful replication. If only selection by the bar is at work, $g - \ell$ has mean zero for every pair, whatever the true effects are. With weights $w_i$ we estimate the share of smaller replications among the successful ones by
+\begin{equation}\label{eq:share}
+  \hat q = \frac{\sum_i w_i\, g_i}{\sum_i w_i\, (g_i + \ell_i)}
+\end{equation}
+and test $\EE \sum w_i\,(g_i - \ell_i) = 0$. Pairs from the same original paper are not independent. We give each paper weight one, shared by its pairs, and compute the $t$ statistic and the standard error of $\hat q$ from the sums over the pairs of each paper.
+
+Here a replication counts as successful if it clears the bar $a$ of the original after the noise is added, and as smaller if it is then below the original. For $\tau < \sigma$ this differs from \Cref{sec:formula}: a replication above its own, lower bar can stay below $a$, and the noise can lift a failed one above it. Every pair with $\tau \le \sigma$ therefore enters the sums, with the probability $g_i + \ell_i$ that it is successful in this sense. We call $\hat q$ the share at equal precision. Pairs with $\tau > \sigma$ are not used. We say that a pair is \emph{above the bar} if its replication clears $a$ without the noise.
+
+As before, true effects may differ between the two studies if it is a matter of chance which study gets which effect, and originals may be published with any probability that is flat. Unlike \Cref{prop:publication}~(i), the test with unequal precision needs the failed replications to be reported, because the noise can lift one of them above the bar. If they are missing, the share can only fall: the probability that $Y$ clears its own bar increases with $Y'$, so \Cref{prop:publication}~(iii) applies to $(X, Y')$. In our simulations it falls by about one percentage point in a field with weak and strong effects, and to \pct{sim.no_failures} in the worst case, in which all effects are weak. So missing failures can hide an excess but cannot create one.
+
+\paragraph{A common factor.}
+A share above one half can be expressed as a difference between the true effects. Suppose that the probability of publication is flat and that every true effect in the replication is $f$ times the one in the original. Then $(X, Y/f)$ satisfies the assumptions of \Cref{prop:noise}, with $\tau/f$ in place of $\tau$, if $\tau/f \le \sigma$. So we can apply the test to $Y/f$ for a grid of values of $f$. The estimate of $f$ is the value at which the test statistic is zero, the one closest to one if there are several, and the values around it that the test does not reject at the two-sided $5\%$ level form a confidence interval. Hung and Fithian \cite{hung2020} test the same hypothesis pair by pair. We assume one factor and pool the pairs.
+
+Apart from the common factor, this needs no model of the true effects. But $f$ is only the factor that would produce the observed share if there were no other cause. If each original is the larger of two attempts and the true effects are the same, the share is \pct{sim_better.share} in a simulation and the estimate of $f$ is $\val{sim_better.factor}$. If the factor varies from pair to pair, the successful replications are mostly those with a large factor, and $f$ is closer to one than the mean factor: with factors that are uniform between $0$ and $1.4$, the estimate is $\val{sim_random.factor}$. And an effect that vanishes in the replication leads to a failed replication, which this method hardly sees.
+
+\paragraph{Precision must not depend on the estimate.}
+The method uses the pairs in which the replication is at least as precise as the original. The usual standard error of a standardized mean difference $d$ with $n$ observations in two equal groups is about $\sqrt{4/n + d^2/(2n)}$, and it grows with $d$. At equal sample size the study with the larger estimate then looks less precise, and the condition $\tau \le \sigma$ picks the pairs with a smaller replication.
+In a simulation with equal sample sizes between $20$ and $80$, in which only significance is selected, \pct{sim.usual_error} of the successful replications that pass this condition are smaller, instead of $50\%$. We therefore use the variance-stabilizing scale $\sqrt{8} \operatorname{arsinh}(d / \sqrt{8})$ \cite{hedges1985}, on which the standard error is about $2/\sqrt{n}$, and Fisher's transformation for correlations. On these scales the same simulation stays within two points of $50\%$, also with $8$ to $20$ observations.
+
+The sample size itself can depend on the original estimate. Several projects planned their replications for a given power to detect the original estimate or a fraction of it \cite{osc2015,camerer2016,camerer2018,errington2021,tyner2026}. Andrews and Kasy \cite{andrews2019} point out that the standard error of the replication then depends on the original estimate, and Vu \cite{vu2024} shows that such replications succeed less often than intended. For our test the consequence is that a large original gets a small replication, and the condition $\tau \le \sigma$ removes it. If replications have $90\%$ power for the original estimate and selection is the only other difference, \pct{sim_planned.share} of the successful ones are smaller in a simulation, and \pct{sim_planned75.share} with $90\%$ power for three quarters of the estimate. In such projects a share below one half is what we expect, and an excess is understated.
+There is a remedy if, for originals up to some size $c\sigma$, the chance of a replication that is at least as precise does not depend on the original estimate, for example because all of them got one. Then \Cref{prop:noise} holds for the pairs with $\tau \le \sigma$ and $a \le |X| \le c\sigma$, and half of the replications with $Y'$ in the same window should be smaller, however the sizes of the others were chosen. We call this the share with a cap. In both simulations it is about $50\%$ for $c = 3$. The price is power: if all true effects are $0.7$ times as large in the replications, it is \pct{sim_smaller.capped}, and \pct{sim_smaller.share} without the cap.
+
+\section{The mean estimate}\label{sec:mean}
+
+The share only asks which of the two estimates is larger. Projects also report the ratio of the mean estimate of the replications to that of the originals, which is often near one half \cite{osc2015,camerer2018}. The next result says how far selection raises the mean of the originals.
+
+\begin{proposition}\label{prop:mean}
+  Let $X \sim N(\mu, \sigma^2)$ with density $h$, and let $a > 0$.
+  \begin{enumerate}[label=(\roman*)]
+    \item If an event $A$ has the conditional probability $p$ given any value $X \ge a$ and $q$ given any value $X \le -a$, then
+    \begin{equation*}
+      \EE\bigl[|X| - \sign(X)\, \mu;\ |X| \ge a,\ A\bigr] = \sigma^2\, \bigl(p\, h(a) + q\, h(-a)\bigr).
+    \end{equation*}
+    \item If $Y$ has the mean $\mu$ given $X$, then
+    \begin{equation}\label{eq:mean}
+      \EE\bigl[|X| - \sign(X)\, Y;\ |X| \ge a\bigr] = \sigma^2\, \bigl(h(a) + h(-a)\bigr).
+    \end{equation}
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  Since $(x - \mu)\, h(x) = -\sigma^2\, h'(x)$, the integral of $(x - \mu)\, h(x)$ over $[a, \infty)$ is $\sigma^2 h(a)$, and that of $(\mu - x)\, h(x)$ over $(-\infty, -a]$ is $\sigma^2 h(-a)$. The weights $p$ and $q$ give (i). For (ii) take the certain event as $A$ and note that $\sign(X)\, Y$ has the mean $\sign(X)\, \mu$ given $X$.
+\end{proof}
+
+This is Tweedie's formula \cite{efron2011}, integrated above the bar. In (ii) the replication enters through its mean only. Its precision does not matter and may have been chosen after the original was known.
+Divide \eqref{eq:mean} by $\PP(|X| \ge a)$. If the originals are selected by the bar alone, their mean estimate exceeds the mean of their true effects by $\sigma^2$ times the density of the published $|X|$ at the bar. This is linear in the distribution of the true effects, so it holds for any mixture of them, and the density can be estimated from the published originals.
+For originals with estimates $x_i$, standard errors $\sigma_i$ and bars $a_i$, the mean of the true effects is therefore estimated by
+\begin{equation*}
+  M = \sum_i w_i\, \Bigl(x_i - \sigma_i\, k\Bigl(\frac{x_i - a_i}{\sigma_i}\Bigr)\Bigr), \qquad k(t) = 9 - 36\, t + 30\, t^2 \text{ on } [0, 1] \text{ and zero elsewhere}.
+\end{equation*}
+The kernel $k$ estimates a density at the end point of its range, without bias if the density is quadratic there.
+We report three ratios of means: the observed ratio $\sum w_i y_i / \sum w_i x_i$, the ratio $M / \sum w_i x_i$ that selection by the bar would give if both studies of a pair had the same true effect, and $\sum w_i y_i / M$, which estimates the ratio of the mean true effects. The first is the product of the other two. The intervals treat papers as independent. We give the last two ratios for sources with at least $50$ papers. With fewer, too few originals are close to the bar.
+
+Part (i) lets us look at the successful and the failed replications separately. Given the true effects and the precisions, the success of a replication depends on $X$ only through its sign, so the same correction holds for the originals in each group. The replications in a group are themselves selected by their bar, from below or from above, and the formula corrects them in the same way. The precision of the replication must not depend on the estimate of the original here.
+
+\begin{table}[tbp]
+  \centering
+  \begin{tabular}{@{}l*{5}{r}@{}}
+    \toprule
+    & share & factor & \multicolumn{3}{c}{ratio of means} \\ \cmidrule(l){4-6}
+    originals selected by the bar, and & in \% & $f$ & estimates & by selection & true effects \\
+    \midrule
+    \val{rows.simulations}
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{Simulated fields. Unless the row says otherwise, both studies have the same true effect in the population. The first two columns are the share at equal precision and the common factor of \Cref{sec:test}. The last three columns are the observed ratio of the mean estimates, the ratio that selection would give with the same true effect in both studies, and the estimated ratio of the mean true effects. Each field has $60{,}000$ papers with three pairs. The true effect of a paper is exponential with mean $0.3$, the standard error of an original is uniform between $0.1$ and $0.4$, and that of its replication is $0.3$ to $1$ times as large, or follows from the power. The random factor is uniform between $0$ and $1.4$. In the row with chance variation the true effect of each study varies with a standard deviation of $0.3$.}\label{tab:simulations}
+\end{table}
+
+\Cref{tab:simulations} shows how the share, the factor and the three ratios respond in simulated fields. A common factor moves the share and the ratio of the mean true effects, and so does a preference for the largest results. True effects that vary from study to study by chance, or that vanish in some of the replications, lower the mean and leave the share near one half. If they vary by chance there is no systematic difference between originals and replications: selection by the bar also favours originals with a large true effect, and the replication draws a new one.
+
+\paragraph{The bar.}
+Both methods need the bar that selected the originals, and we only know an approximation to it. If the bar of the authors differs from ours by a random factor with a standard deviation of $10$ to $30\%$ and nothing else is at work, the share in our simulations is $51$ to $52\%$, and the estimated ratio of the mean true effects is $\val{sim_bars20.ratio_true}$ to $\val{sim_bars10.ratio_true}$ instead of $1$. With a bar at the level $0.001$ both are right again. We therefore repeat both analyses with stricter bars.
+Results that were pushed just above the bar, for which there is evidence in political science and economics \cite{gerber2008,brodeur2016}, act in the other direction on the mean. They raise the density at the bar, so $M$ becomes too small and the ratio of the mean true effects too large.
+
+\section{Data and analysis plan}\label{sec:data}
+
+We looked for collections of original results and replications that give both estimates and their precisions. \Cref{tab:shares} lists those that we found and could use. The analysis plan names three that we left out because they are too small or do not record the scale of the estimates.
+
+\paragraph{Deliberate replications.}
+The genetic data are variants from genome-wide association studies, each found in one sample and tested in another, collected by Palmer and Pe'er \cite{palmer2017}. Of their $1{,}652$ variants we use $1{,}650$, and in \val{genetics.pairs} the estimate clears the threshold that the study states.
+The Replication Database of the FORRT project \cite{fred2026,roseler2024} collects published replications, mainly in psychology. SCORE \cite{tyner2026} replicated claims from the social and behavioural sciences. We use the version with standard errors in BEAR \cite{bear2026,vanzwet2026}, a collection of effect sizes from many fields. The Metascience Observatory \cite{observatory2026} collects replications from many fields, mainly psychology and medicine, partly extracted with the help of AI. It covers many of the replication reports in the Replication Database, and we use only its replications from other reports. We call the Observatory and the Replication Database the two databases.
+Five projects had published results that we knew when we started: psychology \cite{osc2015}, economics \cite{camerer2016}, social sciences \cite{camerer2018}, philosophy \cite{cova2021} and cancer biology \cite{errington2021}. For the first four we use the data set that Pawel and Held \cite{pawel2020} prepared for the R package ReplicationSuccess, which has the $73$ pairs in psychology and the $31$ in philosophy with a standard error for both studies. For cancer biology we use the standardized mean differences that Mathur prepared for \cite{errington2021}.
+
+\paragraph{Follow-up studies.}
+Meta-analyses contain several studies on the same question. We pair the first significant study with the next one by date. This is not a deliberate replication, but \Cref{thm:formula} covers it if the true effects of the studies on one question vary by chance and not with their order. In medicine the order is known to matter to some degree. Very large effects in a first trial became smaller in $90\%$ of the meta-analyses that added other trials \cite{pereira2012}. Of $45$ highly cited clinical studies that found a treatment effective, $14$ were contradicted later or had found stronger effects than later studies \cite{ioannidis2005}. In mental health a decrease with further trials was somewhat more common than an increase \cite{trikalinos2004}, and in $57\%$ of the meta-analyses in Cochrane reviews the first study is more extreme than the pooled estimate \cite{fanshawe2017}.
+We use the reviews of the Cochrane Database of Systematic Reviews and two collections in ecology and evolution \cite{costello2022,yang2023}, all from BEAR \cite{bear2026,vanzwet2026}. BEAR has the first comparison and outcome of each Cochrane review and the year of publication. Most of the studies are randomized trials; $28\%$ of our pairs come from reviews that are not recorded as containing randomized trials only. Studies of the same year are taken in the order of their names, and we repeat the analysis with random orders.
+
+\paragraph{Scales.}
+In the two databases every effect size is converted to a correlation and analysed with Fisher's transformation and the sample size. SCORE and the four older projects have correlations with standard errors, on the same scale. In the Cochrane reviews, in ecology and in cancer biology, standardized mean differences are on the scale of \Cref{sec:test}. Binary outcomes in the Cochrane reviews are differences of probits, and the other effect sizes in ecology are correlations and logarithms of ratios, all as BEAR gives them. In the Cochrane reviews and in cancer biology we know both sample sizes and set the ratio of the two standard errors to the inverse of the ratio of their roots, so that it cannot depend on the estimates. This is for the shares. For the mean we use the standard error of the original itself.
+Eta squared, $F$ and $\chi^2$ have no sign. The main analysis uses the pairs in which both effect sizes show the direction, and a check adds the others. A replication that its authors call successful gets the direction of the original even if the signs are coded differently. Conceptual replications in the Observatory are left out.
+
+\paragraph{Plan.}
+We wrote down the rules and the code, and committed them to the public repository of this paper, before we compared the two estimates of the pairs in genetics, in the Replication Database, in the Observatory, in the Cochrane reviews and in ecology. For SCORE we knew the published share of smaller replications ($175$ of $249$ claims), but not which of the successful replications were smaller. Before the commit we had counted pairs, papers and successful replications, and checked how signs are coded. Two pairs of one genetic study were displayed by accident while we checked a file format, and we left this study out.
+
+The bar is $1.96$ standard errors on our scale for both studies. In genetics the bar of the original is the threshold that its study states. The plan fixes four tests, for genetics, the Replication Database, SCORE and the Observatory, with Holm's correction, and one estimate for the last three together. It repeats the test with stricter bars. If fewer than $15$ papers have a pair above the bar, the $t$ test is replaced by a sign test with one pair per paper, with a $p$ value that is twice the median over random choices of the pair and of the noise.
+
+\paragraph{Changes after the first results.}
+After we had seen the results of the plan, the analysis and the paper were reviewed twice (see \emph{Use of AI}), and we corrected and extended them.
+First, about fifty pairs had been counted twice, because the two databases list them under different links. A few other entries analysed the data of the original study again, belonged to the projects that we knew, or had an unknown kind of effect size. We removed them. For the overlap we took the strictest of the rules that the reviews had compared, and we knew what it changes when we chose it. In the first results the share for the two databases and SCORE together was $59\%$ ($54$ to $64$) instead of \pct{pooled.share}, and the Replication Database and the Observatory were above one half after Holm's correction ($p = 0.045$ and $0.031$), which they no longer are. A narrower rule that removes only pairs that are in both databases gives \pct{pooled_pair.share} (\val{pooled_pair.interval}).
+Second, the factor $f$, the share with a cap, everything about the mean (\Cref{sec:mean}), the random orders, the division of the trials by year, the analysis without odds ratios, and the checks that leave out one paper or group papers and reports were added.
+Third, we dropped a test for cancer biology that we had added after the plan ($p = 0.016$), because it assumed that the sample sizes do not depend on the original estimates.
+Fourth, the plan said that selection is enough for a source if its interval contains one half and reaches at most ten points to each side. We withdrew this reading, because the share among the successful replications hardly sees effects that vanish or vary by chance.
+The repository lists all changes.
+
+\begin{table}[tbp]
+  \centering
+  \begin{tabular}{@{}l*{6}{r}@{}}
+    \toprule
+    & & & \multicolumn{4}{c}{share in \%} \\ \cmidrule(l){4-7}
+    source & pairs & papers & successful & smaller & $1 - R/2$ & range \\
+    \midrule
+    \val{rows.shares}
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{All pairs with a significant original. A replication is successful if it is $1.96$ of its own standard errors from zero in the direction of the original. Each paper has the same weight; in genetics the unit is the variant, and in the follow-up studies the meta-analysis. The range is that of \Cref{prop:range} for the observed share of successful replications. In the sources called \emph{unseen}, the analysis was fixed before the two estimates of a pair were compared, except for the corrections in \Cref{sec:data}. The results of those called \emph{seen} were known before.}\label{tab:shares}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \begin{tabular}{@{}l*{10}{r}@{}}
+    \toprule
+    & \multicolumn{2}{c}{in the test} & \multicolumn{2}{c}{above the bar} & smaller & 95\% & & \multicolumn{3}{c}{stricter bars} \\ \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(l){9-11}
+    source & pairs & papers & pairs & papers & in \% & interval & $p$ & $0.01$ & $0.005$ & $0.001$ \\
+    \midrule
+    \val{rows.tests}
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{Shares of smaller replications among the successful ones at equal precision, \eqref{eq:share}. All pairs whose replication is at least as precise as the original are \emph{in the test}. Those \emph{above the bar} are the ones in which the replication clears the bar of the original without noise. $p$ is one-sided, for a share above one half, and not corrected for the number of tests. The stricter bars are the two-sided levels $0.01$, $0.005$ and $0.001$ for both studies, and in genetics thresholds that are $10$, $100$ and $1{,}000$ times stricter. A star marks sources with fewer than $15$ papers above the bar. Their $p$ value is that of the sign test, and their interval, which comes from the $t$ test, is too narrow. A share for a stricter bar is given only if at least $15$ papers are above that bar.}\label{tab:tests}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+        group style={group size=3 by 1, horizontal sep=0.6cm},
+        width=5.5cm, height=8.6cm, y dir=reverse, ymin=0.8, ymax=14.6, axis x line*=bottom, axis y line*=left,
+        ytick/.expanded={\val{figure.ticks}}, tick label style={font=\footnotesize}, y tick label style={text height=1.5ex, text depth=0.5ex}, title style={font=\small, align=center},
+        x tick label style={/pgf/number format/fixed}, xtick pos=bottom, ytick style={draw=none}, y axis line style={draw=none},
+        band/.style={draw=none, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={blue!28, line width=5pt}},
+        dots/.style={only marks, mark=*, mark size=1.8pt, orange, error bars/.cd, x dir=both, x explicit, error bar style={orange}}]
+      \nextgroupplot[xmin=50, xmax=102, xtick={60,80,100}, title={All replications:\\smaller ones (\%)\strut}, yticklabels/.expanded={\val{figure.labels}}]
+      \addplot[band] table[x=low, y=y, x error minus expr=0, x error plus expr=\thisrow{high}-\thisrow{low}] {data/figure.tsv};
+      \addplot[only marks, mark=|, mark size=4pt, blue, line width=1pt] table[x=formula, y=y] {data/figure.tsv};
+      \addplot[only marks, mark=*, mark size=1.8pt, orange] table[x=smaller, y=y] {data/figure.tsv};
+      \nextgroupplot[xmin=10, xmax=102, xtick={25,50,75,100}, yticklabels={}, title={Successful replications:\\smaller ones (\%)\strut}]
+      \draw[blue, line width=1pt] (axis cs:50,0.8) -- (axis cs:50,14.6);
+      \addplot[restrict expr to domain={\thisrow{few}}{0:0}, dots]
+        table[x=share, y=y, x error minus expr=\thisrow{share}-\thisrow{share_low}, x error plus expr=\thisrow{share_high}-\thisrow{share}] {data/figure.tsv};
+      \addplot[restrict expr to domain={\thisrow{few}}{1:1}, mark options={fill=white}, dots, error bar style={orange, densely dashed}]
+        table[x=share, y=y, x error minus expr=\thisrow{share}-\thisrow{share_low}, x error plus expr=\thisrow{share_high}-\thisrow{share}] {data/figure.tsv};
+      \nextgroupplot[xmin=0, xmax=1.14, xtick={0,0.5,1}, yticklabels={}, unbounded coords=discard, title={All replications:\\ratio of the means\strut}, x tick label style={/pgf/number format/fixed}]
+      \addplot[band] table[x=selection_low, y=y, x error minus expr=0, x error plus expr=\thisrow{selection_high}-\thisrow{selection_low}] {data/figure.tsv};
+      \addplot[only marks, mark=|, mark size=4pt, blue, line width=1pt] table[x=selection, y=y] {data/figure.tsv};
+      \addplot[dots] table[x=ratio, y=y, x error minus expr=\thisrow{ratio}-\thisrow{ratio_low}, x error plus expr=\thisrow{ratio_high}-\thisrow{ratio}] {data/figure.tsv};
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Observed values (dots) and what selection by the bar predicts if both studies of a pair have the same true effect (blue). Left: shares of smaller replications, the formula $1 - R/2$ (ticks) and the range of \Cref{prop:range} (bands). The standard errors of the dots are $1$ to $3$ points in the first seven rows and $4$ to $10$ points in the next four; in the last row only one of $91$ replications is larger. Middle: the shares at equal precision among the successful replications, with 95\% intervals. The line marks one half. Open dots are sources with fewer than $15$ papers above the bar, whose intervals are too short. Right: the mean estimate of the replications divided by that of the originals, and the ratio that selection would give, for sources with at least $50$ papers, both with 95\% intervals. The right panel was added after the first results.}\label{fig:shares}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \begin{tabular}{@{}l*{8}{r}@{}}
+    \toprule
+    & & \multicolumn{5}{c}{ratio of means, replication to original} & & \\ \cmidrule(lr){3-7}
+    & & & by & \multicolumn{2}{c}{true effects} & stricter & \multicolumn{2}{c}{common} \\
+    source & papers & estimates & selection & \multicolumn{2}{c}{(95\% interval)} & bar & \multicolumn{2}{c}{factor $f$} \\
+    \midrule
+    \val{rows.sizes}
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{Sizes, for all pairs with a significant original. The columns \emph{estimates}, \emph{by selection} and \emph{true effects} are the three ratios of \Cref{sec:mean}, and \emph{stricter bar} is the ratio of the mean true effects at the level $0.01$, in genetics at a threshold ten times stricter. The last columns give the common factor that would produce the share of \Cref{tab:tests}, with a 95\% interval. In genetics the estimates are in units of the standard error of the original, because the traits have different units, and the interval of the ratio treats the studies as independent and not the variants. Sources with fewer than $50$ papers have only the first ratio, and those with fewer than $15$ papers above the bar have no $f$. These analyses were added after the first results.}\label{tab:sizes}
+\end{table}
+
+\section{Results}\label{sec:results}
+
+\paragraph{All replications.}
+\Cref{tab:shares} and the left side of \Cref{fig:shares} show the shares. In every row except cancer biology the observed share is in the range that selection allows. In deliberate replications the share tends to lie above $1 - R/2$, as \Cref{thm:unequal} predicts for replications that are more precise than the original. The ranges are wide, so this comparison alone does not say much. It also relies on failed replications being reported, which the two databases cannot guarantee.
+
+\paragraph{Clinical trials and ecology.}
+The successful replications give a sharper answer (\Cref{tab:tests} and the middle of \Cref{fig:shares}). In the clinical trials \pct{trials.share} are smaller (95\% interval \val{trials.interval}), and with random orders of the trials of one year \pct{trials.ties_share} on average. Mean differences (\pct{trials_smd.share}) and binary outcomes (\pct{trials_binary.share}) agree. This is what selection predicts. It is an average over years that are not all alike: if we divide the pairs into quarters by the year of the first trial, the shares are \pct{trials.quarter1_share}, \pct{trials.quarter2_share} and \pct{trials.quarter3_share}, and for first trials after \val{trials.quarter3_last} only \pct{trials.quarter4_share} (\val{trials.quarter4_interval}). We have no explanation for this. Trials whose size was planned from earlier estimates would lower the share, but with a cap at $5$ standard errors the share for all years is \pct{trials.capped} as well.
+
+The mean estimate of the next trials is $\val{trials.ratio}$ times that of the first significant ones (\Cref{tab:sizes}). If both trials of a pair had the same true effect, the ratio would be $\val{trials.ratio_selection}$, and with the three stricter bars $\val{trials.bar0.01.ratio_selection}$ to $\val{trials.bar0.001.ratio_selection}$. So their true effects differ. Those of the later trials are $\val{trials.ratio_true}$ times as large on average (\val{trials.ratio_true_interval}), and $\val{trials.bar0.01.ratio_true}$, $\val{trials.bar0.005.ratio_true}$ and $\val{trials.bar0.001.ratio_true}$ with the stricter bars. The first number is the least reliable one. The standard error of a binary outcome depends on its estimate, and in simulated trials with equal true effects the ratio at the main bar came out as large as $\val{sim_probits.main}$ instead of $1$, and at most $\val{sim_probits.strictest}$ at the strictest bar.
+
+Chance variation from trial to trial is enough to explain the difference, because the first significant trial also tends to be one with a large true effect. We can check this without any correction for selection, by permuting the years within each review, so that the later trial is later by chance only. The ratio of the mean estimates is then $\val{trials.shuffled_ratio}$ (\val{trials.shuffled_ratio_interval} in 95\% of the permutations), close to that in the true order, and \pct{trials.shuffled_smaller} (\val{trials.shuffled_smaller_interval}) of all replications are smaller, against \pct{trials.smaller}. A real decline over time accounts for about two points at most.
+
+In ecology the share is \pct{ecology.share} (\val{ecology.interval}). The ratio of the means is only $\val{ecology.ratio}$, and with permuted years it is $\val{ecology.shuffled_ratio}$ (\val{ecology.shuffled_ratio_interval}). Here too we find no effect of the order beyond chance, in agreement with Costello and Fox \cite{costello2022}, who found declines to be rare.
+
+\paragraph{Psychology and other social and medical sciences: the share.}
+The Replication Database, SCORE and the Observatory give \pct{fred.share}, \pct{score.share} and \pct{observatory.share}. None of them is above one half after Holm's correction ($p = \val{fred.holm}$, $\val{score.holm}$ and $\val{observatory.holm}$). Together \val{pooled.test_pairs} pairs from \val{pooled.test_papers} papers enter the test, \val{pooled.clear} pairs from \val{pooled.clear_papers} papers are above the bar, and \pct{pooled.share} of the successful replications are smaller (\val{pooled.interval}). The plan has this as an estimate and not as a test. Its $p$ value is $\val{pooled.p}$, and $\val{pooled.sign_p}$ in the sign test with one pair per paper.
+Leaving out any single paper changes the share by less than one point. If we group all papers and reports that are connected, the interval is \val{pooled.connected_interval}. With one weight per pair instead of per paper the share is \pct{pooled.by_pair.share} (\val{pooled.by_pair.interval}).
+Sizes that were planned from the original estimates would lower the share, so they cannot explain the excess, but they could hide a larger one. With caps at $5$, $4$ and $3$ standard errors the share is \pct{pooled.capped}, \pct{pooled.capped4} and \pct{pooled.capped3} (\val{pooled.capped3_interval} for the last). The condition for the cap holds only roughly here: of the originals below $3$ standard errors $16\%$ have a less precise replication, and of those below $5$ standard errors $21\%$.
+
+The excess is small, and the data do not settle where it comes from. With stricter bars the share is \pct{pooled.bar0.01.share}, \pct{pooled.bar0.005.share} and \pct{pooled.bar0.001.share}, and all three intervals include one half. This would fit a preference for large results that levels off. It would also fit bars of the authors that differ from ours (\Cref{sec:mean}). The conversion of odds ratios to correlations is a clear case of the second kind, because it ignores that rare events make an estimate less precise: in simulations with nothing but selection it gives shares between \pct{sim_odds.smallest} and \pct{sim_odds.largest}. Without the pairs that contain an odds, hazard or risk ratio the share is \pct{pooled_plain.share} (\val{pooled_plain.interval}), and \pct{pooled_plain.bar0.01.share}, \pct{pooled_plain.bar0.005.share} and \pct{pooled_plain.bar0.001.share} with the stricter bars. As a common factor between the true effects, the excess corresponds to $f = \val{pooled.factor}$ (\val{pooled.factor_interval}), and to $\val{pooled.bar0.01.factor}$, $\val{pooled.bar0.005.factor}$ and $\val{pooled.bar0.001.factor}$ with the stricter bars.
+
+For the individual sources, the checks in the plan point both ways. The Replication Database gives \pct{fred_same.share} ($p = \val{fred_same.p}$) for pairs with the same kind of effect size, and \pct{fred_unsigned.share} ($p = \val{fred_unsigned.p}$) when effect sizes without a sign are added. The Observatory gives \pct{observatory_unsigned.share} with them and \pct{observatory_ai.share} for the entries that no person checked; only $\val{observatory_checked.clear}$ of the others are above the bar. SCORE gives \pct{score_sizes.share} with the sample sizes that its paper prints, \pct{score_new.share} for new data, \pct{score_secondary.share} for secondary data and \pct{score.by_pair.share} with one weight per pair.
+
+\paragraph{Psychology and other social and medical sciences: the mean.}
+The mean estimate of the replications is $\val{pooled.ratio}$ times that of the originals, the halving that projects have reported. With the same true effects in both studies, selection by the bar would give $\val{pooled.ratio_selection}$ (\val{pooled.ratio_selection_interval}). The true effects of the replications are therefore $\val{pooled.ratio_true}$ times as large on average (\val{pooled.ratio_true_interval}), with $\val{fred.ratio_true}$, $\val{score.ratio_true}$ and $\val{observatory.ratio_true}$ in the three sources. The stricter bars give $\val{pooled.bar0.01.ratio_true}$, $\val{pooled.bar0.005.ratio_true}$ and $\val{pooled.bar0.001.ratio_true}$, and the ratio is $\val{pooled_plain.ratio_true}$ without odds, hazard and risk ratios. It depends on the weights: it is $\val{pooled.by_pair_ratio_true}$ with one weight per pair, and $\val{pooled.units_ratio_true}$ if every estimate is divided by the standard error of the original.
+A preference for larger results among the significant ones would explain more of the fall, but it would also raise the share. The larger of two attempts gives a ratio of $\val{sim_better.mean_factor}$ at a share of \pct{sim_better.share} (\Cref{tab:simulations}). With the largest of ten attempts the ratio is $\val{sim_best.mean_factor}$, but the share is \pct{sim_best.share}, far above the one that we observe.
+
+Most of the difference between the true effects is in the pairs whose replication fails. By \Cref{prop:mean}~(i) they contain \pct{pooled.failed_part} of it (\val{pooled.failed_part_interval}), and the mean true effect of their replications is $\val{pooled.failed_true}$ times that of the originals (\val{pooled.failed_true_interval}). In the pairs whose replication succeeds, selection would lower the mean to $\val{pooled.success_selection}$ (\val{pooled.success_selection_interval}), and the true effects of the replications are $\val{pooled.success_true}$ times as large (\val{pooled.success_true_interval}). Camerer et al.\ \cite{camerer2018} saw the same pattern in their project.
+A common factor of $\val{pooled.ratio_true}$ would look different. Even a factor of $0.7$ gives a share of \pct{sim_smaller.share} in \Cref{tab:simulations}, and we observe \pct{pooled.share}.
+We cannot tell whether the original studies of the effects that fail were biased or picked from many results, whether these effects depend on conditions that the replication did not reproduce, or whether they vary by chance as in the clinical trials. Effects that were never there and crossed the bar by chance do not explain the difference, because they are already part of the $\val{pooled.ratio_selection}$.
+
+In the psychology project of 2015 alone the ratio of the mean true effects is $\val{psychology.ratio_true}$ (\val{psychology.ratio_true_interval}). Vu \cite{vu2024} also finds that selection does not explain the shrinkage in this project. Vu's numbers are means of the ratios, and ours are ratios of the means.
+
+\paragraph{Genetics.}
+Among the successful replications of variants, \pct{genetics.share} are smaller (\val{genetics.interval}, $p = \val{genetics.holm}$ after Holm's correction). If the variants of one study are treated as dependent, the interval is \val{genetics.study_interval}, and with one weight per study the share is \pct{genetics_grouped.share} (\val{genetics_grouped.interval}). We cannot rule out a moderate excess.
+The mean falls to $\val{genetics.ratio}$, where selection with the same true effects would give $\val{genetics.ratio_selection}$, so the true effects in the second samples are $\val{genetics.ratio_true}$ times as large on average (\val{genetics.ratio_true_interval}). This is an average of two situations. In the \val{genetics.strict_studies} studies with a threshold of $5 \cdot 10^{-7}$ or stricter the ratio is $\val{genetics.strict_ratio_true}$ (\val{genetics.strict_ratio_true_interval}), and in the \val{genetics.lenient_studies} studies with a more lenient threshold it is $\val{genetics.lenient_ratio_true}$ (\val{genetics.lenient_ratio_true_interval}). The result agrees with Palmer and Pe'er \cite{palmer2017}, who found fewer successful replications in these data than the winner's curse predicts, and as many as predicted in the studies with the same ancestry in both samples and sample sizes for each variant.
+
+\paragraph{Replication projects.}
+Psychology, economics, social sciences and philosophy have few successful replications each. In psychology, economics and philosophy fewer than half of them are smaller, with wide intervals. Most of these projects planned the size of the replications from the original estimates, so we expect less than one half under selection alone.
+
+\paragraph{Cancer biology.}
+Here $90$ of $91$ replications of significant results are smaller (\pct{cancer.smaller} with one weight per paper), and the range ends at \pct{cancer.high}. We do not read this as a test, because the project planned its sample sizes from the original estimates, and the range assumes that they do not depend on them.
+The planned test cannot decide. Only \val{cancer.clear_papers} papers have a pair above the bar. The sign test takes one pair per paper and draws the noise, so typically four papers enter, and with four papers its $p$ value cannot be below $\val{cancer.sign_p}$.
+The mean falls to $\val{cancer.ratio}$ of the original (\val{cancer.ratio_interval}). The choice of the sample sizes does not affect this ratio, but the small samples do. The median original has eight observations, and standardized mean differences from so few observations are too large on average. In simulated studies with the sample sizes of the project, selection by a $t$ test and the same true effect in both studies, the ratio is \val{cancer.simulated_ratio}, depending on the size of the effects. The observed fall is much larger. With $\val{cancer.papers}$ papers this is an indication and not a measurement. It suggests that the true effects are smaller in the replications, or that the originals were selected in a stricter way than by this bar.
+
+\section{Discussion}\label{sec:discussion}
+
+A replication project that reports the share of smaller replications should compare it with $1 - R/2$, or with the range of \Cref{prop:range}, and not with one half. If \pct{pooled.smaller} of the replications in a field are smaller, this says little by itself. The share among the successful replications says more, and it is easy to compute when both studies are equally precise: count the successful replications that are smaller and compare the count with a fair coin. Both comparisons assume that the size of the replications was not planned from the original estimates. Projects that plan it so, as many do, can use the share with a cap, or compare the ratio of the means with the ratio that selection would give if the true effects were the same. The correction for selection needs only the original estimates.
+
+In the clinical trials the share and the mean, taken over all years, fit selection of significant results and true effects that vary from trial to trial by chance.
+In psychology and other social and medical sciences the halving of the mean has two parts. Selection makes the published estimates too large: with the same true effects, the replications would average $\val{pooled.ratio_selection}$ of the originals. (The inverse of this ratio is a version for a whole field of the exaggeration ratio of Gelman and Carlin \cite{gelman2014}.) In addition the true effects differ, and those of the replications are $\val{pooled.ratio_true}$ times as large on average. The second part is the larger one, and about three quarters of it is in the pairs whose replication fails. Among the successful pairs the true effects of the replications are still smaller by about $15\%$, which is no less than what selection adds there.
+
+This does not show a systematic difference between originals and replications. The ratio of the mean true effects in the trials is not far away, at about $0.7$, and there chance variation is enough. The share is what separates chance from a systematic difference, and its excess in these sources is small, shrinks with stricter bars, and has more than one possible cause. The two kinds of data are also not strictly comparable. In a Cochrane review both trials passed the same filters of publication, and in a deliberate replication only the original did. For the deliberate replications we have no order that we could permute, so we cannot say how much of the difference is chance.
+
+\paragraph{Limitations.}
+The databases collect what others replicated and published, so they are not a random sample of any field. If failed replications are missing, the share among the successful ones is too low, by about one point in a mixed field and by up to ten points if all effects are weak, so the excess may be understated. The share is not protected against replications that are reported only if they come out larger or smaller. The results about the mean need failed replications to be reported. They also take the bar as the only selection of the originals, and they assume that the choice of originals for replication did not depend on how far the estimate was above the bar.
+Most effect sizes in psychology were converted to correlations, and the precision of a study is measured by its sample size. For designs with repeated measurements this is crude. We checked with simulated raw data that the conversion of correlations and mean differences does not create an excess of more than two points for designs with two groups. For odds ratios it does, as described above.
+The bar on our scale is not exactly the bar that the original authors used, which is the main reason for the stricter bars. An original that was stopped as soon as it was significant is also not covered by the theorems.
+The next study in a Cochrane review is chosen by its date, and later studies may be better, larger or done in other patients. Influences in opposite directions can cancel, and the differences between the periods may be a sign of this.
+The range in \Cref{prop:range} assumes the same true effect in both studies of a pair, and the factor $f$ assumes the same factor for all pairs.
+
+\section{Formal verification}\label{sec:lean}
+
+All theorems and propositions are proved in Lean 4 \cite{moura2021} with Mathlib \cite{mathlib2020}, using only the three standard axioms of Lean. The statement that $g - \ell$ has mean zero is proved as well.
+\Cref{prop:range} is formalized for the largest $S$ and for continuous curves on a compact space of effects. That the curves $r_i$ and $s_i$ are continuous on $[0, \infty]$ is not.
+We did not formalize the following remarks: the largest of several estimates; the reversed inequality after \Cref{prop:publication}; normal true effects and averages over pairs after \Cref{thm:unequal}; the binomial distribution of the number of smaller replications; the formula with Owen's function; publication, missing failures and true effects that vary by chance in \Cref{sec:test}; and mixtures of true effects in \Cref{sec:mean}. The same holds for the estimate $M$, the share with a cap, the factor $f$, the statistical tests and the programs. We checked the closed forms, the range, the level of the tests and the estimates of $f$ and $M$ by simulation.
+
+\paragraph{Code and data.}
+The plan, the programs, the data that we may share, all results and the Lean proofs are in the folder \texttt{2026-12-28-why-replications-come-out-smaller} of \url{https://github.com/storopoli/papers}. The plan is the file \texttt{code/ANALYSIS.md} in commit \texttt{be867f1}. GitHub recorded its push on December~28, 2026, at 08:25 UTC, four minutes before that of the first results (\texttt{808e38e}). The current version of the file lists the later changes, and \texttt{code/fetch.sh} names the version of every other source.
+
+\section*{Use of AI}
+
+This paper was made with Claude Opus 5.6, a generative AI model by Anthropic, used through Claude
+Code. The model searched the literature, found and wrote the proofs, wrote the Lean and Python
+programs, ran the analysis, and drafted the text. Other instances of it and of Claude Fable 5.2
+reviewed the drafts, the proofs, the data and the programs. The author chose the topic, directed the
+work, reviewed, verified and proofread the manuscript, and takes full responsibility for its content.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\bigskip
+
+\end{document}
